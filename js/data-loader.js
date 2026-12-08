@@ -275,7 +275,7 @@ export function initSharedChrome(activePage = 'home') {
             <a href="index.html" class="${navLinkClass('home')}">Home</a>
             <a href="catalog.html" class="${navLinkClass('catalog')}">Catalog</a>
             <a href="roadmap.html" class="${navLinkClass('roadmap')}">Roadmap</a>
-            <button type="button" data-open-modal="docs" class="nav-link-item text-sm py-1 cursor-pointer bg-transparent border-0">Docs</button>
+            <a href="docs.html" class="nav-link-item text-sm py-1">Docs</a>
           </nav>
 
           <div class="flex items-center gap-3">
@@ -295,7 +295,7 @@ export function initSharedChrome(activePage = 'home') {
           <a href="index.html" class="block px-3 py-2 rounded-lg text-sm ${activePage === 'home' ? 'bg-violet-500/20 text-white font-semibold' : 'text-slate-300 hover:bg-white/5'}">Home</a>
           <a href="catalog.html" class="block px-3 py-2 rounded-lg text-sm ${activePage === 'catalog' ? 'bg-violet-500/20 text-white font-semibold' : 'text-slate-300 hover:bg-white/5'}">Catalog</a>
           <a href="roadmap.html" class="block px-3 py-2 rounded-lg text-sm ${activePage === 'roadmap' ? 'bg-violet-500/20 text-white font-semibold' : 'text-slate-300 hover:bg-white/5'}">Roadmap</a>
-          <button type="button" data-open-modal="docs" class="w-full text-left block px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-white/5">Docs &amp; API Reference</button>
+          <a href="docs.html" class="block px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-white/5">Docs &amp; API Reference</a>
           <a href="catalog.html" class="mt-2 block text-center px-4 py-2.5 rounded-lg text-sm btn-primary-gradient">Explore Datasets</a>
         </div>
       </header>
@@ -324,9 +324,9 @@ export function initSharedChrome(activePage = 'home') {
           </div>
           <div class="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-500">
             <div class="flex flex-wrap items-center gap-5">
-              <button type="button" data-open-modal="terms" class="hover:text-slate-300 transition-colors cursor-pointer bg-transparent border-0 p-0">Terms of Use</button>
-              <button type="button" data-open-modal="privacy" class="hover:text-slate-300 transition-colors cursor-pointer bg-transparent border-0 p-0">Privacy Policy</button>
-              <button type="button" data-open-modal="legal" class="hover:text-slate-300 transition-colors cursor-pointer bg-transparent border-0 p-0">Legal Notice</button>
+              <a href="terms.html" class="hover:text-slate-300 transition-colors">Terms of Use</a>
+              <a href="privacy.html" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+              <a href="legal.html" class="hover:text-slate-300 transition-colors">Legal &amp; Attribution</a>
             </div>
             <p>© 2026 Datto. All rights reserved.</p>
           </div>

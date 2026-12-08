@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Docs & API — Datto Data Warehouse</title>
+  <meta name="description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify Gumroad and Solana payments, and call the download API." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta property="og:title" content="Developer Docs & API — Datto Data Warehouse" />
+  <meta property="og:description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify Gumroad and Solana payments, and call the download API." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://datto-warehouse.pages.dev/docs.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/custom.css" />
+</head>
+<body class="selection:bg-violet-500/30 selection:text-white">
+  <div class="datto-bg-canvas" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-50 border-b border-white/[0.07] bg-[#060812]/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-400/35 flex items-center justify-center">
+          <svg class="w-4 h-4 text-violet-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/></svg>
+        </span>
+        <span class="text-lg font-extrabold tracking-tight text-white">Datto</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+        <a href="index.html" class="text-sm text-slate-300 hover:text-white">Home</a>
+        <a href="catalog.html" class="text-sm text-slate-300 hover:text-white">Catalog</a>
+        <a href="docs.html" class="text-sm text-slate-300 hover:text-white">Docs</a>
+        <a href="roadmap.html" class="text-sm text-slate-300 hover:text-white">Roadmap</a>
+      </nav>
+      <a href="catalog.html" class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs sm:text-sm btn-primary-gradient">Explore Datasets</a>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-10 space-y-10">
+    <section class="space-y-3">
+      <p class="text-xs font-mono uppercase tracking-[0.18em] text-cyan-300">Developer docs</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Quickstart &amp; API reference</h1>
+      <p class="text-slate-400 text-sm sm:text-base">Every pack is Snappy-compressed Parquet with embedded WebP image bytes and 0–1000 normalized annotation boxes. Load it in pandas, pyarrow, polars or Hugging Face <code class="text-cyan-300">datasets</code>.</p>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">1. Load a pack</h2>
+      <pre class="code-block"><code>pip install pandas pyarrow pillow
+
+import io, json, pandas as pd
+from PIL import Image
+
+df = pd.read_parquet("web-ui-grounding-core.parquet")
+row = df.iloc[0]
+
+img = Image.open(io.BytesIO(row["image_webp"]))
+boxes = json.loads(row["annotations_json"])
+print(img.size, len(boxes), row["license"])</code></pre>
+      <button class="copy-btn btn-ghost text-xs" data-copy="pip install pandas pyarrow pillow">Copy</button>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">2. Coordinate math (0–1000 → pixels)</h2>
+      <p class="text-sm text-slate-400">Boxes are stored as <code>[x1, y1, x2, y2]</code> in a 0–1000 space with the origin at the top-left. Multiply by the actual image size — never add padding first.</p>
+      <pre class="code-block"><code>def to_pixels(box, width, height):
+    x1, y1, x2, y2 = box
+    return (
+        round(x1 / 1000 * width),
+        round(y1 / 1000 * height),
+        round(x2 / 1000 * width),
+        round(y2 / 1000 * height),
+    )
+
+to_pixels([125, 120, 900, 890], img.width, img.height)</code></pre>
+      <button class="copy-btn btn-ghost text-xs" data-copy="def to_pixels(box, width, height):
+    x1, y1, x2, y2 = box
+    return (round(x1/1000*width), round(y1/1000*height), round(x2/1000*width), round(y2/1000*height))">Copy</button>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">3. Live dataset index</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="docs-dataset-table">
+          <thead><tr class="text-left text-slate-400 text-xs uppercase tracking-wider"><th class="py-2">Dataset</th><th>Rows</th><th>Annotations</th><th>License</th><th>Price</th></tr></thead>
+          <tbody id="docs-dataset-rows"><tr><td colspan="5" class="py-3 text-slate-500">Loading live counts…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-500">Counts are read from <code>data/datasets.json</code> at runtime — nothing is hardcoded.</p>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">4. Instant download API</h2>
+      <p class="text-sm text-slate-400"><code>POST /api/download</code> accepts either a Gumroad license key or a Solana SPL transaction signature and streams the private R2 object. All-Access keys unlock every slug.</p>
+      <pre class="code-block"><code># Fiat rail (Gumroad license)
+curl -X POST https://datto-warehouse.pages.dev/api/download \
+  -H "Content-Type: application/json" \
+  -d '{"dataset_slug":"web-ui-grounding-core","payment_method":"gumroad","license_key":"XXXXXXXX-XXXX"}' \
+  -o pack.parquet
+
+# Crypto rail (Solana SPL USDT/USDC)
+curl -X POST https://datto-warehouse.pages.dev/api/download \
+  -H "Content-Type: application/json" \
+  -d '{"dataset_slug":"web-ui-grounding-core","payment_method":"solana_spl","tx_signature":"5j7s..."}' \
+  -o pack.parquet</code></pre>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">5. Payment verification you can audit</h2>
+      <ul class="text-sm text-slate-400 space-y-2 list-disc pl-5">
+        <li>Gumroad: server-side <code>POST https://api.gumroad.com/v2/licenses/verify</code>, requires <code>success === true</code>, rejects refunded/chargebacked purchases, caps uses.</li>
+        <li>Solana: <code>getTransaction</code> on <code>solana-rpc.publicnode.com</code> (fallback mainnet-beta), checks destination ATA, mint, amount and uniqueness via KV anti-replay.</li>
+        <li>Every row ships with <code>LICENSE_AUDIT.csv</code> and a <code>QUALITY_REPORT.json</code> stating exactly which checks passed.</li>
+      </ul>
+    </section>
+
+    <section class="glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="text-lg font-bold text-white">6. What is <em>not</em> in the packs</h2>
+      <ul class="text-sm text-slate-400 space-y-2 list-disc pl-5">
+        <li>No personal data, no faces datasets, no scraped private content.</li>
+        <li>No invented bounding boxes: image-only packs state <code>region_annotations: none</code> in <code>meta_json</code>.</li>
+        <li>No performance or benchmark claims — you evaluate on your own task.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    const res = await fetch('data/datasets.json');
+    const data = await res.json();
+    const rows = document.getElementById('docs-dataset-rows');
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+    rows.innerHTML = data.datasets.map(d => `
+      <tr class="border-t border-white/5">
+        <td class="py-2 pr-3"><a class="text-violet-300 hover:text-violet-200" href="dataset.html?slug=${d.slug}">${d.title}</a></td>
+        <td class="text-slate-300">${fmt(d.rows_count)}</td>
+        <td class="text-slate-300">${fmt(d.annotated_count)}</td>
+        <td class="text-slate-400">${d.metrics.license_label}</td>
+        <td class="text-slate-300">$${d.price_usd}</td>
+      </tr>`).join('');
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        const old = btn.textContent; btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      });
+    });
+  </script>
+
+  <footer class="relative z-10 border-t border-white/[0.07] bg-[#050710]/90 mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.06]">
+        <a href="index.html" class="text-sm font-bold text-white tracking-tight">Datto Data Warehouse</a>
+        <div class="flex flex-wrap items-center gap-5 text-xs text-slate-400">
+          <a href="catalog.html" class="hover:text-white">Catalog</a>
+          <a href="docs.html" class="hover:text-white">Docs</a>
+          <a href="roadmap.html" class="hover:text-white">Roadmap</a>
+          <a href="mailto:dattoresearch@protonmail.com" class="hover:text-white">Contact</a>
+        </div>
+      </div>
+      <div class="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-500">
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="terms.html" class="hover:text-slate-300">Terms of Use</a>
+          <a href="privacy.html" class="hover:text-slate-300">Privacy Policy</a>
+          <a href="legal.html" class="hover:text-slate-300">Legal &amp; Attribution</a>
+        </div>
+        <p>© 2026 Datto. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

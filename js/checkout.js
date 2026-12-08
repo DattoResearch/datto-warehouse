@@ -208,6 +208,16 @@ async function triggerVerifiedDownload(payload, buttonEl = null, labelEl = null,
     link.remove();
     URL.revokeObjectURL(downloadUrl);
 
+    if (payload.payment_method === 'gumroad' && payload.license_key) {
+      try {
+        sessionStorage.setItem('datto_license_key', payload.license_key);
+        sessionStorage.setItem('datto_license_slug', payload.dataset_slug);
+      } catch {
+        /* storage unavailable — vault stays locked */
+      }
+      renderAllAccessVault(payload.license_key);
+    }
+
     showResultMessage(
       `<strong>Verified!</strong> Download started automatically for <code class="font-mono-tech">${escapeHtml(payload.dataset_slug)}.parquet</code>.`,
       'success'
@@ -495,6 +505,42 @@ async function initCheckout() {
       );
     });
 
+    // Paste key from clipboard (Gumroad receipt)
+    const pasteKeyBtn = document.getElementById('gumroad-paste-btn');
+    if (pasteKeyBtn) {
+      pasteKeyBtn.addEventListener('click', async () => {
+        const statusEl = document.getElementById('gumroad-key-status');
+        try {
+          const clip = await navigator.clipboard.readText();
+          const text = (clip || '').trim();
+          if (!text) {
+            showToast('Clipboard is empty — copy the key from your Gumroad receipt first.', 'error');
+            return;
+          }
+          licenseInput.value = text;
+          if (statusEl) {
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = `Key pasted (${text.length} characters). Press “Verify & Download Parquet”.`;
+          }
+          showToast('License key pasted from clipboard.', 'success');
+        } catch {
+          showToast('Clipboard permission denied — paste manually with Ctrl/Cmd+V.', 'error');
+          licenseInput.focus();
+        }
+      });
+    }
+
+    // All-Access vault (12 individual packs)
+    if (isBundle) {
+      let savedKey = '';
+      try {
+        savedKey = sessionStorage.getItem('datto_license_key') || '';
+      } catch {
+        savedKey = '';
+      }
+      renderAllAccessVault(savedKey);
+    }
+
     // Manual Solana TX fallback
     const solVerifyBtn = document.getElementById('sol-verify-btn');
     const solSpinner = document.getElementById('sol-verify-spinner');
@@ -541,6 +587,75 @@ async function initCheckout() {
   } catch (err) {
     showToast(err.message, 'error');
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * All-Access Warehouse Vault: one-click download for every live pack *
+ * ------------------------------------------------------------------ */
+async function renderAllAccessVault(licenseKey = '') {
+  const vault = document.getElementById('all-access-vault');
+  if (!vault) return;
+
+  let key = licenseKey;
+  if (!key) {
+    try {
+      key = sessionStorage.getItem('datto_license_key') || '';
+    } catch {
+      key = '';
+    }
+  }
+
+  let datasets = [];
+  try {
+    const res = await fetch('data/datasets.json', { cache: 'no-store' });
+    const data = await res.json();
+    datasets = data.datasets || [];
+  } catch {
+    vault.classList.remove('hidden');
+    vault.innerHTML = '<p class="text-xs text-rose-300">Could not load the dataset index.</p>';
+    return;
+  }
+
+  vault.classList.remove('hidden');
+  const unlocked = Boolean(key);
+
+  vault.innerHTML = `
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <h3 class="text-sm font-bold text-white">All-Access Warehouse Vault</h3>
+      <span class="text-[11px] ${unlocked ? 'text-emerald-300' : 'text-amber-300'}">
+        ${unlocked ? 'Unlocked — download every pack below' : 'Verify your All-Access key above to unlock'}
+      </span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      ${datasets
+        .map(
+          (d) => `
+        <button type="button"
+          class="vault-download-btn flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 text-left cursor-pointer ${unlocked ? '' : 'opacity-50'}"
+          data-slug="${escapeHtml(d.slug)}" ${unlocked ? '' : 'disabled'}>
+          <span class="text-[12px] text-slate-200">${escapeHtml(d.title)}</span>
+          <span class="text-[10px] font-mono-tech text-cyan-300">${Number(d.rows_count || 0).toLocaleString('en-US')} rows ↓</span>
+        </button>`
+        )
+        .join('')}
+    </div>
+    <p class="text-[10px] text-slate-500 mt-2">Each click verifies your key again and streams that pack's Parquet from R2. Files stay in your browser downloads.</p>
+  `;
+
+  vault.querySelectorAll('.vault-download-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!key) {
+        showToast('Verify an All-Access key first.', 'error');
+        return;
+      }
+      const slug = btn.dataset.slug;
+      const label = btn.querySelector('span:last-child');
+      const original = label ? label.textContent : '';
+      if (label) label.textContent = 'Streaming…';
+      await triggerVerifiedDownload({ payment_method: 'gumroad', license_key: key, dataset_slug: slug }, btn, label, original);
+      if (label) label.textContent = original;
+    });
+  });
 }
 
 initCheckout();

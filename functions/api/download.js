@@ -5,10 +5,19 @@
  */
 
 const PRODUCT_CATALOG = Object.freeze({
+  // 12 Computer Vision / Visual Grounding packs
   'web-ui-grounding-core': { priceUsd: 79, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==', envKey: 'GUMROAD_PRODUCT_ID_001' },
   'cookie-consent-modal-traps': { priceUsd: 39, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_002' },
-  'verified-mcp-tool-schemas': { priceUsd: 59, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_003' },
-  'spot-margin-volatility-trajectories': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_004' },
+  'enterprise-saas-form-flows': { priceUsd: 89, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_005' },
+  'devtools-terminal-ide-grounding': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_006' },
+  'open-document-layout-tables': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_007' },
+  'botanical-agricultural-leaf-vision': { priceUsd: 49, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_008' },
+  'chart-plot-visual-qa-core': { priceUsd: 59, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_009' },
+  'retail-shelf-packaging-ocr': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_010' },
+  'mobile-app-screen-icon-grounding': { priceUsd: 59, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_011' },
+  'invoice-receipt-document-parsing': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_012' },
+  'architectural-floorplan-blueprint-cv': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_013' },
+  'traffic-road-sign-urban-vision': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_014' },
   'all-access-pass': { priceUsd: 199, gumroadProductId: '', envKey: 'GUMROAD_ALL_ACCESS_PRODUCT_ID' },
 });
 

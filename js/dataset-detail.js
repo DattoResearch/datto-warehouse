@@ -180,6 +180,22 @@ function renderInteractivePreview(ds) {
   const screen = ds.preview_screen || { url: 'https://app.datto.cloud/dashboard', callout_count: 24, type: 'crm-dashboard' };
   const boxes = ds.preview_boxes || [];
 
+  // Real sample image shipped with the pack (assets/previews/<slug>-preview.webp)
+  if (ds.preview_image && !boxes.length) {
+    urlEl.textContent = `sample: ${ds.preview_image.replace('assets/previews/', '')}`;
+    calloutEl.textContent = `Real sample from this pack — ${Number(ds.rows_count || 0).toLocaleString('en-US')} rows, ${Number(ds.annotated_count || 0).toLocaleString('en-US')} annotations`;
+    canvasEl.innerHTML = `
+      <img src="${ds.preview_image}" alt="Sample frame from ${escapeHtml(ds.title)}"
+           class="w-full h-full object-contain bg-[#05070f]" loading="lazy" />
+      <div class="absolute bottom-2 left-2 px-2 py-1 rounded bg-black/70 text-[10px] text-cyan-200 font-mono-tech">
+        verified sample · ${escapeHtml(ds.metrics?.size_label || '')}
+      </div>`;
+    if (inspectorLabel) inspectorLabel.textContent = 'sample_preview';
+    if (inspectorBbox) inspectorBbox.textContent = '0-1000 normalized';
+    if (inspectorPrompt) inspectorPrompt.textContent = ds.task || 'Inspect the pack schema below.';
+    return;
+  }
+
   urlEl.textContent = screen.url;
   calloutEl.textContent = `Datto labeled ${screen.callout_count} interactive elements here!`;
 
@@ -314,6 +330,7 @@ async function initDatasetPage() {
     document.getElementById('ds-sample-btn').href = item.hf_sample_url || DATTO_CONFIG.HUGGINGFACE_ORG_URL;
 
     renderInteractivePreview(item);
+    injectDatasetJsonLd(item);
 
     rawSchemaString = JSON.stringify(item.sample_schema || {}, null, 2);
     document.getElementById('schema-json-pre').innerHTML = syntaxHighlightJson(item.sample_schema || {});
@@ -356,6 +373,39 @@ async function initDatasetPage() {
   } catch (err) {
     showToast(err.message, 'error');
   }
+}
+
+function injectDatasetJsonLd(ds) {
+  const existing = document.getElementById('dataset-jsonld');
+  if (existing) existing.remove();
+  const payload = {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: ds.title,
+    description: ds.description,
+    url: `https://datto-warehouse.pages.dev/dataset.html?slug=${encodeURIComponent(ds.slug)}`,
+    license: ds.metrics?.license_label,
+    creator: { '@type': 'Organization', name: 'Datto Data Warehouse', url: 'https://datto-warehouse.pages.dev' },
+    keywords: [ds.pillar, 'computer vision', 'visual grounding', 'parquet'],
+    variableMeasured: `${Number(ds.rows_count || 0).toLocaleString('en-US')} rows`,
+    distribution: {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/vnd.apache.parquet',
+      contentUrl: `https://datto-warehouse.pages.dev/api/download`,
+    },
+    offers: {
+      '@type': 'Offer',
+      price: Number(ds.price_usd || 0),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `https://datto-warehouse.pages.dev/checkout.html?slug=${encodeURIComponent(ds.slug)}`,
+    },
+  };
+  const tag = document.createElement('script');
+  tag.type = 'application/ld+json';
+  tag.id = 'dataset-jsonld';
+  tag.textContent = JSON.stringify(payload);
+  document.head.appendChild(tag);
 }
 
 initDatasetPage();
