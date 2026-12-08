@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dataset Overview — Datto Data Warehouse</title>
+  <meta name="description" content="Inspect normalized bounding boxes, JSON schema, column definitions, and commercial license audit before downloading." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/custom.css" />
+</head>
+<body class="selection:bg-violet-500/30 selection:text-white">
+  <div class="datto-bg-canvas" aria-hidden="true"></div>
+  <div id="shared-navbar" class="relative z-50"></div>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-10">
+    <!-- Breadcrumb -->
+    <nav id="dataset-breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-6">
+      <a href="catalog.html" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
+        <span>←</span> Back to Catalog
+      </a>
+      <span>/</span>
+      <span id="bc-pillar" class="text-slate-300">Loading...</span>
+      <span>/</span>
+      <span id="bc-title" class="text-slate-200 font-medium truncate">...</span>
+    </nav>
+
+    <!-- Top Split Header -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal is-visible">
+      <!-- Left (65%) -->
+      <div class="lg:col-span-8 space-y-5">
+        <div id="ds-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-400/35 bg-amber-500/10 text-[11px] font-bold tracking-wider uppercase text-amber-300">
+          🔥 BESTSELLER • UI GROUNDING &amp; COMPUTER USE
+        </div>
+
+        <h1 id="ds-title" class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-[1.15]">
+          Loading dataset...
+        </h1>
+
+        <p id="ds-description" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl"></p>
+
+        <div id="ds-meta-pills" class="flex flex-wrap gap-2.5 pt-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Right (35% Sticky Purchase Card) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="glass-card rounded-2xl p-6 space-y-4 border border-white/12 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+          <div>
+            <div id="ds-price-display" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono-tech">
+              $79 USD / 79 USDT
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Instant Parquet Download</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <a id="ds-buy-btn" href="checkout.html" class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm btn-primary-gradient">
+              Buy &amp; Download Now
+            </a>
+            <a id="ds-sample-btn" href="#" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm btn-secondary-glass">
+              <span>🤗</span>
+              <span>Download Free 100-Row Sample</span>
+            </a>
+          </div>
+
+          <div class="pt-3 border-t border-white/[0.08] text-center space-y-1">
+            <p class="text-[11px] text-slate-400">Instant checkout with</p>
+            <p class="text-xs font-medium text-slate-200">Card • PayPal • USDT / USDC on Solana</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SHOW, DON'T TELL — Interactive Visual Grounding Preview -->
+    <section class="mt-14 sm:mt-16 reveal">
+      <div class="text-center max-w-2xl mx-auto mb-7 space-y-2">
+        <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-slate-400">SHOW, DON'T TELL</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Interactive Visual Grounding Sample Preview
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Hover or click any annotated bounding box below to inspect exact normalized coordinates and agent prompts
+        </p>
+      </div>
+
+      <div class="relative max-w-4xl mx-auto">
+        <!-- Browser Mockup Frame -->
+        <div class="glass-card rounded-2xl overflow-hidden border border-violet-400/25 shadow-[0_0_50px_rgba(139,92,246,0.16)]">
+          <!-- Browser Top Chrome -->
+          <div class="px-4 py-2.5 bg-[#0b1020] border-b border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <div id="preview-browser-url" class="flex-1 max-w-md mx-auto px-3 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono-tech text-slate-300 truncate text-center">
+              https://app.datto.cloud/dashboard
+            </div>
+            <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 hidden sm:inline">
+              0–1000 BBOX
+            </span>
+          </div>
+
+          <!-- Interactive Viewport Canvas -->
+          <div id="preview-canvas" class="relative h-[340px] sm:h-[400px] bg-[#080d1c] overflow-hidden select-none">
+            <!-- Screen UI + Bounding Box Overlays rendered by js/dataset-detail.js -->
+          </div>
+        </div>
+
+        <!-- Floating Datto Callout + Active BBox Inspector -->
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 glass-card rounded-xl px-4 py-3 flex items-center gap-3 border border-violet-400/30">
+            <img src="assets/datto-hero.png" alt="Datto annotator" class="w-12 h-12 object-contain shrink-0 animate-datto-wave" />
+            <div>
+              <p id="preview-datto-callout" class="text-xs font-semibold text-white">Datto labeled 24 interactive elements here!</p>
+              <p class="text-[11px] text-slate-400">DOM-verified Playwright capture • Zero drift</p>
+            </div>
+          </div>
+
+          <div id="preview-inspector-card" class="md:col-span-7 glass-card rounded-xl px-4 py-3 border border-cyan-400/35 bg-[#0a1224]/90">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span id="inspector-el-label" class="text-xs font-mono-tech font-semibold text-cyan-300">Hover or tap a bounding box</span>
+              <span id="inspector-bbox" class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/30">BBox: [...]</span>
+            </div>
+            <p id="inspector-prompt" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAILED DATASET SCHEMA & METADATA -->
+    <section class="mt-16 reveal">
+      <h2 class="text-sm sm:text-base font-bold tracking-wider uppercase text-white mb-4">
+        DETAILED DATASET SCHEMA &amp; METADATA
+      </h2>
+
+      <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+        <!-- Tab Bar + Copy Button -->
+        <div class="px-4 sm:px-6 pt-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0a0f1e]/80">
+          <div class="flex items-center gap-6" role="tablist">
+            <button id="tab-btn-schema" type="button" role="tab" aria-selected="true" class="pb-3 text-xs sm:text-sm font-semibold text-white border-b-2 border-cyan-400 cursor-pointer bg-transparent">
+              Dataset Schema
+            </button>
+            <button id="tab-btn-columns" type="button" role="tab" aria-selected="false" class="pb-3 text-xs sm:text-sm font-medium text-slate-400 hover:text-white border-b-2 border-transparent cursor-pointer bg-transparent">
+              Column Definitions
+            </button>
+          </div>
+          <button id="copy-schema-btn" type="button" class="mb-2 px-3 py-1.5 rounded-lg text-[11px] font-mono-tech btn-secondary-glass inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Copy JSON</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: JSON Schema -->
+        <div id="tab-panel-schema" class="p-4 sm:p-6 space-y-5">
+          <div class="rounded-xl bg-[#070b16] border border-white/[0.08] overflow-hidden">
+            <div class="px-4 py-2 border-b border-white/[0.06] flex items-center gap-1.5 bg-white/[0.02]">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 text-[11px] font-mono-tech text-slate-500">sample_record.json</span>
+            </div>
+            <pre id="schema-json-pre" class="p-4 sm:p-5 text-xs sm:text-[13px] font-mono-tech leading-relaxed overflow-x-auto"></pre>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300 pt-1">
+            <div><span class="font-bold text-white">Distribution:</span> <span id="meta-distribution" class="text-slate-400"></span></div>
+            <div><span class="font-bold text-white">Domains:</span> <span id="meta-domains" class="text-slate-400"></span></div>
+            <div><span class="font-bold text-white">Annotations:</span> <span id="meta-annotations" class="text-slate-400"></span></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Column Definitions Table -->
+        <div id="tab-panel-columns" class="hidden p-4 sm:p-6 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400 text-xs uppercase tracking-wider">
+                <th class="py-2.5 pr-4">Column</th>
+                <th class="py-2.5 pr-4">Arrow / Parquet Type</th>
+                <th class="py-2.5">Description</th>
+              </tr>
+            </thead>
+            <tbody id="columns-table-body" class="divide-y divide-white/[0.06]">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFITS & USE CASES -->
+    <section class="mt-14 reveal">
+      <h2 class="text-sm sm:text-base font-bold tracking-wider uppercase text-white mb-4">
+        BENEFITS &amp; USE CASES
+      </h2>
+      <div id="ds-benefits-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- FAQ & LICENSE AUDIT -->
+    <section class="mt-12 reveal">
+      <h2 class="text-sm sm:text-base font-bold tracking-wider uppercase text-white mb-4">
+        FAQ &amp; LICENSE AUDIT
+      </h2>
+      <div id="ds-faq-list" class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- All-Access Banner -->
+    <section class="mt-12 reveal">
+      <div class="gradient-border-panel rounded-2xl p-5 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm sm:text-base font-bold text-white text-center sm:text-left">
+          Need everything? Get All-Access Warehouse Pass — Unlock 535+ Datasets for <span class="font-mono-tech text-cyan-300">$249</span>
+        </p>
+        <a href="checkout.html?slug=all-access-pass" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm btn-primary-gradient">
+          Get All-Access Pass <span>→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div id="shared-footer"></div>
+
+  <script type="module" src="js/dataset-detail.js"></script>
+</body>
+</html>

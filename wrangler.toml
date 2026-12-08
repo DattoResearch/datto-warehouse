@@ -1,0 +1,21 @@
+# Cloudflare Pages / Workers Configuration for Datto Data Warehouse
+name = "datto-warehouse"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+# Private Cloudflare R2 Bucket holding <dataset_slug>.parquet files
+[[r2_buckets]]
+binding = "DATASET_BUCKET"
+bucket_name = "datto-datasets"
+
+# Cloudflare KV Namespace for anti-replay TX tracking, license binding & custom requests
+[[kv_namespaces]]
+binding = "USED_TX_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Public / Non-secret Environment Variables
+[vars]
+SOLANA_MERCHANT_WALLET = "FsXedLffgBZuVdmPvbTZgPX8RtoFnpoAii9bEuxKtNBs"
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+GUMROAD_ALL_ACCESS_PRODUCT_ID = ""
+# Optional: set DISCORD_OR_TELEGRAM_WEBHOOK_URL as an encrypted Pages Secret

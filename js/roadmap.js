@@ -1,0 +1,96 @@
+import { DATTO_CONFIG } from './config.js';
+import { initSharedChrome, showToast } from './data-loader.js';
+
+initSharedChrome('roadmap');
+
+function renderDynamicProgress() {
+  const { liveDatasets, targetDatasets, phase2Percent, lastUpdatedLabel } = DATTO_CONFIG.ROADMAP;
+  const pct = Math.min(100, Math.round((liveDatasets / targetDatasets) * 1000) / 10);
+
+  const headline = document.getElementById('harvest-headline');
+  const badge = document.getElementById('harvest-updated-badge');
+  const fill = document.getElementById('harvest-progress-fill');
+  const floatPill = document.getElementById('harvest-float-pill');
+  const phase2Badge = document.getElementById('phase2-badge');
+
+  if (headline) {
+    headline.textContent = `${liveDatasets.toLocaleString()} / ${targetDatasets.toLocaleString()} DATASETS LIVE (${pct}%)`;
+  }
+  if (badge) {
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ${lastUpdatedLabel}`;
+  }
+  if (fill) {
+    requestAnimationFrame(() => {
+      fill.style.width = `${pct}%`;
+    });
+  }
+  if (floatPill) {
+    floatPill.textContent = `+${pct}%`;
+    floatPill.style.left = `${pct}%`;
+  }
+  if (phase2Badge) {
+    phase2Badge.textContent = `⚡ IN PROGRESS • ${phase2Percent}%`;
+  }
+}
+
+function initCustomRequestForm() {
+  const form = document.getElementById('custom-dataset-form');
+  const submitBtn = document.getElementById('req-submit-btn');
+  const statusEl = document.getElementById('req-status-msg');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const domain = document.getElementById('req-domain').value.trim();
+    const formats = document.getElementById('req-formats').value.trim();
+    const contact = document.getElementById('req-contact').value.trim();
+
+    if (!domain || !formats || !contact) {
+      showToast('Please fill out all three fields before submitting.', 'error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('opacity-70');
+    statusEl.textContent = 'Sending request to Datto pipeline...';
+
+    try {
+      const response = await fetch('/api/request-dataset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain, formats, contact }),
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      if ([404, 405, 501].includes(response.status) || !contentType.includes('application/json')) {
+        // Static local preview mode fallback when Cloudflare Pages Functions are not running
+        localStorage.setItem(
+          `datto_req_${Date.now()}`,
+          JSON.stringify({ domain, formats, contact, savedAt: new Date().toISOString() })
+        );
+        showToast('Preview mode: Request queued locally! Deploy with Cloudflare Pages Functions to persist in KV.', 'success');
+        statusEl.textContent = 'Queued in local preview (KV active on Cloudflare Pages).';
+        form.reset();
+        return;
+      }
+
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || 'Failed to submit dataset request.');
+      }
+
+      showToast('Request received! Datto engineering will review your dataset spec.', 'success');
+      statusEl.textContent = `Confirmed • Ticket #${payload.request_id || 'queued'}`;
+      form.reset();
+    } catch (err) {
+      showToast(err.message || 'Network error while submitting request.', 'error');
+      statusEl.textContent = 'Submission failed. Please retry.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70');
+    }
+  });
+}
+
+renderDynamicProgress();
+initCustomRequestForm();

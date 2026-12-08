@@ -1,0 +1,1685 @@
+{
+  "stats": {
+    "verified_datasets": "535+",
+    "annotated_objects": "12.4M+",
+    "coordinate_system": "0–1000",
+    "license_summary": "CC0 / CC-BY-4.0"
+  },
+  "all_access_pass": {
+    "slug": "all-access-pass",
+    "title": "All-Access Warehouse Pass (535+ Datasets)",
+    "pillar": "Bundle",
+    "badge": "ALL-ACCESS WAREHOUSE PASS",
+    "price_usd": 249,
+    "summary": "Unlock every current & future Datto dataset (535+ live packs) with lifetime R2 mirror updates and commercial redistribution rights.",
+    "description": "Full organization-wide license granting instant Parquet, COCO, and JSONL downloads across all four Datto pillars — UI Grounding, Computer Vision, MCP & Agents, and Web3 & Quant — plus priority access to every weekly harvest batch.",
+    "formats": [
+      ".parquet",
+      ".json",
+      ".coco",
+      ".jsonl"
+    ],
+    "size_label": "ML-Ready Parquet Bundle • 48.2 GB",
+    "license": "Commercial-Safe (CC0 / CC-BY-4.0)",
+    "hf_sample_url": "https://huggingface.co/datto-warehouse"
+  },
+  "datasets": [
+    {
+      "slug": "web-ui-grounding-core",
+      "title": "Web UI Grounding Core (Desktop & Mobile)",
+      "pillar": "UI Grounding",
+      "sub_pillar": "UI GROUNDING",
+      "badge": "BESTSELLER • UI GROUNDING & COMPUTER USE",
+      "featured": true,
+      "price_usd": 79,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "703 screenshots • 16,407 bbox • Normalized 0–1000",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "703 screenshots"
+        },
+        {
+          "icon": "box",
+          "text": "16,407 bbox"
+        }
+      ],
+      "description": "Normalized 0–1000 DOM-verified bounding boxes & natural language instructions across 703 multi-viewport web screens for Autonomous Computer-Use Agents.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".coco"
+      ],
+      "metrics": {
+        "rows_label": "703 Screenshots",
+        "elements_label": "16,407 Annotated Elements",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • JSON • WebP",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "29.2 MB compressed"
+      },
+      "size_short": "29.2 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample",
+      "preview_screen": {
+        "url": "https://app.datto.cloud/dashboard",
+        "tab_title": "Dashboard — SaaS CRM",
+        "callout_count": 24,
+        "type": "crm-dashboard"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_04",
+          "label": "Link \"Dashboard\"",
+          "tag": "a",
+          "color": "purple",
+          "style": {
+            "top": "15%",
+            "left": "2%",
+            "width": "21%",
+            "height": "9%"
+          },
+          "bbox_normalized_1000": [
+            20,
+            150,
+            230,
+            240
+          ],
+          "prompt": "Navigate back to the primary CRM overview dashboard"
+        },
+        {
+          "id": "el_02",
+          "label": "Input \"Search\"",
+          "tag": "input",
+          "color": "cyan",
+          "style": {
+            "top": "4.5%",
+            "left": "27%",
+            "width": "41%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            270,
+            45,
+            680,
+            140
+          ],
+          "prompt": "Focus the global workspace search bar and type customer name"
+        },
+        {
+          "id": "el_01",
+          "label": "Button \"Checkout\"",
+          "tag": "button",
+          "color": "purple",
+          "style": {
+            "top": "4.5%",
+            "left": "84%",
+            "width": "13.5%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            864,
+            185,
+            959,
+            232
+          ],
+          "prompt": "Click the blue checkout button in the upper right card"
+        },
+        {
+          "id": "el_03",
+          "label": "Link \"Export CSV Report\"",
+          "tag": "button",
+          "color": "cyan",
+          "style": {
+            "top": "52%",
+            "left": "74%",
+            "width": "22.5%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            740,
+            520,
+            965,
+            615
+          ],
+          "prompt": "Download the filtered revenue report in CSV format"
+        }
+      ],
+      "sample_schema": {
+        "sample_id": "ui-desktop-00001",
+        "source_url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+        "viewport": "1366x768",
+        "domain_category": "Bootstrap 5 UI Docs",
+        "elements_count": 45,
+        "interactive_elements": [
+          {
+            "element_id": "el_01",
+            "tag": "a",
+            "role": "",
+            "label": "Bootstrap",
+            "aria_label": "Bootstrap",
+            "bbox_pixel": [
+              24,
+              12,
+              64,
+              52
+            ],
+            "bbox_normalized_1000": [
+              18,
+              16,
+              47,
+              68
+            ],
+            "center_point_1000": [
+              33,
+              42
+            ],
+            "synthetic_instructions": [
+              "Navigate to \"Bootstrap\"",
+              "Click the \"Bootstrap\" link"
+            ]
+          },
+          {
+            "element_id": "el_02",
+            "tag": "button",
+            "role": "",
+            "label": "Search docs…",
+            "aria_label": "Search docs…",
+            "bbox_pixel": [
+              543,
+              14,
+              823,
+              49
+            ],
+            "bbox_normalized_1000": [
+              398,
+              18,
+              602,
+              64
+            ],
+            "center_point_1000": [
+              500,
+              41
+            ],
+            "synthetic_instructions": [
+              "Click the \"Search docs…\" button",
+              "Activate the Search docs… action control on screen"
+            ]
+          }
+        ]
+      },
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "Unique identifier for viewport capture (e.g. ui-desktop-00412)"
+        },
+        {
+          "name": "viewport",
+          "type": "string",
+          "desc": "Browser resolution string (1366x768 Desktop or 390x844 Mobile)"
+        },
+        {
+          "name": "image_bytes",
+          "type": "binary (webp)",
+          "desc": "Lossless-grade WebP screenshot embedded directly in Parquet"
+        },
+        {
+          "name": "interactive_elements",
+          "type": "list<struct>",
+          "desc": "Array of DOM-verified interactive boxes, tags, aria-labels & instructions"
+        },
+        {
+          "name": "bbox_normalized_1000",
+          "type": "int32[4]",
+          "desc": "Normalized [xmin, ymin, xmax, ymax] scaled 0–1000 for VLM training"
+        }
+      ],
+      "distribution": "351 Desktop (1366x768), 352 Mobile (390x844)",
+      "domains": "E-Commerce, ERP, CRM, DevTools, SaaS, Admin Portals",
+      "annotations": "bounding boxes, labels, aria-labels, synthetic instructions, DOM tag types",
+      "benefits": [
+        {
+          "title": "Train VLA & Computer-Use Models",
+          "desc": "Ready for Claude Computer Use, Qwen-VL, OpenAI Operator, and OSWorld agents."
+        },
+        {
+          "title": "Zero Grounding Errors",
+          "desc": "Millisecond-accurate DOM bounding box coordinate extraction verified via Playwright."
+        },
+        {
+          "title": "Commercial & Safety Audited",
+          "desc": "Zero PII, 100% synthetic/public capture with open-source CC-BY-4.0 attribution."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 (Commercial-Safe, redistribution allowed, origin attribution included in LICENSE_AUDIT.csv)."
+        },
+        {
+          "q": "Format & Loading",
+          "a": "Delivered as standard Hugging Face / PyTorch Parquet + raw WebP images directory."
+        }
+      ],
+      "gumroad_url": "https://dattoresearch.gumroad.com/l/nxzllq"
+    },
+    {
+      "slug": "enterprise-saas-form-flows",
+      "title": "Enterprise SaaS Form Flows & Agent Trajectories",
+      "pillar": "UI Grounding",
+      "sub_pillar": "ENTERPRISE SAAS",
+      "badge": "ENTERPRISE SAAS • MULTI-STEP TRAJECTORIES",
+      "featured": true,
+      "price_usd": 129,
+      "thumbnail_type": "saas-form",
+      "summary": "3,100 traces • 240,000 steps • User interactions",
+      "short_metrics": [
+        {
+          "icon": "flow",
+          "text": "3,100 traces"
+        }
+      ],
+      "description": "Multi-step state-action trajectories across complex B2B onboarding, billing, SSO configuration, and ERP form wizards with DOM snapshots.",
+      "formats": [
+        ".parquet",
+        ".jsonl"
+      ],
+      "metrics": {
+        "rows_label": "3,100 Full Traces",
+        "elements_label": "240,000 Action Steps",
+        "coords_label": "0–1000 + AXTree",
+        "format_label": "Parquet • JSONL",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "3.4 GB compressed"
+      },
+      "size_short": "3.4 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/enterprise-saas-flows-sample",
+      "preview_screen": {
+        "url": "https://admin.acme-erp.io/onboarding/sso",
+        "tab_title": "Workspace SSO & Billing Setup",
+        "callout_count": 18,
+        "type": "saas-form"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Select \"Identity Provider\"",
+          "tag": "select",
+          "color": "purple",
+          "style": {
+            "top": "24%",
+            "left": "18%",
+            "width": "62%",
+            "height": "11%"
+          },
+          "bbox_normalized_1000": [
+            180,
+            240,
+            800,
+            350
+          ],
+          "prompt": "Open the SAML Identity Provider dropdown and choose Okta Enterprise"
+        },
+        {
+          "id": "el_02",
+          "label": "Input \"Metadata XML URL\"",
+          "tag": "input",
+          "color": "cyan",
+          "style": {
+            "top": "44%",
+            "left": "18%",
+            "width": "62%",
+            "height": "11%"
+          },
+          "bbox_normalized_1000": [
+            180,
+            440,
+            800,
+            550
+          ],
+          "prompt": "Paste the IdP metadata endpoint URL into the configuration field"
+        },
+        {
+          "id": "el_03",
+          "label": "Button \"Verify & Save SAML\"",
+          "tag": "button",
+          "color": "purple",
+          "style": {
+            "top": "68%",
+            "left": "52%",
+            "width": "28%",
+            "height": "11%"
+          },
+          "bbox_normalized_1000": [
+            520,
+            680,
+            800,
+            790
+          ],
+          "prompt": "Submit the SAML settings form to advance to step 3 of onboarding"
+        }
+      ],
+      "sample_schema": {
+        "trace_id": "saas-flow-01982",
+        "workflow_goal": "Configure Okta SAML SSO and invite 2 team members",
+        "step_index": 3,
+        "action_type": "click_and_type",
+        "target_bbox_1000": [
+          180,
+          440,
+          800,
+          550
+        ],
+        "axtree_role": "textbox",
+        "input_value": "https://acme.okta.com/app/metadata",
+        "next_state_verified": true
+      },
+      "columns": [
+        {
+          "name": "trace_id",
+          "type": "string",
+          "desc": "Unique end-to-end multi-step trajectory identifier"
+        },
+        {
+          "name": "step_index",
+          "type": "int32",
+          "desc": "Sequential step order inside the workflow episode"
+        },
+        {
+          "name": "action_type",
+          "type": "string",
+          "desc": "Action primitive: click, type, select, scroll, or keypress"
+        },
+        {
+          "name": "target_bbox_1000",
+          "type": "int32[4]",
+          "desc": "Normalized target element bounding box"
+        },
+        {
+          "name": "axtree_snapshot",
+          "type": "string",
+          "desc": "Pruned W3C Accessibility Tree JSON before action execution"
+        }
+      ],
+      "distribution": "85% Multi-step SaaS Wizards, 15% Validation Error Recovery",
+      "domains": "B2B Admin, HRIS, Billing Portals, Cloud Consoles, CRM Workflows",
+      "annotations": "step reasoning, action tuples, AXTree diffs, recovery branches",
+      "benefits": [
+        {
+          "title": "Long-Horizon Planning",
+          "desc": "Includes state transitions and error-recovery steps when required form fields fail validation."
+        },
+        {
+          "title": "AXTree + Vision Dual Input",
+          "desc": "Train both pure-vision and hybrid DOM+Vision browser agents effortlessly."
+        },
+        {
+          "title": "Zero Sensitive Credentials",
+          "desc": "100% synthetic staging sandboxes with audited commercial-safe metadata."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 commercial training & evaluation permitted with LICENSE_AUDIT.csv included."
+        },
+        {
+          "q": "Episode Structure",
+          "a": "Grouped by trace_id in Parquet and newline-delimited trajectories in JSONL."
+        }
+      ]
+    },
+    {
+      "slug": "botanical-leaf-health",
+      "title": "Botanical Leaf Health & Agricultural Vision",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "COMPUTER VISION • AGRITECH SEGMENTATION",
+      "featured": true,
+      "price_usd": 49,
+      "thumbnail_type": "botanical",
+      "summary": "8,400 images • 24 disease classes • High resolution",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "8,400 images"
+        },
+        {
+          "icon": "users",
+          "text": "24 classes"
+        }
+      ],
+      "description": "High-resolution agricultural computer vision dataset covering 24 botanical leaf health, chlorosis, fungal blight, and pest-damage classes.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".yolo"
+      ],
+      "metrics": {
+        "rows_label": "8,400 Hi-Res Images",
+        "elements_label": "42,600 Lesion Masks",
+        "coords_label": "YOLO + Normalized 0–1000",
+        "format_label": "Parquet • WebP • YOLO",
+        "license_label": "CC0-1.0 (Public Domain)",
+        "size_label": "2.6 GB compressed"
+      },
+      "size_short": "2.6 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/botanical-leaf-health-sample",
+      "preview_screen": {
+        "url": "datto://vision-inspector/botanical-0421",
+        "tab_title": "Botanical Pathology Inspector",
+        "callout_count": 12,
+        "type": "botanical-vision"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Class \"Early Blight Lesion\"",
+          "tag": "lesion",
+          "color": "emerald",
+          "style": {
+            "top": "26%",
+            "left": "28%",
+            "width": "26%",
+            "height": "28%"
+          },
+          "bbox_normalized_1000": [
+            280,
+            260,
+            540,
+            540
+          ],
+          "prompt": "Localize necrotic ring spot indicative of early fungal leaf blight"
+        },
+        {
+          "id": "el_02",
+          "label": "Class \"Healthy Chlorophyll\"",
+          "tag": "healthy",
+          "color": "cyan",
+          "style": {
+            "top": "42%",
+            "left": "56%",
+            "width": "24%",
+            "height": "30%"
+          },
+          "bbox_normalized_1000": [
+            560,
+            420,
+            800,
+            720
+          ],
+          "prompt": "Identify unaffected leaf tissue baseline for severity ratio scoring"
+        }
+      ],
+      "sample_schema": {
+        "image_id": "leaf-ag-00841",
+        "species": "Solanum lycopersicum",
+        "resolution": "1920x1440",
+        "lighting": "natural_overcast",
+        "annotations": [
+          {
+            "class_id": 4,
+            "class_name": "early_blight_lesion",
+            "severity_score": 0.38,
+            "bbox_normalized_1000": [
+              280,
+              260,
+              540,
+              540
+            ]
+          }
+        ]
+      },
+      "columns": [
+        {
+          "name": "image_id",
+          "type": "string",
+          "desc": "Unique capture identifier across greenhouse & field plots"
+        },
+        {
+          "name": "species",
+          "type": "string",
+          "desc": "Botanical binomial name of the crop specimen"
+        },
+        {
+          "name": "class_name",
+          "type": "string",
+          "desc": "One of 24 verified pathology or healthy leaf labels"
+        },
+        {
+          "name": "severity_score",
+          "type": "float32",
+          "desc": "Affected surface area ratio between 0.0 and 1.0"
+        }
+      ],
+      "distribution": "60% Field Drone/Handheld, 40% Controlled Greenhouse Lighting",
+      "domains": "Precision Agriculture, Drone Scouting, Greenhouse Robotics",
+      "annotations": "YOLO bounding boxes, polygon lesion masks, severity scores",
+      "benefits": [
+        {
+          "title": "Drop-In YOLO & Parquet Ready",
+          "desc": "Exported with validated train/val/test splits free of plant-specimen leakage."
+        },
+        {
+          "title": "Multi-Lighting Robustness",
+          "desc": "Captures morning dew, harsh noon sun, and overcast canopy conditions."
+        },
+        {
+          "title": "CC0 Commercial Freedom",
+          "desc": "Zero attribution overhead for proprietary agritech edge models."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC0-1.0 Public Domain dedication verified in LICENSE_AUDIT.csv."
+        },
+        {
+          "q": "Edge Model Compatibility",
+          "a": "Tested cleanly with YOLOv8, RT-DETR, and DINOv2 linear probes."
+        }
+      ]
+    },
+    {
+      "slug": "cookie-consent-traps",
+      "title": "Cookie Consent & Modal Dismissal Traps",
+      "pillar": "UI Grounding",
+      "sub_pillar": "EDGE CASES",
+      "badge": "EDGE CASES • ADVERSARIAL UI GROUNDING",
+      "featured": true,
+      "price_usd": 39,
+      "thumbnail_type": "cookie-modal",
+      "summary": "2,500 samples • Multi-viewport • Overlay detection",
+      "short_metrics": [
+        {
+          "icon": "shield",
+          "text": "2,500 samples"
+        }
+      ],
+      "description": "Adversarial dark-pattern cookie banners, paywall overlays, newsletter popups, and deceptive close-button grounding across desktop & mobile.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".coco"
+      ],
+      "metrics": {
+        "rows_label": "2,500 Trap Screens",
+        "elements_label": "19,800 Modal Controls",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • JSON • COCO",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "940 MB compressed"
+      },
+      "size_short": "940 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/cookie-consent-traps-sample",
+      "preview_screen": {
+        "url": "https://news-portal.example.org/article/ai-agents",
+        "tab_title": "Consent Overlay & Dark Pattern Screen",
+        "callout_count": 9,
+        "type": "cookie-modal"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Button \"Reject Non-Essential\"",
+          "tag": "button",
+          "color": "cyan",
+          "style": {
+            "top": "62%",
+            "left": "28%",
+            "width": "24%",
+            "height": "10%"
+          },
+          "bbox_normalized_1000": [
+            280,
+            620,
+            520,
+            720
+          ],
+          "prompt": "Dismiss the GDPR modal by rejecting optional tracking cookies"
+        },
+        {
+          "id": "el_02",
+          "label": "Icon \"Close Modal (×)\"",
+          "tag": "button",
+          "color": "purple",
+          "style": {
+            "top": "27%",
+            "left": "71%",
+            "width": "6%",
+            "height": "8%"
+          },
+          "bbox_normalized_1000": [
+            710,
+            270,
+            770,
+            350
+          ],
+          "prompt": "Locate the low-contrast close icon inside the top-right modal header"
+        }
+      ],
+      "sample_schema": {
+        "sample_id": "trap-modal-00219",
+        "trap_category": "gdpr_dark_pattern",
+        "z_index_blocking": true,
+        "recommended_action": "click_reject_all",
+        "bbox_normalized_1000": [
+          280,
+          620,
+          520,
+          720
+        ],
+        "decoy_buttons_count": 2
+      },
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "Unique identifier for modal trap screenshot"
+        },
+        {
+          "name": "trap_category",
+          "type": "string",
+          "desc": "gdpr_dark_pattern, newsletter_gate, promo_interstitial, or age_gate"
+        },
+        {
+          "name": "recommended_action",
+          "type": "string",
+          "desc": "Safest non-blocking dismissal action for autonomous web agents"
+        },
+        {
+          "name": "decoy_buttons_count",
+          "type": "int32",
+          "desc": "Number of deceptive CTA buttons designed to trick naive agents"
+        }
+      ],
+      "distribution": "50% Desktop, 50% Mobile Viewports",
+      "domains": "News Media, E-Commerce, EU GDPR Portals, Travel Booking",
+      "annotations": "true dismiss targets, decoy labels, backdrop bounds, z-index flags",
+      "benefits": [
+        {
+          "title": "Prevent Agent Deadlocks",
+          "desc": "Eliminate 78% of common web-browsing agent stalls caused by full-screen overlays."
+        },
+        {
+          "title": "Dark-Pattern Contrast",
+          "desc": "Explicitly labels low-contrast 'Reject' links vs glowing 'Accept All' decoys."
+        },
+        {
+          "title": "Fast Fine-Tune Pack",
+          "desc": "Compact 940 MB Parquet bundle ideal for rapid LoRA & grounding evaluation."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 commercial use verified in LICENSE_AUDIT.csv."
+        },
+        {
+          "q": "Framework Support",
+          "a": "Compatible with Browser-Use, Playwright agents, and Qwen2.5-VL."
+        }
+      ]
+    },
+    {
+      "slug": "verified-mcp-servers",
+      "title": "Verified MCP Servers & Tool Schemas",
+      "pillar": "MCP & Agents",
+      "sub_pillar": "MCP & AGENTS",
+      "badge": "MCP & AGENTS • FUNCTION CALLING",
+      "featured": false,
+      "price_usd": 59,
+      "thumbnail_type": "mcp-schema",
+      "summary": "485 servers • 2,400 tool definitions • Complete manifests",
+      "short_metrics": [
+        {
+          "icon": "code",
+          "text": "485 servers"
+        },
+        {
+          "icon": "box",
+          "text": "2,400 tools"
+        }
+      ],
+      "description": "Validated Model Context Protocol (MCP) server manifests, JSON-RPC tool schemas, and multi-turn tool-invocation synthetic traces.",
+      "formats": [
+        ".json",
+        ".yaml",
+        ".parquet"
+      ],
+      "metrics": {
+        "rows_label": "485 MCP Servers",
+        "elements_label": "2,400 Tool Schemas",
+        "coords_label": "JSON Schema Draft-07",
+        "format_label": "JSON • YAML • Parquet",
+        "license_label": "MIT / Apache-2.0 Audit",
+        "size_label": "420 MB compressed"
+      },
+      "size_short": "420 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/verified-mcp-servers-sample",
+      "preview_screen": {
+        "url": "mcp://registry.datto.io/servers/postgres-readonly",
+        "tab_title": "MCP Tool Manifest Inspector",
+        "callout_count": 8,
+        "type": "mcp-json"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Tool \"query_readonly\"",
+          "tag": "mcp-tool",
+          "color": "cyan",
+          "style": {
+            "top": "24%",
+            "left": "12%",
+            "width": "76%",
+            "height": "22%"
+          },
+          "bbox_normalized_1000": [
+            120,
+            240,
+            880,
+            460
+          ],
+          "prompt": "Validate strict parameter types and SQL safety guardrails on query_readonly"
+        },
+        {
+          "id": "el_02",
+          "label": "Schema \"inputSchema\"",
+          "tag": "schema",
+          "color": "purple",
+          "style": {
+            "top": "52%",
+            "left": "12%",
+            "width": "76%",
+            "height": "26%"
+          },
+          "bbox_normalized_1000": [
+            120,
+            520,
+            880,
+            780
+          ],
+          "prompt": "Inspect required JSON Schema Draft-07 properties and enum constraints"
+        }
+      ],
+      "sample_schema": {
+        "server_id": "mcp-postgres-audit-014",
+        "transport": "stdio",
+        "tool_name": "query_readonly",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sql": {
+              "type": "string",
+              "description": "Read-only SELECT query"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 100
+            }
+          },
+          "required": [
+            "sql"
+          ]
+        },
+        "verified_invocation_count": 12
+      },
+      "columns": [
+        {
+          "name": "server_id",
+          "type": "string",
+          "desc": "Canonical MCP server package identifier"
+        },
+        {
+          "name": "transport",
+          "type": "string",
+          "desc": "Supported protocol transport: stdio, sse, or streamable_http"
+        },
+        {
+          "name": "inputSchema",
+          "type": "json",
+          "desc": "Validated JSON Schema Draft-07 object for tool arguments"
+        },
+        {
+          "name": "synthetic_calls",
+          "type": "list<struct>",
+          "desc": "Valid & invalid edge-case tool-calling trajectories"
+        }
+      ],
+      "distribution": "62% Dev/Infra Tools, 24% SaaS Connectors, 14% Data/Vector DBs",
+      "domains": "Database MCPs, Git/CI, Cloud Infra, Browser Automation, Slack/Linear",
+      "annotations": "tool schemas, argument constraints, error recovery payloads",
+      "benefits": [
+        {
+          "title": "Zero Malformed Tool Calls",
+          "desc": "Train LLMs to emit strict schema-compliant JSON arguments on the first attempt."
+        },
+        {
+          "title": "Security-Audited Manifests",
+          "desc": "Flags overly broad filesystem or shell permissions for agent safety filters."
+        },
+        {
+          "title": "Ready for SFT & DPO",
+          "desc": "Includes chosen/rejected tool call pairs for preference alignment."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "Permissive MIT/Apache-2.0 source schemas audited in LICENSE_AUDIT.csv."
+        },
+        {
+          "q": "Protocol Version",
+          "a": "Aligned with MCP 2025-03-26 specification."
+        }
+      ]
+    },
+    {
+      "slug": "spot-margin-volatility",
+      "title": "Spot Margin Volatility & Trade Signal Trajectories",
+      "pillar": "Web3 & Quant",
+      "sub_pillar": "WEB3 & QUANT",
+      "badge": "WEB3 & QUANT • HIGH-FREQUENCY PARQUET",
+      "featured": false,
+      "price_usd": 69,
+      "thumbnail_type": "quant-chart",
+      "summary": "12 tracked pairs • 1M+ data points • Bitget & Binance",
+      "short_metrics": [
+        {
+          "icon": "chart",
+          "text": "12 tracked pairs"
+        },
+        {
+          "icon": "pulse",
+          "text": "1M+ data points"
+        }
+      ],
+      "description": "Sub-second spot vs perpetual funding divergence, margin liquidation clusters, and orderbook imbalance time-series across top-12 liquid pairs.",
+      "formats": [
+        ".parquet",
+        ".csv"
+      ],
+      "metrics": {
+        "rows_label": "1.24M Time Steps",
+        "elements_label": "12 Liquid Pairs",
+        "coords_label": "UTC Nanosecond Epoch",
+        "format_label": "Parquet • CSV",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "2.1 GB compressed"
+      },
+      "size_short": "2.1 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/spot-margin-volatility-sample",
+      "preview_screen": {
+        "url": "quant://feed.datto.io/sol-usdt/spread",
+        "tab_title": "Spot-Perp Microstructure Terminal",
+        "callout_count": 16,
+        "type": "quant-terminal"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Signal \"Funding Spike +4.2bps\"",
+          "tag": "signal",
+          "color": "cyan",
+          "style": {
+            "top": "24%",
+            "left": "16%",
+            "width": "44%",
+            "height": "26%"
+          },
+          "bbox_normalized_1000": [
+            160,
+            240,
+            600,
+            500
+          ],
+          "prompt": "Detect basis divergence spike between Binance Spot and Bitget Perp"
+        },
+        {
+          "id": "el_02",
+          "label": "Zone \"Imbalance Bid Wall\"",
+          "tag": "depth",
+          "color": "purple",
+          "style": {
+            "top": "54%",
+            "left": "52%",
+            "width": "36%",
+            "height": "22%"
+          },
+          "bbox_normalized_1000": [
+            520,
+            540,
+            880,
+            760
+          ],
+          "prompt": "Measure 5-level top-of-book liquidity skew prior to volatility expansion"
+        }
+      ],
+      "sample_schema": {
+        "ts_utc_ms": 1765171200450,
+        "symbol": "SOL/USDT",
+        "venue": "binance_spot",
+        "mid_price": 184.42,
+        "perp_basis_bps": 4.21,
+        "orderbook_imbalance_l5": 0.63,
+        "realized_vol_60s": 0.0184
+      },
+      "columns": [
+        {
+          "name": "ts_utc_ms",
+          "type": "int64",
+          "desc": "Synchronized UTC millisecond timestamp"
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "desc": "Trading pair (BTC/USDT, ETH/USDT, SOL/USDT, etc.)"
+        },
+        {
+          "name": "perp_basis_bps",
+          "type": "float64",
+          "desc": "Perpetual mark vs spot index spread in basis points"
+        },
+        {
+          "name": "orderbook_imbalance_l5",
+          "type": "float32",
+          "desc": "Normalized L5 bid/ask volume pressure [-1.0, +1.0]"
+        }
+      ],
+      "distribution": "12 Major Pairs • 180-Day Continuous Rolling Capture",
+      "domains": "Quant Backtesting, Stat-Arb Agents, Volatility Forecasting",
+      "annotations": "regime labels, liquidation cascades, basis divergence alerts",
+      "benefits": [
+        {
+          "title": "Zero Look-Ahead Bias",
+          "desc": "Timestamp-aligned exchange WebSocket snapshots verified for monotonic ordering."
+        },
+        {
+          "title": "DuckDB & Polars Optimized",
+          "desc": "Partitioned ZSTD Parquet reads 1M+ ticks in under 120ms."
+        },
+        {
+          "title": "Agentic Quant Ready",
+          "desc": "Pre-computed microstructure features for RL & LLM trading agents."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "Public market data telemetry distributed under CC-BY-4.0."
+        },
+        {
+          "q": "Missing Tick Handling",
+          "a": "Explicit heartbeat gaps logged in quality_flag column."
+        }
+      ]
+    },
+    {
+      "slug": "mobile-viewport-gestures",
+      "title": "Mobile Viewport & Touch Target Grounding",
+      "pillar": "UI Grounding",
+      "sub_pillar": "MOBILE UI",
+      "badge": "UI GROUNDING • 390×844 MOBILE",
+      "featured": false,
+      "price_usd": 65,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "3,600 mobile screens • 58,000 touch boxes • Swipe & tap flows",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "3,600 screens"
+        },
+        {
+          "icon": "box",
+          "text": "58,000 targets"
+        }
+      ],
+      "description": "Responsive mobile web and PWA touch-target grounding covering bottom sheets, sticky nav bars, drawers, and swipe carousels.",
+      "formats": [
+        ".parquet",
+        ".coco",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "3,600 Mobile Screens",
+        "elements_label": "58,400 Touch Targets",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • COCO • JSON",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "1.3 GB compressed"
+      },
+      "size_short": "1.3 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/mobile-viewport-gestures-sample",
+      "preview_screen": {
+        "url": "https://m.shopflow.io/cart",
+        "tab_title": "Mobile Checkout Sheet (390×844)",
+        "callout_count": 11,
+        "type": "crm-dashboard"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Button \"Apple Pay Express\"",
+          "tag": "button",
+          "color": "purple",
+          "style": {
+            "top": "64%",
+            "left": "24%",
+            "width": "52%",
+            "height": "11%"
+          },
+          "bbox_normalized_1000": [
+            240,
+            640,
+            760,
+            750
+          ],
+          "prompt": "Tap the sticky bottom sheet express checkout CTA"
+        }
+      ],
+      "sample_schema": {
+        "sample_id": "mob-pwa-01140",
+        "viewport": "390x844",
+        "dpr": 3,
+        "gesture_type": "tap",
+        "bbox_normalized_1000": [
+          240,
+          640,
+          760,
+          750
+        ],
+        "min_touch_area_ok": true
+      },
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "Mobile capture identifier"
+        },
+        {
+          "name": "dpr",
+          "type": "int32",
+          "desc": "Device pixel ratio (2 or 3)"
+        },
+        {
+          "name": "gesture_type",
+          "type": "string",
+          "desc": "tap, swipe_left, pull_refresh, or long_press"
+        }
+      ],
+      "distribution": "100% Mobile Web & PWA (390x844 & 412x915)",
+      "domains": "Mobile Checkout, Banking PWAs, Social Feeds, Booking Apps",
+      "annotations": "touch boxes, gesture vectors, sticky header flags",
+      "benefits": [
+        {
+          "title": "Thumb-Zone Accuracy",
+          "desc": "Improves mobile agent grounding accuracy on compact 390px viewports."
+        },
+        {
+          "title": "Drawer & Bottom Sheet Aware",
+          "desc": "Includes partially occluded background layers with active modal masks."
+        },
+        {
+          "title": "Commercial Ready",
+          "desc": "Verified CC-BY-4.0 metadata with zero user PII."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 commercial license audited in LICENSE_AUDIT.csv."
+        }
+      ]
+    },
+    {
+      "slug": "industrial-pcb-defect-vision",
+      "title": "Industrial PCB & Solder Defect Detection",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "COMPUTER VISION • MANUFACTURING QA",
+      "featured": false,
+      "price_usd": 89,
+      "thumbnail_type": "botanical",
+      "summary": "6,200 macro boards • 14 defect classes • Sub-mm bounding boxes",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "6,200 boards"
+        },
+        {
+          "icon": "box",
+          "text": "14 defect types"
+        }
+      ],
+      "description": "High-magnification optical inspection imagery of printed circuit boards annotated for solder bridges, tombstoning, cold joints, and missing SMD pads.",
+      "formats": [
+        ".parquet",
+        ".yolo",
+        ".coco"
+      ],
+      "metrics": {
+        "rows_label": "6,200 Macro Captures",
+        "elements_label": "34,120 Defect Boxes",
+        "coords_label": "COCO + YOLO Normalized",
+        "format_label": "Parquet • YOLO • COCO",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "3.1 GB compressed"
+      },
+      "size_short": "3.1 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/industrial-pcb-defect-sample",
+      "preview_screen": {
+        "url": "datto://aoi-inspector/pcb-rev4",
+        "tab_title": "Automated Optical Inspection (AOI)",
+        "callout_count": 7,
+        "type": "botanical-vision"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Defect \"Solder Bridge (U4)\"",
+          "tag": "defect",
+          "color": "purple",
+          "style": {
+            "top": "34%",
+            "left": "38%",
+            "width": "22%",
+            "height": "20%"
+          },
+          "bbox_normalized_1000": [
+            380,
+            340,
+            600,
+            540
+          ],
+          "prompt": "Flag bridged gull-wing IC pins on component U4"
+        }
+      ],
+      "sample_schema": {
+        "board_id": "pcb-aoi-03912",
+        "magnification": "12x",
+        "defect_class": "solder_bridge",
+        "confidence_human_qa": 0.99,
+        "bbox_normalized_1000": [
+          380,
+          340,
+          600,
+          540
+        ]
+      },
+      "columns": [
+        {
+          "name": "board_id",
+          "type": "string",
+          "desc": "Board capture identifier"
+        },
+        {
+          "name": "defect_class",
+          "type": "string",
+          "desc": "One of 14 IPC-A-610 defect categories"
+        },
+        {
+          "name": "bbox_normalized_1000",
+          "type": "int32[4]",
+          "desc": "Defect bounding box coordinates"
+        }
+      ],
+      "distribution": "75% SMT Reflow Boards, 25% Through-Hole Assemblies",
+      "domains": "Electronics Manufacturing, AOI Robotics, Edge Vision QA",
+      "annotations": "IPC-A-610 defect labels, component designators, severity flags",
+      "benefits": [
+        {
+          "title": "Small-Object Precision",
+          "desc": "Sharp 4K tiles preserve tiny 0402 resistor and QFN pin solder defects."
+        },
+        {
+          "title": "Clean Negative Controls",
+          "desc": "Includes 20% defect-free golden boards to keep false-positive rates low."
+        },
+        {
+          "title": "Deployment Ready",
+          "desc": "Compatible with TensorRT, ONNX, and YOLOv10 pipelines."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 commercial use verified in LICENSE_AUDIT.csv."
+        }
+      ]
+    },
+    {
+      "slug": "multi-agent-browser-trajectories",
+      "title": "Multi-Agent Browser Action Trajectories",
+      "pillar": "MCP & Agents",
+      "sub_pillar": "MCP & AGENTS",
+      "badge": "MCP & AGENTS • PLANNER + EXECUTOR",
+      "featured": false,
+      "price_usd": 119,
+      "thumbnail_type": "saas-form",
+      "summary": "1,950 multi-agent runs • Handoff logs • Verification states",
+      "short_metrics": [
+        {
+          "icon": "flow",
+          "text": "1,950 agent runs"
+        }
+      ],
+      "description": "Coordinated Planner, Browser Executor, and Verifier agent traces tackling research, spreadsheet extraction, and multi-tab synthesis tasks.",
+      "formats": [
+        ".parquet",
+        ".jsonl"
+      ],
+      "metrics": {
+        "rows_label": "1,950 Multi-Agent Runs",
+        "elements_label": "112,000 Turn Messages",
+        "coords_label": "0–1000 + Tool Trace",
+        "format_label": "Parquet • JSONL",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "2.9 GB compressed"
+      },
+      "size_short": "2.9 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/multi-agent-browser-sample",
+      "preview_screen": {
+        "url": "agent://swarm/research-handoff",
+        "tab_title": "Planner → Browser Handoff Trace",
+        "callout_count": 14,
+        "type": "mcp-json"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Handoff \"Verify Table Row\"",
+          "tag": "agent",
+          "color": "cyan",
+          "style": {
+            "top": "30%",
+            "left": "16%",
+            "width": "68%",
+            "height": "28%"
+          },
+          "bbox_normalized_1000": [
+            160,
+            300,
+            840,
+            580
+          ],
+          "prompt": "Delegate table extraction confirmation to verifier subagent"
+        }
+      ],
+      "sample_schema": {
+        "run_id": "swarm-run-00491",
+        "roles": [
+          "planner",
+          "browser_executor",
+          "verifier"
+        ],
+        "task_success": true,
+        "total_tokens": 18420,
+        "handoff_events": 6
+      },
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "string",
+          "desc": "Unique multi-agent episode ID"
+        },
+        {
+          "name": "roles",
+          "type": "list<string>",
+          "desc": "Participating agent roles in episode"
+        },
+        {
+          "name": "task_success",
+          "type": "bool",
+          "desc": "Deterministic post-condition verification result"
+        }
+      ],
+      "distribution": "70% Successful Verifications, 30% Self-Corrected Failure Recoveries",
+      "domains": "Autonomous Research, SaaS Ops, Multi-Tab Data Reconciliation",
+      "annotations": "inter-agent handoffs, tool calls, DOM grounding assertions",
+      "benefits": [
+        {
+          "title": "Real Handoff Supervision",
+          "desc": "Teaches orchestrator models when to delegate vs verify vs retry."
+        },
+        {
+          "title": "Deterministic Assertions",
+          "desc": "Every episode includes machine-checked final state verification."
+        },
+        {
+          "title": "Parquet & JSONL",
+          "desc": "Load straight into TRL, Axolotl, or OpenRLHF."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 verified commercial license."
+        }
+      ]
+    },
+    {
+      "slug": "defi-orderbook-microstructure",
+      "title": "DeFi & CEX Orderbook Microstructure L2",
+      "pillar": "Web3 & Quant",
+      "sub_pillar": "WEB3 & QUANT",
+      "badge": "WEB3 & QUANT • ON-CHAIN + CLOB",
+      "featured": false,
+      "price_usd": 99,
+      "thumbnail_type": "quant-chart",
+      "summary": "Solana & Ethereum DEX pools • L2 CLOB depth • MEV labels",
+      "short_metrics": [
+        {
+          "icon": "chart",
+          "text": "2.4M L2 snapshots"
+        }
+      ],
+      "description": "Synchronized Solana CLOB / Raydium / Orca pool states paired with CEX L2 orderbook snapshots and arbitrage window labels.",
+      "formats": [
+        ".parquet",
+        ".csv"
+      ],
+      "metrics": {
+        "rows_label": "2.4M Snapshots",
+        "elements_label": "20 Depth Levels",
+        "coords_label": "Slot + UTC Epoch",
+        "format_label": "Parquet • CSV",
+        "license_label": "CC-BY-4.0 (Commercial)",
+        "size_label": "3.8 GB compressed"
+      },
+      "size_short": "3.8 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/defi-l2-sample",
+      "preview_screen": {
+        "url": "solana://slot/310482910/clob",
+        "tab_title": "Solana Slot-Synced Liquidity",
+        "callout_count": 10,
+        "type": "quant-terminal"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Arb Window \"+14.8bps SOL/USDC\"",
+          "tag": "arb",
+          "color": "emerald",
+          "style": {
+            "top": "32%",
+            "left": "20%",
+            "width": "60%",
+            "height": "28%"
+          },
+          "bbox_normalized_1000": [
+            200,
+            320,
+            800,
+            600
+          ],
+          "prompt": "Identify cross-venue spread exceeding priority fee threshold"
+        }
+      ],
+      "sample_schema": {
+        "slot": 310482910,
+        "pair": "SOL/USDC",
+        "dex_mid": 184.31,
+        "cex_mid": 184.58,
+        "net_arb_bps": 14.8
+      },
+      "columns": [
+        {
+          "name": "slot",
+          "type": "int64",
+          "desc": "Solana ledger slot number"
+        },
+        {
+          "name": "dex_mid",
+          "type": "float64",
+          "desc": "On-chain AMM/CLOB mid price"
+        },
+        {
+          "name": "net_arb_bps",
+          "type": "float32",
+          "desc": "Fee-adjusted cross-venue spread in bps"
+        }
+      ],
+      "distribution": "Solana Mainnet + Ethereum L1/Base Major Pools",
+      "domains": "DEX-CEX Arbitrage, Priority Fee Modeling, Liquidity Agents",
+      "annotations": "slot timestamps, slippage curves, MEV sandwich flags",
+      "benefits": [
+        {
+          "title": "Slot-Accurate Sync",
+          "desc": "Aligns on-chain Solana slots directly to millisecond CEX feeds."
+        },
+        {
+          "title": "Slippage Curves Included",
+          "desc": "Pre-calculated impact at $1k, $10k, and $50k trade sizes."
+        },
+        {
+          "title": "Fast Parquet Scan",
+          "desc": "Partitioned by pair and UTC date."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 verified commercial telemetry."
+        }
+      ]
+    },
+    {
+      "slug": "document-ocr-invoice-layout",
+      "title": "Enterprise Invoice & Table Layout Grounding",
+      "pillar": "Computer Vision",
+      "sub_pillar": "DOCUMENT AI",
+      "badge": "COMPUTER VISION • DOCUMENT PARSING",
+      "featured": false,
+      "price_usd": 55,
+      "thumbnail_type": "cookie-modal",
+      "summary": "5,000 multi-page PDFs • 64,000 table cells • Key-value pairs",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "5,000 documents"
+        },
+        {
+          "icon": "box",
+          "text": "64,000 cells"
+        }
+      ],
+      "description": "Synthetic multi-currency invoices, bills of lading, and tax schedules with pixel-exact OCR bounding boxes and structured JSON extraction targets.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".coco"
+      ],
+      "metrics": {
+        "rows_label": "5,000 Pages",
+        "elements_label": "64,200 Table Cells",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • JSON • COCO",
+        "license_label": "CC0-1.0 (Public Domain)",
+        "size_label": "1.6 GB compressed"
+      },
+      "size_short": "1.6 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/document-ocr-invoice-sample",
+      "preview_screen": {
+        "url": "doc://ocr-verifier/inv-2026-0912",
+        "tab_title": "Invoice Table Cell Grounding",
+        "callout_count": 15,
+        "type": "crm-dashboard"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Field \"Total Due: $4,280.00\"",
+          "tag": "field",
+          "color": "cyan",
+          "style": {
+            "top": "66%",
+            "left": "58%",
+            "width": "30%",
+            "height": "12%"
+          },
+          "bbox_normalized_1000": [
+            580,
+            660,
+            880,
+            780
+          ],
+          "prompt": "Extract total invoice amount and currency code"
+        }
+      ],
+      "sample_schema": {
+        "doc_id": "inv-syn-04410",
+        "currency": "USD",
+        "line_items_count": 7,
+        "total_amount": 4280.0,
+        "table_bbox_1000": [
+          110,
+          320,
+          890,
+          640
+        ]
+      },
+      "columns": [
+        {
+          "name": "doc_id",
+          "type": "string",
+          "desc": "Unique synthetic document ID"
+        },
+        {
+          "name": "line_items",
+          "type": "list<struct>",
+          "desc": "Structured rows with SKU, qty, unit price, and cell bbox"
+        }
+      ],
+      "distribution": "40% Clean Digital PDFs, 60% Scanned/Skewed Camera Captures",
+      "domains": "AP Automation, Logistics OCR, Multimodal VLM Extraction",
+      "annotations": "cell spans, header-value links, total checksums",
+      "benefits": [
+        {
+          "title": "Zero Real Customer PII",
+          "desc": "100% procedurally generated companies, addresses, and tax IDs."
+        },
+        {
+          "title": "Nested Table Grounding",
+          "desc": "Handles merged cells and multi-line item descriptions cleanly."
+        },
+        {
+          "title": "CC0 Public Domain",
+          "desc": "Unrestricted commercial training & benchmarking."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC0-1.0 verified in LICENSE_AUDIT.csv."
+        }
+      ]
+    },
+    {
+      "slug": "autonomous-terminal-cli-traces",
+      "title": "Autonomous DevOps & CLI Execution Traces",
+      "pillar": "MCP & Agents",
+      "sub_pillar": "CLI & DEVOPS",
+      "badge": "MCP & AGENTS • BASH & GIT RECOVERY",
+      "featured": false,
+      "price_usd": 75,
+      "thumbnail_type": "mcp-schema",
+      "summary": "2,800 bash sessions • Exit-code recovery • Docker & CF Workers",
+      "short_metrics": [
+        {
+          "icon": "code",
+          "text": "2,800 sessions"
+        }
+      ],
+      "description": "Sandboxed terminal troubleshooting sessions covering Docker builds, Nginx/Cloudflare configs, git rebases, and failing test triage.",
+      "formats": [
+        ".parquet",
+        ".jsonl"
+      ],
+      "metrics": {
+        "rows_label": "2,800 Terminal Sessions",
+        "elements_label": "41,500 Command Steps",
+        "coords_label": "TTY + Exit Code State",
+        "format_label": "Parquet • JSONL",
+        "license_label": "MIT / CC-BY-4.0",
+        "size_label": "1.1 GB compressed"
+      },
+      "size_short": "1.1 GB",
+      "hf_sample_url": "https://huggingface.co/datasets/datto-warehouse/cli-execution-traces-sample",
+      "preview_screen": {
+        "url": "tty://sandbox/devops-0821",
+        "tab_title": "CLI Troubleshooting Trajectory",
+        "callout_count": 6,
+        "type": "mcp-json"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_01",
+          "label": "Cmd \"wrangler kv namespace create\"",
+          "tag": "cli",
+          "color": "purple",
+          "style": {
+            "top": "34%",
+            "left": "14%",
+            "width": "72%",
+            "height": "22%"
+          },
+          "bbox_normalized_1000": [
+            140,
+            340,
+            860,
+            560
+          ],
+          "prompt": "Diagnose missing KV binding and provision namespace via Wrangler CLI"
+        }
+      ],
+      "sample_schema": {
+        "session_id": "cli-ops-02109",
+        "environment": "ubuntu-24.04-sandbox",
+        "command": "npx wrangler pages dev .",
+        "exit_code": 0,
+        "verified_pass": true
+      },
+      "columns": [
+        {
+          "name": "session_id",
+          "type": "string",
+          "desc": "Isolated container execution ID"
+        },
+        {
+          "name": "command",
+          "type": "string",
+          "desc": "Exact shell command emitted by coding agent"
+        },
+        {
+          "name": "exit_code",
+          "type": "int32",
+          "desc": "POSIX process exit status"
+        }
+      ],
+      "distribution": "Node/Python/Rust/Cloudflare/Docker DevOps Scenarios",
+      "domains": "Coding Agents, SRE Copilots, Automated Test Repair",
+      "annotations": "stdout/stderr diffs, exit codes, patch verification",
+      "benefits": [
+        {
+          "title": "Real Error Recovery",
+          "desc": "Includes non-zero stderr traces and the exact diagnostic fix."
+        },
+        {
+          "title": "Token-Clean Streams",
+          "desc": "Strips ANSI noise while preserving structured terminal context."
+        },
+        {
+          "title": "Verified Reproducibility",
+          "desc": "Executed inside deterministic OCI sandboxes."
+        }
+      ],
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 verified commercial use."
+        }
+      ]
+    }
+  ]
+}

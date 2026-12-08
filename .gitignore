@@ -1,0 +1,16 @@
+# Secrets & environment variables
+.env
+.env.*
+*important*
+*IMPORTANT*
+
+# Large dataset artifacts & raw/clean factory staging
+*.parquet
+raw/
+clean/
+
+# Python / OS artifacts
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
