@@ -1,22 +1,15 @@
 /**
  * Cloudflare Pages Function: POST /api/download
  * Verifies Gumroad License Key OR Solana SPL USDT/USDC TX -> Streams private R2 Parquet file.
+ * Supports 4 live production datasets + All-Access Pass ($199) cross-slug unlock.
  */
 
 const PRODUCT_CATALOG = Object.freeze({
-  'web-ui-grounding-core': { priceUsd: 79, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'enterprise-saas-form-flows': { priceUsd: 129, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'botanical-leaf-health': { priceUsd: 49, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'cookie-consent-traps': { priceUsd: 39, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'verified-mcp-servers': { priceUsd: 59, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'spot-margin-volatility': { priceUsd: 69, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'mobile-viewport-gestures': { priceUsd: 65, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'industrial-pcb-defect-vision': { priceUsd: 89, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'multi-agent-browser-trajectories': { priceUsd: 119, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'defi-orderbook-microstructure': { priceUsd: 99, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'document-ocr-invoice-layout': { priceUsd: 55, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'autonomous-terminal-cli-traces': { priceUsd: 75, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==' },
-  'all-access-pass': { priceUsd: 249, gumroadProductId: '' },
+  'web-ui-grounding-core': { priceUsd: 79, gumroadProductId: 'ZjwRWrAXgu53d_R9nBPn3g==', envKey: 'GUMROAD_PRODUCT_ID_001' },
+  'cookie-consent-modal-traps': { priceUsd: 39, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_002' },
+  'verified-mcp-tool-schemas': { priceUsd: 59, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_003' },
+  'spot-margin-volatility-trajectories': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_004' },
+  'all-access-pass': { priceUsd: 199, gumroadProductId: '', envKey: 'GUMROAD_ALL_ACCESS_PRODUCT_ID' },
 });
 
 const ACCEPTED_SOLANA_MINTS = new Map([
@@ -48,7 +41,7 @@ function parseTokenUiAmount(entry) {
   return raw / Math.pow(10, decimals);
 }
 
-async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, env }) {
+async function verifyGumroadLicense({ licenseKey, safeSlug, productMeta, env }) {
   const cleanKey = String(licenseKey || '').trim();
   if (!cleanKey || cleanKey.length < 8) {
     return { ok: false, status: 400, error: 'Invalid or missing Gumroad license key.' };
@@ -73,6 +66,9 @@ async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, e
     return { ok: res.ok && json.success === true, json };
   }
 
+  const expectedProductId =
+    (productMeta.envKey && env[productMeta.envKey]) || productMeta.gumroadProductId || '';
+
   let matchedAllAccess = false;
   let result = null;
 
@@ -80,6 +76,7 @@ async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, e
     const primary = await queryGumroad(expectedProductId);
     if (primary.ok) {
       result = primary.json;
+      if (safeSlug === 'all-access-pass') matchedAllAccess = true;
     }
   }
 
@@ -92,7 +89,13 @@ async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, e
   }
 
   if (!result) {
-    return { ok: false, status: 403, error: 'Invalid or unrecognized Gumroad license key for this dataset.' };
+    return {
+      ok: false,
+      status: 403,
+      error: expectedProductId
+        ? 'Invalid or unrecognized Gumroad license key for this dataset.'
+        : 'Gumroad checkout is not yet linked for this product; please use instant Solana USDT/USDC checkout or All-Access Pass.',
+    };
   }
 
   const purchase = result.purchase || {};
@@ -110,7 +113,7 @@ async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, e
     const existingRaw = await env.USED_TX_KV.get(kvKey);
     if (existingRaw) {
       const existing = JSON.parse(existingRaw);
-      if (existing.dataset_slug !== safeSlug) {
+      if (!existing.all_access && existing.dataset_slug !== safeSlug) {
         return {
           ok: false,
           status: 403,
@@ -122,6 +125,7 @@ async function verifyGumroadLicense({ licenseKey, safeSlug, expectedProductId, e
         kvKey,
         JSON.stringify({
           dataset_slug: safeSlug,
+          all_access: safeSlug === 'all-access-pass',
           product_id: expectedProductId || null,
           claimed_at: new Date().toISOString(),
         })
@@ -150,14 +154,14 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
     const existingRaw = await env.USED_TX_KV.get(kvKey);
     if (existingRaw) {
       const existing = JSON.parse(existingRaw);
-      if (existing.dataset_slug !== safeSlug) {
-        return {
-          ok: false,
-          status: 403,
-          error: `Transaction signature already redeemed for "${existing.dataset_slug}".`,
-        };
+      if (existing.all_access === true || existing.dataset_slug === safeSlug) {
+        return { ok: true, reDownload: true };
       }
-      return { ok: true, reDownload: true };
+      return {
+        ok: false,
+        status: 403,
+        error: `Transaction signature already redeemed for "${existing.dataset_slug}".`,
+      };
     }
   }
 
@@ -231,11 +235,14 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
     };
   }
 
+  const isAllAccessTx = safeSlug === 'all-access-pass' || receivedAmount + 0.01 >= PRODUCT_CATALOG['all-access-pass'].priceUsd;
+
   if (env.USED_TX_KV) {
     await env.USED_TX_KV.put(
       kvKey,
       JSON.stringify({
         dataset_slug: safeSlug,
+        all_access: isAllAccessTx,
         amount_usd: Number(receivedAmount.toFixed(6)),
         token: matchedToken,
         claimed_at: new Date().toISOString(),
@@ -269,7 +276,7 @@ export async function onRequestPost(context) {
     verification = await verifyGumroadLicense({
       licenseKey: body.license_key,
       safeSlug,
-      expectedProductId: product.gumroadProductId,
+      productMeta: product,
       env,
     });
   } else if (paymentMethod === 'solana_spl') {

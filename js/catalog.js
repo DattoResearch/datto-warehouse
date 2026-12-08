@@ -165,7 +165,7 @@ function renderCatalog() {
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageItems = filtered.slice(start, start + PAGE_SIZE);
 
-  counterEl.textContent = `Showing ${pageItems.length} of ${filtered.length} datasets (535+ total warehouse) • Filter: ${activePillar}`;
+  counterEl.textContent = `Showing ${pageItems.length} of ${filtered.length} live datasets • Filter: ${activePillar}`;
   clearBtn.classList.toggle('hidden', activePillar === 'All Pillars' && !searchQuery.trim());
 
   renderCards(pageItems);

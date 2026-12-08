@@ -8,6 +8,7 @@ export const DATTO_CONFIG = {
 
   // Merchant Solana Wallet Address (Verified Mainnet SPL USDT / USDC receiver)
   SOLANA_MERCHANT_WALLET: 'FsXedLffgBZuVdmPvbTZgPX8RtoFnpoAii9bEuxKtNBs',
+  SOLANA_RPC_URL: 'https://api.mainnet-beta.solana.com',
 
   // Official Solana Mainnet SPL Token Mints (do not change)
   SOLANA_MINTS: {
@@ -31,26 +32,17 @@ export const DATTO_CONFIG = {
     allAccessUrl: 'https://dattoresearch.gumroad.com',
     productUrls: {
       'web-ui-grounding-core': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'enterprise-saas-form-flows': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'botanical-leaf-health': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'cookie-consent-traps': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'verified-mcp-servers': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'spot-margin-volatility': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'mobile-viewport-gestures': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'industrial-pcb-defect-vision': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'multi-agent-browser-trajectories': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'defi-orderbook-microstructure': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'document-ocr-invoice-layout': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'autonomous-terminal-cli-traces': 'https://dattoresearch.gumroad.com/l/nxzllq',
+      'cookie-consent-modal-traps': 'https://dattoresearch.gumroad.com',
+      'verified-mcp-tool-schemas': 'https://dattoresearch.gumroad.com',
+      'spot-margin-volatility-trajectories': 'https://dattoresearch.gumroad.com',
       'all-access-pass': 'https://dattoresearch.gumroad.com',
     },
   },
 
-  // Roadmap Live Harvest Progress
+  // Roadmap Target (live count computed dynamically from data/datasets.json)
   ROADMAP: {
-    liveDatasets: 535,
     targetDatasets: 1000,
-    phase2Percent: 84,
-    lastUpdatedLabel: 'Updated Weekly • Running 24/7',
+    phase2Percent: 35,
+    lastUpdatedLabel: 'Updated Live • Open Pipeline',
   },
 };

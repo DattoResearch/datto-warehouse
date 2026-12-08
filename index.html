@@ -28,16 +28,16 @@
 
         <div class="flex flex-wrap items-center gap-3.5 pt-1">
           <a href="catalog.html" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm sm:text-base btn-primary-gradient">
-            Browse 500+ Datasets
+            Browse Verified Datasets
           </a>
-          <a id="hero-free-samples-link" href="https://huggingface.co/datto-warehouse" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm sm:text-base btn-secondary-glass">
+          <a id="hero-free-samples-link" href="https://huggingface.co/DattoResearch" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm sm:text-base btn-secondary-glass">
             View Free Samples
           </a>
         </div>
 
         <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-xs text-slate-300">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
-          <span>Card / PayPal • USDT / USDC on Solana • Instant R2 Delivery</span>
+          <span>Gumroad Auto-Checkout • 1-Click Solana USDT / USDC • Instant R2 Delivery</span>
         </div>
       </div>
 
@@ -63,12 +63,12 @@
     <section class="mt-12 sm:mt-14 reveal">
       <div class="glass-card rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
         <div class="px-6 py-5 text-center">
-          <div id="metric-datasets" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">535+</div>
-          <div class="text-xs text-slate-400 mt-1">Verified Datasets</div>
+          <div id="metric-datasets" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">—</div>
+          <div class="text-xs text-slate-400 mt-1">Live R2 Datasets</div>
         </div>
         <div class="px-6 py-5 text-center">
-          <div id="metric-objects" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">12.4M+</div>
-          <div class="text-xs text-slate-400 mt-1">Annotated Objects</div>
+          <div id="metric-objects" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">—</div>
+          <div class="text-xs text-slate-400 mt-1">Verified Records &amp; Boxes</div>
         </div>
         <div class="px-6 py-5 text-center border-t lg:border-t-0 border-white/[0.08]">
           <div id="metric-coords" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-mono-tech">0–1000</div>
@@ -76,7 +76,7 @@
         </div>
         <div class="px-6 py-5 text-center border-t lg:border-t-0 border-white/[0.08]">
           <div id="metric-license" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Commercial-Safe</div>
-          <div class="text-xs text-slate-400 mt-1">CC0 / CC-BY-4.0</div>
+          <div class="text-xs text-slate-400 mt-1">MIT / Apache / CC-BY-4.0</div>
         </div>
       </div>
     </section>
@@ -163,11 +163,11 @@
             />
             <div>
               <p class="text-base sm:text-lg md:text-xl font-bold text-white tracking-tight">
-                All-Access Warehouse Pass — Unlock 500+ Datasets for
-                <span class="font-mono-tech text-violet-300 group-hover:text-cyan-300 transition-colors">$249</span>
+                All-Access Warehouse Pass — Unlock All Live &amp; Upcoming Datasets for
+                <span id="all-access-price-label" class="font-mono-tech text-violet-300 group-hover:text-cyan-300 transition-colors">$199</span>
               </p>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                Lifetime R2 mirror updates across all 4 pillars • Includes commercial LICENSE_AUDIT.csv
+                Lifetime R2 mirror updates across all pillars • Includes commercial LICENSE_AUDIT.csv
               </p>
             </div>
           </div>
@@ -183,7 +183,7 @@
 
   <script type="module">
     import { DATTO_CONFIG } from './js/config.js';
-    import { initSharedChrome, loadCatalogData, renderDatasetThumbnail, escapeHtml } from './js/data-loader.js';
+    import { initSharedChrome, loadCatalogData, computeLiveWarehouseStats, renderDatasetThumbnail, escapeHtml } from './js/data-loader.js';
 
     initSharedChrome('home');
 
@@ -210,6 +210,11 @@
       const grid = document.getElementById('featured-datasets-grid');
       try {
         const data = await loadCatalogData();
+        const stats = computeLiveWarehouseStats(data);
+        document.getElementById('metric-datasets').textContent = String(stats.liveCount);
+        document.getElementById('metric-objects').textContent = stats.totalItems.toLocaleString();
+        document.getElementById('all-access-price-label').textContent = `$${stats.allAccessPrice}`;
+
         const featured = data.datasets.filter((d) => d.featured).slice(0, 4);
 
         grid.innerHTML = featured

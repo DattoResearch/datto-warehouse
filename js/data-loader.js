@@ -31,6 +31,17 @@ export async function getDatasetBySlug(slug) {
   };
 }
 
+/**
+ * Compute truthful live warehouse metrics directly from datasets.json.
+ */
+export function computeLiveWarehouseStats(data) {
+  const list = Array.isArray(data?.datasets) ? data.datasets : [];
+  const liveCount = list.length;
+  const totalItems = list.reduce((sum, ds) => sum + Number(ds.annotated_count || ds.rows_count || 0), 0);
+  const allAccessPrice = Number(data?.all_access_pass?.price_usd || 199);
+  return { liveCount, totalItems, allAccessPrice };
+}
+
 export function getQueryParam(key, fallback = '') {
   const params = new URLSearchParams(window.location.search);
   return params.get(key) || fallback;
@@ -103,7 +114,27 @@ export function showToast(message, variant = 'info') {
  */
 export function renderDatasetThumbnail(type) {
   if (type === 'dashboard-ui') {
+    if (type === 'mcp-schema') {
     return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-cyan-400/30 bg-[#090e1d] p-2 flex flex-col justify-between shrink-0 font-mono-tech">
+        <div class="text-[8px] text-cyan-300 leading-none">{ "mcp": "v1" }</div>
+        <div class="space-y-1">
+          <div class="w-16 h-1.5 rounded bg-violet-400/50"></div>
+          <div class="w-12 h-1.5 rounded bg-emerald-400/50"></div>
+        </div>
+        <div class="text-[7px] text-slate-400 leading-none">Draft-07 ✓</div>
+      </div>`;
+  }
+  if (type === 'quant-chart') {
+    return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-sky-400/30 bg-[#081022] p-1.5 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 80 48" class="w-full h-full">
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="4,40 16,32 28,35 40,20 52,24 64,11 76,15"/>
+          <polyline fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 2" points="4,44 24,38 48,30 76,22"/>
+        </svg>
+      </div>`;
+  }
+  return `
       <div class="w-24 h-16 rounded-lg overflow-hidden border border-white/15 bg-[#0b1020] p-1.5 flex flex-col gap-1 shrink-0 shadow-inner">
         <div class="flex items-center justify-between">
           <div class="flex gap-0.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-400/80"></span><span class="w-1.5 h-1.5 rounded-full bg-amber-400/80"></span><span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span></div>
@@ -119,7 +150,27 @@ export function renderDatasetThumbnail(type) {
       </div>`;
   }
   if (type === 'saas-form') {
+    if (type === 'mcp-schema') {
     return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-cyan-400/30 bg-[#090e1d] p-2 flex flex-col justify-between shrink-0 font-mono-tech">
+        <div class="text-[8px] text-cyan-300 leading-none">{ "mcp": "v1" }</div>
+        <div class="space-y-1">
+          <div class="w-16 h-1.5 rounded bg-violet-400/50"></div>
+          <div class="w-12 h-1.5 rounded bg-emerald-400/50"></div>
+        </div>
+        <div class="text-[7px] text-slate-400 leading-none">Draft-07 ✓</div>
+      </div>`;
+  }
+  if (type === 'quant-chart') {
+    return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-sky-400/30 bg-[#081022] p-1.5 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 80 48" class="w-full h-full">
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="4,40 16,32 28,35 40,20 52,24 64,11 76,15"/>
+          <polyline fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 2" points="4,44 24,38 48,30 76,22"/>
+        </svg>
+      </div>`;
+  }
+  return `
       <div class="w-24 h-16 rounded-lg overflow-hidden border border-white/15 bg-slate-100 p-2 flex flex-col justify-between shrink-0 shadow-inner">
         <div class="flex items-center gap-1">
           <span class="w-2 h-2 rounded-full bg-violet-600"></span>
@@ -133,12 +184,52 @@ export function renderDatasetThumbnail(type) {
       </div>`;
   }
   if (type === 'botanical') {
+    if (type === 'mcp-schema') {
     return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-cyan-400/30 bg-[#090e1d] p-2 flex flex-col justify-between shrink-0 font-mono-tech">
+        <div class="text-[8px] text-cyan-300 leading-none">{ "mcp": "v1" }</div>
+        <div class="space-y-1">
+          <div class="w-16 h-1.5 rounded bg-violet-400/50"></div>
+          <div class="w-12 h-1.5 rounded bg-emerald-400/50"></div>
+        </div>
+        <div class="text-[7px] text-slate-400 leading-none">Draft-07 ✓</div>
+      </div>`;
+  }
+  if (type === 'quant-chart') {
+    return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-sky-400/30 bg-[#081022] p-1.5 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 80 48" class="w-full h-full">
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="4,40 16,32 28,35 40,20 52,24 64,11 76,15"/>
+          <polyline fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 2" points="4,44 24,38 48,30 76,22"/>
+        </svg>
+      </div>`;
+  }
+  return `
       <div class="w-24 h-16 rounded-lg overflow-hidden border border-emerald-400/30 bg-gradient-to-br from-[#0e2e1d] via-[#134e2a] to-[#081c12] relative flex items-center justify-center shrink-0">
         <svg viewBox="0 0 80 56" class="w-full h-full">
           <path d="M16 44 C22 18, 46 10, 66 14 C62 36, 40 48, 16 44 Z" fill="#22c55e" fill-opacity="0.38" stroke="#4ade80" stroke-width="1.4"/>
           <path d="M18 43 Q42 28 62 16" stroke="#86efac" stroke-width="1" fill="none"/>
           <rect x="30" y="18" width="20" height="16" rx="2" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="3 2"/>
+        </svg>
+      </div>`;
+  }
+  if (type === 'mcp-schema') {
+    return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-cyan-400/30 bg-[#090e1d] p-2 flex flex-col justify-between shrink-0 font-mono-tech">
+        <div class="text-[8px] text-cyan-300 leading-none">{ "mcp": "v1" }</div>
+        <div class="space-y-1">
+          <div class="w-16 h-1.5 rounded bg-violet-400/50"></div>
+          <div class="w-12 h-1.5 rounded bg-emerald-400/50"></div>
+        </div>
+        <div class="text-[7px] text-slate-400 leading-none">Draft-07 ✓</div>
+      </div>`;
+  }
+  if (type === 'quant-chart') {
+    return `
+      <div class="w-24 h-16 rounded-lg overflow-hidden border border-sky-400/30 bg-[#081022] p-1.5 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 80 48" class="w-full h-full">
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="4,40 16,32 28,35 40,20 52,24 64,11 76,15"/>
+          <polyline fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 2" points="4,44 24,38 48,30 76,22"/>
         </svg>
       </div>`;
   }
@@ -297,7 +388,7 @@ print(df[["sample_id", "viewport", "elements_count"]].head())</pre>
         <p>Every paid dataset download includes <code class="font-mono-tech text-cyan-300">LICENSE_AUDIT.csv</code> documenting origin permissions and commercial training rights (CC0-1.0, CC-BY-4.0, or MIT/Apache-2.0 for code/MCP schemas).</p>
         <ul class="list-disc pl-5 space-y-1.5 text-slate-400 text-xs sm:text-sm">
           <li>Single-dataset passes authorize commercial model training, fine-tuning, and internal evaluation across your organization.</li>
-          <li>All-Access Warehouse Passes ($249) unlock all 535+ current packs and future batch releases.</li>
+          <li>All-Access Warehouse Passes ($199) unlock all live Datto datasets and upcoming releases.</li>
           <li>Raw redistribution or reselling of un-transformed Datto Parquet bundles as a competing dataset catalog is prohibited.</li>
         </ul>
       `,

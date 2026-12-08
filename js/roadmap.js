@@ -1,16 +1,31 @@
 import { DATTO_CONFIG } from './config.js';
-import { initSharedChrome, showToast } from './data-loader.js';
+import { initSharedChrome, loadCatalogData, computeLiveWarehouseStats, showToast } from './data-loader.js';
 
 initSharedChrome('roadmap');
 
-function renderDynamicProgress() {
-  const { liveDatasets, targetDatasets, phase2Percent, lastUpdatedLabel } = DATTO_CONFIG.ROADMAP;
+async function renderDynamicProgress() {
+  const { targetDatasets, phase2Percent, lastUpdatedLabel } = DATTO_CONFIG.ROADMAP;
+
+  let liveDatasets = 4;
+  let totalItems = 0;
+  try {
+    const catalog = await loadCatalogData();
+    const stats = computeLiveWarehouseStats(catalog);
+    liveDatasets = stats.liveCount;
+    totalItems = stats.totalItems;
+  } catch {
+    // Graceful fallback if JSON fails
+  }
+
   const pct = Math.min(100, Math.round((liveDatasets / targetDatasets) * 1000) / 10);
+  const visualLeft = Math.max(4, Math.min(96, pct));
 
   const headline = document.getElementById('harvest-headline');
   const badge = document.getElementById('harvest-updated-badge');
   const fill = document.getElementById('harvest-progress-fill');
   const floatPill = document.getElementById('harvest-float-pill');
+  const phase1Badge = document.getElementById('phase1-live-badge');
+  const phase1Note = document.getElementById('phase1-items-note');
   const phase2Badge = document.getElementById('phase2-badge');
 
   if (headline) {
@@ -21,12 +36,18 @@ function renderDynamicProgress() {
   }
   if (fill) {
     requestAnimationFrame(() => {
-      fill.style.width = `${pct}%`;
+      fill.style.width = `${Math.max(1, pct)}%`;
     });
   }
   if (floatPill) {
-    floatPill.textContent = `+${pct}%`;
-    floatPill.style.left = `${pct}%`;
+    floatPill.textContent = `${pct}%`;
+    floatPill.style.left = `${visualLeft}%`;
+  }
+  if (phase1Badge) {
+    phase1Badge.textContent = `● ${liveDatasets} Live Datasets`;
+  }
+  if (phase1Note && totalItems > 0) {
+    phase1Note.textContent = `✓ ${totalItems.toLocaleString()} Live Records & Bounding Boxes • 100% MIT / Apache-2.0 / CC-BY-4.0 verified`;
   }
   if (phase2Badge) {
     phase2Badge.textContent = `⚡ IN PROGRESS • ${phase2Percent}%`;
@@ -63,7 +84,6 @@ function initCustomRequestForm() {
 
       const contentType = response.headers.get('content-type') || '';
       if ([404, 405, 501].includes(response.status) || !contentType.includes('application/json')) {
-        // Static local preview mode fallback when Cloudflare Pages Functions are not running
         localStorage.setItem(
           `datto_req_${Date.now()}`,
           JSON.stringify({ domain, formats, contact, savedAt: new Date().toISOString() })

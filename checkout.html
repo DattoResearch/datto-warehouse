@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Secure Checkout — Datto Data Warehouse</title>
-  <meta name="description" content="Instant secure checkout via Gumroad (Card, PayPal, Apple Pay) or Solana SPL USDT/USDC with direct R2 Parquet streaming." />
+  <meta name="description" content="Zero-copy-paste instant checkout via Gumroad auto-redirect or 1-click Solana Wallet Adapter / Solana Pay QR with direct Cloudflare R2 Parquet streaming." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://gumroad.com/js/gumroad.js" defer></script>
+  <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <link rel="stylesheet" href="css/custom.css" />
 </head>
@@ -34,10 +35,13 @@
           <img src="assets/datto-hero.png" alt="Datto checkout assistant" class="w-full h-full object-contain" />
         </div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Secure Checkout</h1>
-          <p class="text-xs sm:text-sm text-slate-400">Instant delivery to your email and immediate Parquet/R2 access</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Secure Instant Checkout</h1>
+          <p class="text-xs sm:text-sm text-slate-400">Zero-copy-paste verification &amp; automatic Cloudflare R2 Parquet download</p>
         </div>
       </div>
+
+      <!-- Download Status / Auto-Confirm Banner -->
+      <div id="checkout-result-banner" class="hidden rounded-xl p-4 border text-xs sm:text-sm"></div>
 
       <!-- Order Summary Card -->
       <div class="space-y-2">
@@ -67,7 +71,7 @@
               </svg>
               <span>Card / PayPal</span>
             </div>
-            <div class="text-[11px] text-slate-400 mt-0.5">(Global Fiat via Gumroad)</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">(Auto-Redirect via Gumroad)</div>
           </button>
 
           <button id="tab-btn-solana" type="button" role="tab" aria-selected="false" class="payment-tab-btn rounded-xl px-4 py-3 text-center cursor-pointer">
@@ -75,77 +79,74 @@
               <span class="text-cyan-300">⚡</span>
               <span>Solana Crypto</span>
             </div>
-            <div class="text-[11px] text-slate-400 mt-0.5">(USDT / USDC)</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">(1-Click Wallet / QR Auto-Sync)</div>
           </button>
         </div>
 
-        <!-- TAB 1: Gumroad Checkout & License Key Redemption -->
+        <!-- TAB 1: Gumroad Auto-Redirect & Instant Download -->
         <div id="panel-fiat" class="gradient-border-panel rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="space-y-1">
-            <p class="text-xs font-medium text-cyan-300">Card / Global Fiat Checkout via Gumroad</p>
+            <p class="text-xs font-medium text-cyan-300">Zero-Copy-Paste Global Fiat Checkout via Gumroad</p>
             <h3 class="text-base sm:text-lg font-bold text-white">Pay securely with Credit Card, Debit, Apple Pay, or PayPal</h3>
             <p class="text-xs text-slate-400">
-              Card details are never entered on this page — checkout opens securely via Gumroad and issues an instant License Key on your receipt.
+              Complete checkout on Gumroad and you will be redirected straight back here for automatic R2 Parquet download — no key copy-pasting needed.
             </p>
           </div>
 
-          <!-- Step 1: Open Gumroad Checkout -->
-          <div class="space-y-2">
-            <div class="text-[11px] font-mono-tech uppercase tracking-wider text-violet-300">Step 1 — Complete Checkout on Gumroad</div>
+          <!-- Primary CTA -->
+          <div class="space-y-2.5">
             <a id="gumroad-open-btn" href="https://dattoresearch.gumroad.com/l/nxzllq" target="_blank" rel="noopener" class="gumroad-button w-full py-3.5 px-5 rounded-xl text-sm sm:text-base btn-primary-gradient flex items-center justify-center gap-2 cursor-pointer">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
               </svg>
               <span id="gumroad-pay-btn-label">Pay $79.00 USD via Card / PayPal / Apple Pay</span>
             </a>
-            <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] text-emerald-300/90 pt-0.5">
-              <span>✓ Processed globally via Gumroad</span>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] text-emerald-300/90">
+              <span>✓ Auto-redirects back &amp; starts download</span>
               <span class="text-slate-600">•</span>
-              <span>Instant License Key on receipt</span>
+              <span>Processed via Gumroad</span>
               <span class="text-slate-600">•</span>
               <span>256-bit SSL encrypted</span>
             </div>
           </div>
 
-          <!-- Step 2: License Key Redemption -->
-          <div class="pt-4 border-t border-white/10 space-y-3">
-            <div>
-              <label for="gumroad-license-input" class="block text-xs font-semibold text-white">
-                Step 2 — Already paid? Paste your Gumroad License Key
-              </label>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                Copy the License Key shown on your Gumroad receipt page (or email) and verify below to stream Parquet from Cloudflare R2.
-              </p>
+          <!-- Collapsible Manual License Key Fallback -->
+          <details id="gumroad-manual-details" class="pt-3 border-t border-white/10 group">
+            <summary class="text-xs font-medium text-slate-400 hover:text-cyan-300 cursor-pointer list-none flex items-center justify-between select-none">
+              <span>Already purchased? Enter License Key manually</span>
+              <span class="text-slate-500 group-open:rotate-180 transition-transform">⌄</span>
+            </summary>
+            <div class="pt-3 space-y-2.5">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="gumroad-license-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="e.g. 38B2F1A9-XXXX-4XXX-9XXX-XXXXXXXXXXXX"
+                  class="flex-1 px-4 py-3 rounded-xl bg-[#070b17] border border-white/12 text-xs sm:text-sm font-mono-tech text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70"
+                />
+                <button id="gumroad-redeem-btn" type="button" class="px-5 py-3 rounded-xl text-xs sm:text-sm btn-secondary-glass border-cyan-400/40 text-cyan-200 hover:text-white shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <span>Verify &amp; Download Parquet</span>
+                  <span>→</span>
+                </button>
+              </div>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <input
-                id="gumroad-license-input"
-                type="text"
-                autocomplete="off"
-                placeholder="e.g. 38B2F1A9-XXXX-4XXX-9XXX-XXXXXXXXXXXX"
-                class="flex-1 px-4 py-3 rounded-xl bg-[#070b17] border border-white/12 text-xs sm:text-sm font-mono-tech text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70"
-              />
-              <button id="gumroad-redeem-btn" type="button" class="px-5 py-3 rounded-xl text-xs sm:text-sm btn-secondary-glass border-cyan-400/40 text-cyan-200 hover:text-white shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer">
-                <span>Verify &amp; Download Parquet</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
+          </details>
         </div>
 
         <!-- Accordion Shortcut to Tab 2 when Fiat is active -->
         <button id="switch-to-solana-shortcut" type="button" class="w-full text-left rounded-xl bg-[#080d1c]/90 border border-white/10 hover:border-cyan-400/45 px-4 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer">
           <div>
-            <div class="text-xs sm:text-sm font-semibold text-white">Or pay instantly via Solana network (USDT / USDC)</div>
-            <div id="shortcut-solana-sub" class="text-[11px] text-amber-300/90 mt-0.5">⚡ Send 79 USDT/USDC to Datto Solana Wallet → Paste TX Signature → Download Instantly</div>
+            <div class="text-xs sm:text-sm font-semibold text-white">Or pay in 1 click via Solana network (USDT / USDC)</div>
+            <div id="shortcut-solana-sub" class="text-[11px] text-amber-300/90 mt-0.5">⚡ Connect Phantom / Solflare or scan Solana Pay QR — automatic download on confirmation</div>
           </div>
           <span class="text-slate-400 text-sm">⌄</span>
         </button>
 
-        <!-- TAB 2: Solana Crypto (USDT / USDC SPL Token) -->
+        <!-- TAB 2: Solana One-Click Wallet Adapter + Mobile QR Ephemeral Polling -->
         <div id="panel-solana" class="hidden gradient-border-panel rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
-            <p class="text-xs font-medium text-cyan-300">On-Chain SPL Settlement • Zero Chargebacks</p>
+            <p class="text-xs font-medium text-cyan-300">One-Click SPL Settlement • Zero Copy-Paste</p>
             <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">Pay with USDT or USDC on Solana (SPL Token)</h3>
           </div>
 
@@ -164,65 +165,73 @@
             </div>
           </div>
 
-          <!-- Payment Instructions + QR -->
+          <!-- Primary Action 1: 1-Click Browser Wallet Adapter -->
+          <div class="space-y-2">
+            <button id="sol-connect-pay-btn" type="button" class="w-full py-3.5 px-5 rounded-xl text-sm sm:text-base btn-primary-gradient flex items-center justify-center gap-2.5 cursor-pointer">
+              <span id="sol-connect-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span id="sol-connect-pay-label">Connect Wallet &amp; Pay 79.00 USDT</span>
+            </button>
+            <p class="text-[11px] text-center text-slate-400">
+              Supports Phantom, Solflare &amp; Backpack • Auto-verifies TX &amp; downloads Parquet immediately
+            </p>
+          </div>
+
+          <!-- Primary Action 2: Mobile Solana Pay QR with Ephemeral Reference Auto-Polling -->
           <div class="rounded-xl bg-[#070b17]/95 border border-white/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
             <div class="sm:col-span-8 space-y-3">
-              <div>
-                <div class="text-xs font-bold text-white">Payment Instructions</div>
-                <p id="sol-instruction-line" class="text-xs text-slate-300 mt-0.5">
-                  Send exactly <span class="font-mono-tech text-cyan-300 font-semibold">79.00 USDT</span> to Datto's Merchant Wallet:
-                </p>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="text-xs font-bold text-white">Or Scan Mobile Solana Pay QR (Auto-Polling)</span>
               </div>
+              <p id="sol-instruction-line" class="text-xs text-slate-300">
+                Scan with Phantom/Solflare Mobile to send <span class="font-mono-tech text-cyan-300 font-semibold">79.00 USDT</span>. Download starts automatically once confirmed.
+              </p>
 
-              <div class="space-y-1.5">
-                <div class="text-[11px] text-slate-400">Wallet Address (Solana Mainnet)</div>
+              <div class="space-y-1">
+                <div class="text-[11px] text-slate-400">Merchant Wallet (Solana Mainnet)</div>
                 <div class="flex items-center gap-2">
                   <code id="sol-wallet-address" class="flex-1 px-3 py-2 rounded-lg bg-[#0d1428] border border-white/10 font-mono-tech text-[11px] text-slate-200 truncate"></code>
                   <button id="copy-wallet-btn" type="button" class="px-3 py-2 rounded-lg text-[11px] btn-secondary-glass shrink-0 cursor-pointer">
-                    Copy Address
+                    Copy
                   </button>
                 </div>
               </div>
 
-              <p id="sol-amount-fee-line" class="text-[11px] text-slate-400 font-mono-tech">
-                Amount: 79.00 USDT (SPL) • Network Fee: ~$0.001 SOL
-              </p>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech text-slate-400">
+                <span id="sol-amount-fee-line">Amount: 79.00 USDT (SPL) • Fee: ~$0.001 SOL</span>
+                <span id="sol-ref-poll-status" class="text-cyan-300">Polling every 3s...</span>
+              </div>
             </div>
 
             <div class="sm:col-span-4 flex flex-col items-center justify-center text-center space-y-1.5">
               <div id="sol-qr-container" class="p-2.5 rounded-xl bg-white border border-white/20 shadow-lg w-[124px] h-[124px] flex items-center justify-center"></div>
-              <span class="text-[10px] text-slate-300 font-medium">Scan QR to Pay</span>
-              <span class="text-[10px] text-slate-500">(Solana Network)</span>
+              <span class="text-[10px] text-slate-300 font-medium">Solana Pay QR</span>
+              <span id="sol-ref-short" class="text-[10px] font-mono-tech text-slate-500">Ref: ...</span>
             </div>
           </div>
 
-          <!-- TX Signature Verification -->
-          <div class="space-y-2.5">
-            <label for="sol-tx-input" class="block text-xs font-semibold text-white">
-              Paste Solana Transaction Signature (TX Hash) after sending:
-            </label>
-            <input
-              id="sol-tx-input"
-              type="text"
-              autocomplete="off"
-              placeholder="e.g. 5xK9vJ7w8...N2m8Pq4R"
-              class="w-full px-4 py-3 rounded-xl bg-[#070b17] border border-white/12 text-xs sm:text-sm font-mono-tech text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70"
-            />
-            <p class="text-[11px] text-slate-400">Verification is automated on-chain via Solana RPC in ~10 seconds.</p>
-
-            <button id="sol-verify-btn" type="button" class="w-full py-3.5 px-5 rounded-xl text-sm sm:text-base btn-primary-gradient flex items-center justify-center gap-2 cursor-pointer">
-              <span id="sol-verify-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-              <span id="sol-verify-label">Verify &amp; Download Parquet →</span>
-            </button>
-            <p class="text-[11px] text-center text-slate-500">
-              Direct download initiates immediately upon on-chain confirmation. Replay protection active.
-            </p>
-          </div>
+          <!-- Collapsible Manual TX Signature Fallback -->
+          <details id="sol-manual-details" class="pt-2 border-t border-white/10 group">
+            <summary class="text-xs font-medium text-slate-400 hover:text-cyan-300 cursor-pointer list-none flex items-center justify-between select-none">
+              <span>Paid from an exchange or external app? Paste TX Hash manually</span>
+              <span class="text-slate-500 group-open:rotate-180 transition-transform">⌄</span>
+            </summary>
+            <div class="pt-3 space-y-2.5">
+              <input
+                id="sol-tx-input"
+                type="text"
+                autocomplete="off"
+                placeholder="e.g. 5xK9vJ7w8...N2m8Pq4R"
+                class="w-full px-4 py-3 rounded-xl bg-[#070b17] border border-white/12 text-xs sm:text-sm font-mono-tech text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/70"
+              />
+              <button id="sol-verify-btn" type="button" class="w-full py-3 px-5 rounded-xl text-xs sm:text-sm btn-secondary-glass border-cyan-400/40 text-cyan-200 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
+                <span id="sol-verify-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span id="sol-verify-label">Verify TX Signature &amp; Download Parquet →</span>
+              </button>
+            </div>
+          </details>
         </div>
       </div>
-
-      <!-- Download Status Box -->
-      <div id="checkout-result-banner" class="hidden rounded-xl p-4 border text-xs sm:text-sm"></div>
     </section>
 
     <!-- Secure Delivery Info (3-Step Flow) -->
@@ -233,22 +242,22 @@
           <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-violet-300">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           </div>
-          <h3 class="text-xs font-bold text-white">Complete Payment</h3>
-          <p class="text-[11px] text-slate-400">Gumroad Fiat or Solana SPL</p>
+          <h3 class="text-xs font-bold text-white">1-Click Checkout</h3>
+          <p class="text-[11px] text-slate-400">Gumroad Auto-Redirect or Solana Wallet</p>
         </div>
         <div class="space-y-2">
           <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-cyan-300">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
-          <h3 class="text-xs font-bold text-white">Instant Verification</h3>
-          <p class="text-[11px] text-slate-400">Automated via Gumroad API / Solana RPC</p>
+          <h3 class="text-xs font-bold text-white">Auto-Verification</h3>
+          <p class="text-[11px] text-slate-400">Automated via API / On-Chain Polling</p>
         </div>
         <div class="space-y-2">
           <div class="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 mx-auto flex items-center justify-center text-emerald-300">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           </div>
-          <h3 class="text-xs font-bold text-white">Download Ready</h3>
-          <p class="text-[11px] text-slate-400">Direct R2 Parquet stream + LICENSE_AUDIT.csv</p>
+          <h3 class="text-xs font-bold text-white">Instant R2 Stream</h3>
+          <p class="text-[11px] text-slate-400">Direct Parquet download + LICENSE_AUDIT.csv</p>
         </div>
       </div>
     </section>
