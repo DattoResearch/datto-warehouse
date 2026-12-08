@@ -196,7 +196,13 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
       });
       if (!rpcRes.ok) continue;
       const parsed = await rpcRes.json();
-      if (parsed && !parsed.error) {
+      if (parsed && parsed.error) {
+        if (parsed.error.code === -32602) {
+          return { ok: false, status: 400, error: 'Invalid Solana transaction signature.' };
+        }
+        continue;
+      }
+      if (parsed) {
         rpcJson = parsed;
         break;
       }
