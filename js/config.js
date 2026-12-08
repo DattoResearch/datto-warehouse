@@ -8,7 +8,7 @@ export const DATTO_CONFIG = {
 
   // Merchant Solana Wallet Address (Verified Mainnet SPL USDT / USDC receiver)
   SOLANA_MERCHANT_WALLET: 'FsXedLffgBZuVdmPvbTZgPX8RtoFnpoAii9bEuxKtNBs',
-  SOLANA_RPC_URL: 'https://api.mainnet-beta.solana.com',
+  SOLANA_RPC_URL: 'https://solana-rpc.publicnode.com',
 
   // Official Solana Mainnet SPL Token Mints (do not change)
   SOLANA_MINTS: {

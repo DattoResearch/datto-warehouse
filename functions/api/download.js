@@ -165,30 +165,49 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
     }
   }
 
-  const rpcUrl = env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
-  const rpcRes = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'getTransaction',
-      params: [
-        cleanSig,
-        {
-          encoding: 'jsonParsed',
-          commitment: 'confirmed',
-          maxSupportedTransactionVersion: 0,
-        },
-      ],
-    }),
-  });
+  const rpcCandidates = Array.from(
+    new Set(
+      [env.SOLANA_RPC_URL, 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'].filter(Boolean)
+    )
+  );
 
-  if (!rpcRes.ok) {
-    return { ok: false, status: 502, error: 'Failed to reach Solana RPC node.' };
+  let rpcJson = null;
+  for (const rpcUrl of rpcCandidates) {
+    try {
+      const rpcRes = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': 'datto-warehouse-cf-pages/2.0',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'getTransaction',
+          params: [
+            cleanSig,
+            {
+              encoding: 'jsonParsed',
+              commitment: 'confirmed',
+              maxSupportedTransactionVersion: 0,
+            },
+          ],
+        }),
+      });
+      if (!rpcRes.ok) continue;
+      const parsed = await rpcRes.json();
+      if (parsed && !parsed.error) {
+        rpcJson = parsed;
+        break;
+      }
+    } catch {
+      // Try next RPC candidate
+    }
   }
 
-  const rpcJson = await rpcRes.json();
+  if (!rpcJson) {
+    return { ok: false, status: 502, error: 'Failed to reach Solana RPC node.' };
+  }
   const tx = rpcJson?.result;
   if (!tx || !tx.meta) {
     return {

@@ -13,6 +13,33 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+async function querySolanaRpcWithFallback(env, payload) {
+  const candidates = Array.from(
+    new Set(
+      [env.SOLANA_RPC_URL, 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'].filter(Boolean)
+    )
+  );
+
+  for (const rpcUrl of candidates) {
+    try {
+      const res = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': 'datto-warehouse-cf-pages/2.0',
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      if (json && !json.error) return json;
+    } catch {
+      // Try next RPC candidate
+    }
+  }
+  return null;
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -22,43 +49,33 @@ export async function onRequestGet(context) {
     return jsonResponse({ found: false, error: 'Invalid Base58 Solana reference public key.' }, 400);
   }
 
-  const rpcUrl = env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
-  try {
-    const rpcRes = await fetch(rpcUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'getSignaturesForAddress',
-        params: [
-          ref,
-          {
-            limit: 5,
-            commitment: 'confirmed',
-          },
-        ],
-      }),
-    });
+  const rpcJson = await querySolanaRpcWithFallback(env, {
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'getSignaturesForAddress',
+    params: [
+      ref,
+      {
+        limit: 5,
+        commitment: 'confirmed',
+      },
+    ],
+  });
 
-    if (!rpcRes.ok) {
-      return jsonResponse({ found: false, error: 'Solana RPC unavailable.' }, 502);
-    }
-
-    const rpcJson = await rpcRes.json();
-    const list = Array.isArray(rpcJson?.result) ? rpcJson.result : [];
-    const confirmed = list.find((item) => item && item.err === null && item.signature);
-
-    if (confirmed) {
-      return jsonResponse({
-        found: true,
-        signature: confirmed.signature,
-        slot: confirmed.slot ?? null,
-      });
-    }
-
-    return jsonResponse({ found: false });
-  } catch {
-    return jsonResponse({ found: false, error: 'Failed to query Solana RPC.' }, 502);
+  if (!rpcJson) {
+    return jsonResponse({ found: false, error: 'Solana RPC unavailable.' }, 502);
   }
+
+  const list = Array.isArray(rpcJson.result) ? rpcJson.result : [];
+  const confirmed = list.find((item) => item && item.err === null && item.signature);
+
+  if (confirmed) {
+    return jsonResponse({
+      found: true,
+      signature: confirmed.signature,
+      slot: confirmed.slot ?? null,
+    });
+  }
+
+  return jsonResponse({ found: false });
 }
