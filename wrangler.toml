@@ -11,7 +11,7 @@ bucket_name = "datto-datasets"
 # Cloudflare KV Namespace for anti-replay TX tracking, license binding & custom requests
 [[kv_namespaces]]
 binding = "USED_TX_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "09d52326a8c746ecbb84648579eb9e44"
 
 # Public / Non-secret Environment Variables
 [vars]
