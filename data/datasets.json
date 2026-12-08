@@ -1,7 +1,7 @@
 {
   "stats": {
     "verified_datasets": "12",
-    "annotated_objects": "42,030",
+    "annotated_objects": "38,396",
     "coordinate_system": "0–1000",
     "license_summary": "Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
@@ -12,14 +12,14 @@
     "badge": "ALL-ACCESS BUNDLE • EVERY CV DATASET",
     "price_usd": 199,
     "gumroad_url": "https://dattoresearch.gumroad.com",
-    "summary": "Unlock all 12 live dataset packs (42,030 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 12 packs, 42,030 annotations, unified index Parquet.",
+    "summary": "Unlock all 12 live dataset packs (38,396 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 12 packs, 38,396 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle • 6,065 rows across 12 packs",
+    "size_label": "ML-Ready Parquet Bundle • 5,462 rows across 12 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
@@ -33,18 +33,18 @@
       "featured": true,
       "price_usd": 79,
       "gumroad_url": "https://dattoresearch.gumroad.com/l/nxzllq",
-      "rows_count": 704,
-      "annotated_count": 16410,
+      "rows_count": 699,
+      "annotated_count": 15419,
       "thumbnail_type": "dashboard-ui",
-      "summary": "704 screens • 16,410 bbox",
+      "summary": "699 screens • 15,419 bbox",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "704 screens"
+          "text": "699 screens"
         },
         {
           "icon": "box",
-          "text": "16,410 bbox"
+          "text": "15,419 bbox"
         }
       ],
       "description": "Web UI Grounding Core (Desktop & Mobile) — commercially safe computer-vision dataset.",
@@ -54,14 +54,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "704 Screens",
-        "elements_label": "16,410 Bbox",
+        "rows_label": "699 Screens",
+        "elements_label": "15,419 Bbox",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC-BY-4.0",
-        "size_label": "23.1 MB compressed"
+        "size_label": "23.3 MB compressed"
       },
-      "size_short": "23.1 MB",
+      "size_short": "23.3 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample",
       "preview_image": "assets/previews/web-ui-grounding-core-preview.webp",
       "quality_pass": true,
@@ -450,18 +450,18 @@
       "featured": false,
       "price_usd": 89,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 332,
-      "annotated_count": 2249,
+      "rows_count": 314,
+      "annotated_count": 1922,
       "thumbnail_type": "forms",
-      "summary": "332 screens • 2,249 form controls",
+      "summary": "314 screens • 1,922 form controls",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "332 screens"
+          "text": "314 screens"
         },
         {
           "icon": "box",
-          "text": "2,249 form controls"
+          "text": "1,922 form controls"
         }
       ],
       "description": "Enterprise SaaS Form Flows (Multi-Viewport) — commercially safe computer-vision dataset.",
@@ -471,14 +471,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "332 Screens",
-        "elements_label": "2,249 Form Controls",
+        "rows_label": "314 Screens",
+        "elements_label": "1,922 Form Controls",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
-        "size_label": "11.1 MB compressed"
+        "size_label": "10.7 MB compressed"
       },
-      "size_short": "11.1 MB",
+      "size_short": "10.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/enterprise-saas-form-flows-sample",
       "preview_image": "assets/previews/enterprise-saas-form-flows-preview.webp",
       "quality_pass": true
@@ -492,18 +492,18 @@
       "featured": false,
       "price_usd": 79,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 310,
-      "annotated_count": 5520,
+      "rows_count": 307,
+      "annotated_count": 5201,
       "thumbnail_type": "devtools",
-      "summary": "310 screens • 5,520 controls",
+      "summary": "307 screens • 5,201 controls",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "310 screens"
+          "text": "307 screens"
         },
         {
           "icon": "box",
-          "text": "5,520 controls"
+          "text": "5,201 controls"
         }
       ],
       "description": "DevTools, Terminal & IDE Grounding (Multi-Viewport) — commercially safe computer-vision dataset.",
@@ -513,14 +513,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "310 Screens",
-        "elements_label": "5,520 Controls",
+        "rows_label": "307 Screens",
+        "elements_label": "5,201 Controls",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
-        "size_label": "11.8 MB compressed"
+        "size_label": "11.7 MB compressed"
       },
-      "size_short": "11.8 MB",
+      "size_short": "11.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/devtools-terminal-ide-grounding-sample",
       "preview_image": "assets/previews/devtools-terminal-ide-grounding-preview.webp",
       "quality_pass": true
@@ -560,9 +560,9 @@
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "Public Domain / CC-BY-4.0",
-        "size_label": "29.4 MB compressed"
+        "size_label": "29.5 MB compressed"
       },
-      "size_short": "29.4 MB",
+      "size_short": "29.5 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/open-document-layout-tables-sample",
       "preview_image": "assets/previews/open-document-layout-tables-preview.webp",
       "quality_pass": true
@@ -576,14 +576,14 @@
       "featured": false,
       "price_usd": 49,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 994,
+      "rows_count": 738,
       "annotated_count": 0,
       "thumbnail_type": "botanical",
-      "summary": "994 images • 0 labels",
+      "summary": "738 images • 0 labels",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "994 images"
+          "text": "738 images"
         },
         {
           "icon": "box",
@@ -597,14 +597,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "994 Images",
+        "rows_label": "738 Images",
         "elements_label": "0 Labels",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC0-1.0 / CC-BY-4.0",
-        "size_label": "38.5 MB compressed"
+        "size_label": "31.9 MB compressed"
       },
-      "size_short": "38.5 MB",
+      "size_short": "31.9 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/botanical-agricultural-leaf-vision-sample",
       "preview_image": "assets/previews/botanical-agricultural-leaf-vision-preview.webp",
       "quality_pass": true
@@ -660,14 +660,14 @@
       "featured": false,
       "price_usd": 69,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 400,
+      "rows_count": 299,
       "annotated_count": 0,
       "thumbnail_type": "retail",
-      "summary": "400 images • 0 labels",
+      "summary": "299 images • 0 labels",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "400 images"
+          "text": "299 images"
         },
         {
           "icon": "box",
@@ -681,14 +681,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "400 Images",
+        "rows_label": "299 Images",
         "elements_label": "0 Labels",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "38.2 MB compressed"
+        "size_label": "30.1 MB compressed"
       },
-      "size_short": "38.2 MB",
+      "size_short": "30.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/retail-shelf-packaging-ocr-sample",
       "preview_image": "assets/previews/retail-shelf-packaging-ocr-preview.webp",
       "quality_pass": true
@@ -702,18 +702,18 @@
       "featured": false,
       "price_usd": 59,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 275,
-      "annotated_count": 5164,
+      "rows_count": 318,
+      "annotated_count": 3167,
       "thumbnail_type": "mobile",
-      "summary": "275 screens • 5,164 icons",
+      "summary": "318 screens • 3,167 icons",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "275 screens"
+          "text": "318 screens"
         },
         {
           "icon": "box",
-          "text": "5,164 icons"
+          "text": "3,167 icons"
         }
       ],
       "description": "Mobile App Screen & Icon Grounding (390x844) — commercially safe computer-vision dataset.",
@@ -723,14 +723,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "275 Screens",
-        "elements_label": "5,164 Icons",
+        "rows_label": "318 Screens",
+        "elements_label": "3,167 Icons",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT / Apache-2.0 / ISC",
-        "size_label": "9.7 MB compressed"
+        "size_label": "9.6 MB compressed"
       },
-      "size_short": "9.7 MB",
+      "size_short": "9.6 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/mobile-app-screen-icon-grounding-sample",
       "preview_image": "assets/previews/mobile-app-screen-icon-grounding-preview.webp",
       "quality_pass": true
@@ -770,9 +770,9 @@
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT (template)",
-        "size_label": "8.6 MB compressed"
+        "size_label": "8.7 MB compressed"
       },
-      "size_short": "8.6 MB",
+      "size_short": "8.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
       "preview_image": "assets/previews/invoice-receipt-document-parsing-preview.webp",
       "quality_pass": true
@@ -786,14 +786,14 @@
       "featured": false,
       "price_usd": 79,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 350,
+      "rows_count": 257,
       "annotated_count": 0,
       "thumbnail_type": "floorplan",
-      "summary": "350 plans • 0 labels",
+      "summary": "257 plans • 0 labels",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "350 plans"
+          "text": "257 plans"
         },
         {
           "icon": "box",
@@ -807,14 +807,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "350 Plans",
+        "rows_label": "257 Plans",
         "elements_label": "0 Labels",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "24.6 MB compressed"
+        "size_label": "18.2 MB compressed"
       },
-      "size_short": "24.6 MB",
+      "size_short": "18.2 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/architectural-floorplan-blueprint-cv-sample",
       "preview_image": "assets/previews/architectural-floorplan-blueprint-cv-preview.webp",
       "quality_pass": true
@@ -828,14 +828,14 @@
       "featured": false,
       "price_usd": 69,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 500,
+      "rows_count": 330,
       "annotated_count": 0,
       "thumbnail_type": "traffic",
-      "summary": "500 images • 0 labels",
+      "summary": "330 images • 0 labels",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "500 images"
+          "text": "330 images"
         },
         {
           "icon": "box",
@@ -849,14 +849,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "500 Images",
+        "rows_label": "330 Images",
         "elements_label": "0 Labels",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "62.1 MB compressed"
+        "size_label": "41.1 MB compressed"
       },
-      "size_short": "62.1 MB",
+      "size_short": "41.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/traffic-road-sign-urban-vision-sample",
       "preview_image": "assets/previews/traffic-road-sign-urban-vision-preview.webp",
       "quality_pass": true

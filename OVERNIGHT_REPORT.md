@@ -1,78 +1,82 @@
-# OVERNIGHT REPORT — Datto Data Warehouse CV marathon
+# OVERNIGHT REPORT — Datto Data Warehouse (V5 commercial-grade)
 
-_Run: 2026-12-08 (Hermes / Cashflow2 profile). Autonomous, phases 1–6._
+_Run: 2026-12-08 — phases 1-6, then the V5 upgrade pass._
 
-## 1. What shipped
+## 1. V5 upgrade summary
 
-- **12 Computer Vision / Visual Grounding packs** live (R2 private + Hugging Face public sample + WebP preview ≤80 KB).
-- **6,065 rows**, **42,030 annotations**, **286.6 MB** of Parquet.
-- **All-Access bundle** rebuilt: `all-access-pass.parquet` (240 sample rows, 98,676 bytes) uploaded to R2, byte-verified.
-- Site: **https://datto-warehouse.pages.dev** — new pages `docs.html`, `terms.html`, `privacy.html`, `legal.html`, `404.html`, `assets/favicon.svg`, `robots.txt`, `sitemap.xml` (21 URLs).
-- Checkout: license-key box now always visible with a **Paste Key** button, `?gumroad_key=&auto_download=1` auto-verification, and an **All-Access Vault** (12 one-click downloads).
+| Phase | What changed |
+|---|---|
+| 1 | `011` re-captured **mobile-only (390x844, is_mobile + has_touch)**; desktop capture removed; 318 rows, 0 desktop frames |
+| 2 | `001/002/005/006/011`: placeholder labels dropped, >=3 clean annotations enforced, `point_1000` + `element_modality` + `instruction` per annotation, `vlm_messages_json` (`<point>`/`<box>`), deterministic group-safe split |
+| 3 | `007/009/012`: `reading_order` on every block, `structured_extraction` (012, explicit nulls), `table_json` (007), `qa_pairs` (009), splits |
+| 4 | `008/010/013/014`: captions cleaned from raw filenames, 014 off-topic filtered (23 dropped), anti-burst <=2 per series, taxonomy in `meta`, stratified splits, README states image-classification (no boxes) |
+| 5 | repackaged -> quality -> R2 -> HF -> web for all 12, catalog rebased, bundle rebuilt + re-uploaded, audit + tests + deploy + live QA |
 
-## 2. Inventory (audited)
+## 2. Inventory after V5
 
-| dataset | rows | size | R2 | HF | quality | preview |
-|---|---|---|---|---|---|---|
-| `chart-plot-visual-qa-core` | 1,000 | 13.8 MB | OK | OK | OK | OK |
-| `botanical-agricultural-leaf-vision` | 994 | 40.4 MB | OK | OK | OK | OK |
-| `web-ui-grounding-core` | 704 | 24.2 MB | OK | OK | OK | OK |
-| `traffic-road-sign-urban-vision` | 500 | 65.2 MB | OK | OK | OK | OK |
-| `cookie-consent-modal-traps` | 400 | 3.3 MB | OK | OK | OK | OK |
-| `open-document-layout-tables` | 400 | 30.8 MB | OK | OK | OK | OK |
-| `retail-shelf-packaging-ocr` | 400 | 40.0 MB | OK | OK | OK | OK |
-| `invoice-receipt-document-parsing` | 400 | 9.0 MB | OK | OK | OK | OK |
-| `architectural-floorplan-blueprint-cv` | 350 | 25.8 MB | OK | OK | OK | OK |
-| `enterprise-saas-form-flows` | 332 | 11.6 MB | OK | OK | OK | OK |
-| `devtools-terminal-ide-grounding` | 310 | 12.3 MB | OK | OK | OK | OK |
-| `mobile-app-screen-icon-grounding` | 275 | 10.2 MB | OK | OK | OK | OK |
+| dataset | rows | size | audit |
+|---|---|---|---|
+| `chart-plot-visual-qa-core` | 1,000 | 13.8 MB | OK |
+| `botanical-agricultural-leaf-vision` | 738 | 33.5 MB | OK |
+| `web-ui-grounding-core` | 699 | 24.4 MB | OK |
+| `cookie-consent-modal-traps` | 400 | 3.4 MB | OK |
+| `open-document-layout-tables` | 400 | 30.9 MB | OK |
+| `invoice-receipt-document-parsing` | 400 | 9.1 MB | OK |
+| `traffic-road-sign-urban-vision` | 330 | 43.1 MB | OK |
+| `mobile-app-screen-icon-grounding` | 318 | 10.1 MB | OK |
+| `enterprise-saas-form-flows` | 314 | 11.2 MB | OK |
+| `devtools-terminal-ide-grounding` | 307 | 12.3 MB | OK |
+| `retail-shelf-packaging-ocr` | 299 | 31.6 MB | OK |
+| `architectural-floorplan-blueprint-cv` | 257 | 19.0 MB | OK |
 
-**Audit:** `audit_all_datasets.py` → 12 datasets, **0 failures** (`AUDIT_REPORT.json`).
+**12 packs / 5,462 rows / 242.3 MB / 38,396 annotations.**
 
-## 3. Infra & QA scoreboard
+### Splits (deterministic, group-safe)
+
+| dataset | train | val | test |
+|---|---|---|---|
+| `chart-plot-visual-qa-core` | 796 | 102 | 102 |
+| `botanical-agricultural-leaf-vision` | 590 | 74 | 74 |
+| `web-ui-grounding-core` | 560 | 70 | 69 |
+| `cookie-consent-modal-traps` | 326 | 38 | 36 |
+| `open-document-layout-tables` | 316 | 42 | 42 |
+| `invoice-receipt-document-parsing` | 316 | 42 | 42 |
+| `traffic-road-sign-urban-vision` | 268 | 31 | 31 |
+| `mobile-app-screen-icon-grounding` | 254 | 32 | 32 |
+| `enterprise-saas-form-flows` | 252 | 31 | 31 |
+| `devtools-terminal-ide-grounding` | 247 | 30 | 30 |
+| `retail-shelf-packaging-ocr` | 241 | 29 | 29 |
+| `architectural-floorplan-blueprint-cv` | 207 | 25 | 25 |
+
+## 3. Verification
 
 | Check | Result |
 |---|---|
-| R2 objects byte-matched (`datto-datasets`) | 12/12 OK + bundle OK |
-| Hugging Face sample HTTP 200 | 12/12 |
-| `QUALITY_REPORT.json` pass (nulls, dupes, 0–1000 bbox, image bytes) | 12/12 |
+| `audit_all_datasets.py` | **12/12 pass, 0 failures** |
 | `tests/test_v4_suite.mjs` | **22/22 pass** |
-| Live crawl desktop 1440×900 + mobile 390×844 | **42 page loads, 0 failures** |
-| Live console errors / uncaught exceptions | 0 |
-| Live HTTP ≥400 on pages | 0 |
-| Mobile horizontal overflow | 0 px on all pages |
-| API smoke `POST /api/download` bad slug | 404 (expected) |
-| API smoke `GET /api/check-solana-ref` invalid ref | 400 (expected) |
+| Live crawl (desktop 1440x900 + mobile 390x844) | **42 page loads, 0 problems** |
+| Console errors / HTTP>=400 / overflow | 0 / 0 / 0 px |
+| `011` viewport purity | **318/318 at 390x844** |
+| Duplicate images in packaged Parquet | 0 (normalized-WebP dedupe added to package) |
+| Bundle `all-access-pass.parquet` | 119,664 bytes, R2 byte-verified |
+| Deploy | `wrangler pages deploy --branch=main` OK |
 
-Report files: `datto-factory/AUDIT_REPORT.json`, `datto-factory/QA_LIVE_REPORT.json`.
+## 4. Honest limitations
 
-## 4. Honest limitations (do not paper over)
+1. Four photography packs (**008, 010, 013, 014**) are **image classification + VLM captioning** - `region_annotations: none`. No boxes were invented; README says so.
+2. Anti-burst cap reduced sizes on purpose: 008 994->738, 010 400->299, 013 350->257, 014 500->330 (23 off-topic removed).
+3. Volume vs original brief: 005 314, 006 307, 011 318, 013 257 - only rows clearing the >=3-clean-annotation / dedupe bars were kept.
+4. Gumroad product ids exist only for pack #1; other packs fall back to the Solana rail.
+5. **GitHub push still blocked** (PAT missing `Contents: write`).
 
-1. **Three photography packs have no bounding boxes** (`retail-shelf-packaging-ocr`, `architectural-floorplan-blueprint-cv`, `traffic-road-sign-urban-vision`) because Wikimedia Commons ships no region ground truth. They carry `region_annotations: none` in `meta_json` and label/category metadata only. Same for the leaf pack (`botanical-agricultural-leaf-vision`): classification labels, no boxes.
-2. **Volume shortfalls vs brief:** `enterprise-saas-form-flows` 332/400 screens, `devtools-terminal-ide-grounding` 310/350, `mobile-app-screen-icon-grounding` 275/350. Cause: only pages with ≥3 qualifying controls are kept (no padding with duplicate screenshots). Raising them needs more seed domains, not fabricated rows.
-3. **Gumroad product ids** exist only for pack #1; the other 11 fall back to the Solana rail until ids are created (`GUMROAD_PRODUCTS_TO_CREATE.md`).
-4. **GitHub push blocked** — PAT lacks `Contents: write` (`ACTION_REQUIRED_ON_RETURN.md`).
-5. Nothing claims audit/certification/benchmark results; `QUALITY_REPORT.json` lists the checks actually executed.
+## 5. Reproduce
 
-## 5. Pipeline (reproducible)
-
+```bash
+cd "datto-factory"
+.venv/bin/python upgrade_ui_commercial.py       # 001 002 005 006 011
+.venv/bin/python upgrade_doc_commercial.py      # 007 009 012
+.venv/bin/python upgrade_photo_commercial.py    # 008 010 013 014
+.venv/bin/python cv_factory.py --product <dir> --stage package   # then quality r2 hf web
+.venv/bin/python sync_catalog.py && .venv/bin/python cv_factory.py --bundle-all-access
+.venv/bin/python audit_all_datasets.py && .venv/bin/python qa_live.py
 ```
-datto-factory/
-  cv_factory.py                # init → harvest → clean → enrich → package → quality → r2 → hf → web
-  sync_catalog.py              # data/datasets.json from live state (no hardcoded numbers)
-  build_static_pages.py        # docs/terms/privacy/legal/404 + favicon + robots + sitemap
-  build_launch_kit.py          # marketing/LAUNCH_KIT_V4.md from live state
-  audit_all_datasets.py        # parquet + R2 + HF + quality + preview
-  qa_live.py                   # live desktop/mobile crawl + API smoke
-  _lib/{cvlib,uiharvest,htmlrender,commons}.py
-  products/<NNN>-<slug>/{config.json,harvest.py,quality_check? ,state.json,dist/}
-```
-
-Deploy used: `npx wrangler@4 pages deploy . --project-name=datto-warehouse --branch=main`.
-
-## 6. Next actions
-
-1. Add `Contents: write` to the GitHub PAT → `git push -u origin main`.
-2. Create the 11 Gumroad products + All-Access → set `GUMROAD_PRODUCT_ID_00N` secrets.
-3. Optional: extend seeds for 005/006/011 to reach the volume targets.
-4. Optional: turn the four no-bbox packs into proper detection sets by adding a licensed annotation source.
