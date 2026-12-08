@@ -172,13 +172,13 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
   );
 
   let rpcJson = null;
+  const rpcErrors = [];
   for (const rpcUrl of rpcCandidates) {
     try {
       const rpcRes = await fetch(rpcUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'datto-warehouse-cf-pages/2.0',
         },
         body: JSON.stringify({
           jsonrpc: '2.0',
@@ -194,25 +194,29 @@ async function verifySolanaSpl({ txSignature, safeSlug, expectedPriceUsd, env })
           ],
         }),
       });
-      if (!rpcRes.ok) continue;
+      if (!rpcRes.ok) {
+        rpcErrors.push(`${rpcUrl}:${rpcRes.status}`);
+        continue;
+      }
       const parsed = await rpcRes.json();
       if (parsed && parsed.error) {
         if (parsed.error.code === -32602) {
           return { ok: false, status: 400, error: 'Invalid Solana transaction signature.' };
         }
+        rpcErrors.push(`${rpcUrl}:rpc_${parsed.error.code}`);
         continue;
       }
       if (parsed) {
         rpcJson = parsed;
         break;
       }
-    } catch {
-      // Try next RPC candidate
+    } catch (e) {
+      rpcErrors.push(`${rpcUrl}:exc_${String(e?.message || e).slice(0, 40)}`);
     }
   }
 
   if (!rpcJson) {
-    return { ok: false, status: 502, error: 'Failed to reach Solana RPC node.' };
+    return { ok: false, status: 502, error: `Failed to reach Solana RPC node (${rpcErrors.join(', ')}).` };
   }
   const tx = rpcJson?.result;
   if (!tx || !tx.meta) {

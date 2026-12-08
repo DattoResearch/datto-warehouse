@@ -26,7 +26,6 @@ async function querySolanaRpcWithFallback(env, payload) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'datto-warehouse-cf-pages/2.0',
         },
         body: JSON.stringify(payload),
       });
