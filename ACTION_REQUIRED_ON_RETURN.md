@@ -7,8 +7,14 @@ Token GitHub diperbarui dengan `Contents: Read and write`; uji tulis API `201`, 
 (`main` = local HEAD), 52 file ter-track, tanpa `.env`/`*.parquet`/`IMPORTANT.txt`.
 Riwayat dibersihkan dari 2 commit probe (rebase `--root` + `force-with-lease`).
 
-## 2. Gumroad product ids (11 packs + All-Access)
-See `GUMROAD_PRODUCTS_TO_CREATE.md`. Only `web-ui-grounding-core` has a product id; other packs fall back to the Solana rail.
+## 2. Payment env vars to set in Cloudflare Pages (secrets)
+Checkout is now 100% on our own site — no Gumroad, no product-by-product setup.
+
+- `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET` (and `PAYPAL_MODE=sandbox` while testing) → enables the PayPal / card tab.
+- `STRIPE_SECRET_KEY` (optional) → enables the Stripe tab; without it the API returns `503 stripe_not_configured` and the UI points to PayPal or Solana.
+- `SOLANA_MERCHANT_WALLET` + `SOLANA_RPC_URL` are already set in `wrangler.toml`.
+
+Nothing else is required: prices come from `data/datasets.json` via the generated `functions/_lib/catalog.js`.
 
 ## 3. Deliberate non-actions
 - No bounding boxes invented for photography packs (008/010/013/014): they ship `region_annotations: none`.

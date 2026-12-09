@@ -1,55 +1,59 @@
-# Datto Data Warehouse (V2)
+# Datto Data Warehouse (V3 — instant checkout, no third-party storefront)
 
-Production-ready **AI & Multimodal Dataset Marketplace** built for **Cloudflare Pages**, **Cloudflare Pages Functions**, **Cloudflare R2**, and **Cloudflare KV** with zero build step required.
+Production **AI & Multimodal Dataset Marketplace** on **Cloudflare Pages + Pages Functions + R2 + KV**.
+No build step. Every payment rail is hosted on this site and verified server-side.
 
-## Architecture Overview
+## Architecture
 
-- **Frontend (Static)**: Semantic HTML5 + Tailwind CSS + Vanilla ES6 Modules (`index.html`, `catalog.html`, `dataset.html`, `roadmap.html`, `checkout.html`).
-- **Zero-Copy-Paste Checkout**:
-  - **Gumroad Auto-Redirect**: `checkout.html?slug=<slug>&gumroad_key={license_key}&auto_download=1` triggers instant verification & R2 download on redirect.
-  - **Solana One-Click Wallet Adapter + Ephemeral QR Polling**: `@solana/web3.js` builds `CreateAssociatedTokenAccountIdempotent` (when needed) + SPL `transferChecked`, while mobile QR scans embed a session `reference` public key polled every 3s via `GET /api/check-solana-ref`.
-- **Backend (`functions/api/`)**:
-  - `POST /api/download`: Validates Gumroad License Keys (`v2/licenses/verify`) or on-chain Solana SPL USDT/USDC transactions, enforces anti-replay & All-Access cross-slug unlock in `USED_TX_KV`, and streams `<slug>.parquet` directly from private `DATASET_BUCKET` (R2).
-  - `GET /api/check-solana-ref`: Polls Solana Mainnet RPC `getSignaturesForAddress` for confirmed ephemeral Solana Pay `reference` keys.
-  - `POST /api/request-dataset`: Validates custom dataset requests, rate-limits spam via KV, stores records in `USED_TX_KV`, and optionally notifies `DISCORD_OR_TELEGRAM_WEBHOOK_URL`.
+- **Frontend (static)**: HTML5 + Tailwind + vanilla ES modules (`index.html`, `catalog.html`, `dataset.html`, `checkout.html`, `roadmap.html`).
+- **Checkout (`checkout.html` + `js/checkout.js`)** — three instant tabs:
+  1. **PayPal / card** — PayPal Orders v2 via the official JS SDK (`createOrder` → `/api/paypal/create-order`, `onApprove` → `/api/paypal/capture-order`).
+  2. **Stripe** — dynamic Checkout Session (`/api/stripe/create-session`), auto-verified on return via `?stripe_session_id=`.
+  3. **Solana** — 1-click `transferChecked` (USDC/USDT) with an ephemeral `reference` key, plus a Solana Pay QR polled every 3 s by `/api/check-solana-ref`.
+- **Price authority**: `functions/_lib/catalog.js` is GENERATED from `data/datasets.json`
+  (`datto-factory/generate_catalog_module.py`). The browser never sends a price; the server
+  recalculates it for every order.
 
----
+## Payment endpoints
 
-## Live R2 Dataset Objects (`datto-datasets`)
+| endpoint | method | purpose |
+|---|---|---|
+| `/api/payment-config` | GET | public config: PayPal client id + mode, `stripe_enabled`, Solana recipient/mints/RPC |
+| `/api/paypal/create-order` | POST `{slug}` | OAuth2 + Orders v2 create, `custom_id = slug`, returns `order_id` (+ `approve_url` fallback) |
+| `/api/paypal/capture-order` | POST `{order_id, slug}` | capture, require `COMPLETED` + exact USD + matching `custom_id`, anti-replay, issue **grant** |
+| `/api/stripe/create-session` | POST `{slug}` | `503 stripe_not_configured` when no secret; otherwise dynamic `price_data` session |
+| `/api/stripe/verify-session` | POST `{session_id, slug}` | require `payment_status=paid` + exact `amount_total` + `metadata.slug`, issue **grant** |
+| `/api/solana/verify-payment` | POST `{signature, slug}` | `getTransaction`, merchant ATA delta ≥ price, anti-replay, issue **grant** |
+| `/api/check-solana-ref` | GET `?ref=&slug=` | Solana Pay polling; with `slug` it verifies and returns a **grant** |
+| `/api/download` | POST `{dataset_slug, grant_id}` | streams `<slug>.parquet` from R2; All-Access returns a 17-file manifest |
 
-1. `web-ui-grounding-core.parquet` (`$79`)
-2. `cookie-consent-modal-traps.parquet` (`$39`)
-3. `verified-mcp-tool-schemas.parquet` (`$59`)
-4. `spot-margin-volatility-trajectories.parquet` (`$69`)
-5. `all-access-pass.parquet` (`$199` Launch Bundle)
+A **grant** is a 7-day KV token (`grant:<id>`) issued only after money is verified.
+`/api/download` never trusts a bare slug. All-Access grants cover all 17 slugs.
 
----
+## Environment (Cloudflare Pages)
 
-## Gumroad Auto-Redirect Configuration
+**Bindings**
+- `DATASET_BUCKET` → R2 bucket `datto-datasets`
+- `USED_TX_KV` → KV namespace (grants + anti-replay)
 
-In your Gumroad Product → **Content / Redirect URL**, configure the post-purchase redirect URL to:
+**Secrets** (encrypted, never committed)
+- `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET` (set `PAYPAL_MODE=sandbox` for tests)
+- `STRIPE_SECRET_KEY` (optional — Stripe tab shows a clear message when absent)
 
-```text
-https://datto-warehouse.pages.dev/checkout.html?slug=web-ui-grounding-core&gumroad_key={license_key}&auto_download=1
+**Vars**
+- `SOLANA_MERCHANT_WALLET`, `SOLANA_RPC_URL` (`https://solana-rpc.publicnode.com` primary)
+- `DISCORD_OR_TELEGRAM_WEBHOOK_URL` (optional)
+
+## Tests
+
+```bash
+node tests/test_v5_payments.mjs     # payment rails + grants + download
+node tests/test_v4_suite.mjs        # site/API surface
 ```
 
-When a buyer completes payment, Gumroad automatically redirects them back to Datto with their License Key and starts the `.parquet` download immediately.
+## Deploy
 
----
-
-## Cloudflare Pages Deployment Guide
-
-1. **Create Cloudflare KV Namespace**:
-   ```bash
-   npx wrangler kv namespace create USED_TX_KV
-   ```
-   Copy the returned `id` into `wrangler.toml`.
-2. **Configure Cloudflare Pages Bindings & Variables**:
-   - **R2 Bucket Binding**: `DATASET_BUCKET` → `datto-datasets`
-   - **KV Namespace Binding**: `USED_TX_KV` → your created KV namespace
-   - **Env Vars**: `SOLANA_MERCHANT_WALLET=FsXedLffgBZuVdmPvbTZgPX8RtoFnpoAii9bEuxKtNBs`, `SOLANA_RPC_URL=https://api.mainnet-beta.solana.com`, optional `GUMROAD_PRODUCT_ID_002`, `GUMROAD_PRODUCT_ID_003`, `GUMROAD_PRODUCT_ID_004`, `GUMROAD_ALL_ACCESS_PRODUCT_ID`, `DISCORD_OR_TELEGRAM_WEBHOOK_URL`.
-3. **Push to GitHub & Deploy**:
-   ```bash
-   git push -u origin main
-   npx wrangler pages deploy . --project-name=datto-warehouse
-   ```
+```bash
+cd "Web Design/datto-warehouse"
+npx wrangler pages deploy . --project-name=datto-warehouse --branch=main
+```

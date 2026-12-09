@@ -17,5 +17,6 @@ id = "09d52326a8c746ecbb84648579eb9e44"
 [vars]
 SOLANA_MERCHANT_WALLET = "FsXedLffgBZuVdmPvbTZgPX8RtoFnpoAii9bEuxKtNBs"
 SOLANA_RPC_URL = "https://solana-rpc.publicnode.com"
-GUMROAD_ALL_ACCESS_PRODUCT_ID = ""
+# PayPal: set PAYPAL_CLIENT_ID and PAYPAL_SECRET as encrypted Pages secrets; PAYPAL_MODE=sandbox for tests
+PAYPAL_MODE = "live"
 # Optional: set DISCORD_OR_TELEGRAM_WEBHOOK_URL as an encrypted Pages Secret

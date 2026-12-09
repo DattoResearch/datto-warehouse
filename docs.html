@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Developer Docs & API — Datto Data Warehouse</title>
-  <meta name="description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify Gumroad and Solana payments, and call the download API." />
+  <meta name="description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify PayPal, Stripe and Solana payments, and call the download API." />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <meta property="og:title" content="Developer Docs & API — Datto Data Warehouse" />
-  <meta property="og:description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify Gumroad and Solana payments, and call the download API." />
+  <meta property="og:description" content="Load Parquet packs, convert 0–1000 boxes to pixels, verify PayPal, Stripe and Solana payments, and call the download API." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://datto-warehouse.pages.dev/docs.html" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -92,24 +92,35 @@ to_pixels([125, 120, 900, 890], img.width, img.height)</code></pre>
 
     <section class="glass-card rounded-2xl p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">4. Instant download API</h2>
-      <p class="text-sm text-slate-400"><code>POST /api/download</code> accepts either a Gumroad license key or a Solana SPL transaction signature and streams the private R2 object. All-Access keys unlock every slug.</p>
-      <pre class="code-block"><code># Fiat rail (Gumroad license)
-curl -X POST https://datto-warehouse.pages.dev/api/download \
-  -H "Content-Type: application/json" \
-  -d '{"dataset_slug":"web-ui-grounding-core","payment_method":"gumroad","license_key":"XXXXXXXX-XXXX"}' \
-  -o pack.parquet
+      <p class="text-sm text-slate-400"><code>POST /api/download</code> only accepts a <code>grant_id</code> issued by our own server after a verified payment (PayPal capture, Stripe paid session, or on-chain Solana transfer). It then streams the private R2 object. An All-Access grant unlocks all 17 slugs.</p>
+      <pre class="code-block"><code># 1) create a PayPal order (server reads the price from its catalog)
+curl -X POST https://datto-warehouse.pages.dev/api/paypal/create-order \
+  -H "Content-Type: application/json" -d '{"slug":"web-ui-grounding-core"}'
 
-# Crypto rail (Solana SPL USDT/USDC)
+# 2) after the buyer approves, capture + verify -> returns grant_id
+curl -X POST https://datto-warehouse.pages.dev/api/paypal/capture-order \
+  -H "Content-Type: application/json" -d '{"order_id":"<ORDER_ID>","slug":"web-ui-grounding-core"}'
+
+# or verify a Stripe session
+curl -X POST https://datto-warehouse.pages.dev/api/stripe/verify-session \
+  -H "Content-Type: application/json" -d '{"session_id":"cs_live_...","slug":"web-ui-grounding-core"}'
+
+# or verify a Solana SPL transfer
+curl -X POST https://datto-warehouse.pages.dev/api/solana/verify-payment \
+  -H "Content-Type: application/json" -d '{"signature":"5j7s...","slug":"web-ui-grounding-core"}'
+
+# 3) download with the returned grant_id
 curl -X POST https://datto-warehouse.pages.dev/api/download \
   -H "Content-Type: application/json" \
-  -d '{"dataset_slug":"web-ui-grounding-core","payment_method":"solana_spl","tx_signature":"5j7s..."}' \
+  -d '{"dataset_slug":"web-ui-grounding-core","grant_id":"<GRANT_ID>"}' \
   -o pack.parquet</code></pre>
     </section>
 
     <section class="glass-card rounded-2xl p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">5. Payment verification you can audit</h2>
       <ul class="text-sm text-slate-400 space-y-2 list-disc pl-5">
-        <li>Gumroad: server-side <code>POST https://api.gumroad.com/v2/licenses/verify</code>, requires <code>success === true</code>, rejects refunded/chargebacked purchases, caps uses.</li>
+        <li>PayPal: server-side OAuth2 + Orders v2 <code>capture</code>; we require <code>status === "COMPLETED"</code>, exact USD amount, and <code>custom_id === slug</code> before issuing a grant.</li>
+        <li>Stripe: <code>GET /v1/checkout/sessions/&lt;id&gt;</code>; requires <code>payment_status === "paid"</code>, exact <code>amount_total</code>, and matching <code>metadata.slug</code>.</li>
         <li>Solana: <code>getTransaction</code> on <code>solana-rpc.publicnode.com</code> (fallback mainnet-beta), checks destination ATA, mint, amount and uniqueness via KV anti-replay.</li>
         <li>Every row ships with <code>LICENSE_AUDIT.csv</code> and a <code>QUALITY_REPORT.json</code> stating exactly which checks passed.</li>
       </ul>

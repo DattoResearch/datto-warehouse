@@ -26,17 +26,15 @@ export const DATTO_CONFIG = {
     },
   },
 
-  // Gumroad Store & Product Checkout URLs
-  GUMROAD: {
-    storeUrl: 'https://dattoresearch.gumroad.com',
-    allAccessUrl: 'https://dattoresearch.gumroad.com',
-    productUrls: {
-      'web-ui-grounding-core': 'https://dattoresearch.gumroad.com/l/nxzllq',
-      'cookie-consent-modal-traps': 'https://dattoresearch.gumroad.com',
-      'verified-mcp-tool-schemas': 'https://dattoresearch.gumroad.com',
-      'spot-margin-volatility-trajectories': 'https://dattoresearch.gumroad.com',
-      'all-access-pass': 'https://dattoresearch.gumroad.com',
-    },
+  // Payment rails (all hosted on this site; no third-party storefront)
+  PAYMENTS: {
+    configEndpoint: '/api/payment-config',
+    paypalCreate: '/api/paypal/create-order',
+    paypalCapture: '/api/paypal/capture-order',
+    stripeCreate: '/api/stripe/create-session',
+    stripeVerify: '/api/stripe/verify-session',
+    solanaVerify: '/api/solana/verify-payment',
+    download: '/api/download',
   },
 
   // Roadmap Target (live count computed dynamically from data/datasets.json)

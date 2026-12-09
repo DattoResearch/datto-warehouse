@@ -374,7 +374,7 @@ print(df[["sample_id", "viewport", "elements_count"]].head())</pre>
         </div>
         <div class="rounded-xl bg-[#070b17] border border-white/10 p-4 space-y-2">
           <div class="text-xs font-mono-tech text-cyan-300">2. INSTANT SECURE R2 DELIVERY</div>
-          <p class="text-xs text-slate-400">After paying via Gumroad (Card / PayPal / Apple Pay) or Solana SPL (USDT / USDC), <code class="font-mono-tech text-slate-200">POST /api/download</code> validates your License Key or on-chain TX signature against Cloudflare KV anti-replay records and streams the dataset directly from private Cloudflare R2 storage.</p>
+          <p class="text-xs text-slate-400">After paying via PayPal (card), Stripe, or Solana SPL (USDC / USDT), <code class="font-mono-tech text-slate-200">POST /api/download</code> validates your License Key or on-chain TX signature against Cloudflare KV anti-replay records and streams the dataset directly from private Cloudflare R2 storage.</p>
         </div>
         <div class="flex flex-wrap gap-3 pt-1">
           <a href="catalog.html" class="px-4 py-2 rounded-lg text-xs btn-primary-gradient">Browse Catalog</a>
@@ -398,7 +398,7 @@ print(df[["sample_id", "viewport", "elements_count"]].head())</pre>
       html: `
         <p>Datto collects zero tracking cookies and stores zero raw payment card data on our servers.</p>
         <ul class="list-disc pl-5 space-y-1.5 text-slate-400 text-xs sm:text-sm">
-          <li>Fiat card/PayPal payments are processed securely by Gumroad; no raw card details touch Datto servers.</li>
+          <li>Card and PayPal payments are processed by PayPal and Stripe; no raw card details touch Datto servers.</li>
           <li>Solana SPL verification inspects only the public transaction signature against our merchant wallet in Cloudflare KV to prevent replay attacks.</li>
           <li>Custom dataset requests submitted on the Roadmap page are stored only to contact you regarding dataset curation.</li>
         </ul>

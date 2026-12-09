@@ -53,8 +53,6 @@ function baseEnv(overrides = {}) {
     DATASET_BUCKET: makeBucket(),
     SOLANA_MERCHANT_WALLET: MERCHANT,
     SOLANA_RPC_URL: 'https://solana-rpc.publicnode.com',
-    GUMROAD_PRODUCT_ID_001: 'ZjwRWrAXgu53d_R9nBPn3g==',
-    GUMROAD_ALL_ACCESS_PRODUCT_ID: 'ALLACCESS==',
     ...overrides,
   };
 }
@@ -121,41 +119,25 @@ async function run() {
   res = await downloadHandler({ request: req('{not json'), env: baseEnv() });
   check('invalid JSON -> 400', res.status === 400);
 
+  // Gumroad is gone: a bare slug, or a forged grant, must never unlock a file.
   stubFetch();
   res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'VALIDKEY-1234' }),
+    request: req({ dataset_slug: 'web-ui-grounding-core' }),
     env: baseEnv(),
   });
-  check('gumroad valid -> 200', res.status === 200, `got ${res.status}`);
-  check('gumroad valid -> attachment header', (res.headers.get('content-disposition') || '').includes('.parquet'));
+  check('no payment proof -> 402', res.status === 402, `got ${res.status}`);
 
-  stubFetch({ refunded: true });
   res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'REFUNDED-1234' }),
+    request: req({ dataset_slug: 'web-ui-grounding-core', grant_id: 'deadbeefdeadbeefdeadbeef' }),
     env: baseEnv(),
   });
-  check('gumroad refunded -> 403', res.status === 403);
+  check('forged grant -> 403', res.status === 403, `got ${res.status}`);
 
-  stubFetch({ chargebacked: true });
   res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'CHARGEBACK-1234' }),
+    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'ANY-KEY' }),
     env: baseEnv(),
   });
-  check('gumroad chargebacked -> 403', res.status === 403);
-
-  stubFetch({ uses: 99 });
-  res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'OVERUSED-1234' }),
-    env: baseEnv(),
-  });
-  check('gumroad uses>10 -> 403', res.status === 403);
-
-  stubFetch({ gumroadOk: false });
-  res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'BADKEY-1234' }),
-    env: baseEnv(),
-  });
-  check('gumroad invalid key -> 403', res.status === 403);
+  check('gumroad rail removed -> 400', res.status === 400, `got ${res.status}`);
 
   const sig = '5'.repeat(64);
   stubFetch({ solanaDelta: 79 });
@@ -216,7 +198,7 @@ async function run() {
   check('solana tx not found -> 404', res.status === 404, `got ${res.status}`);
 
   res = await downloadHandler({
-    request: req({ dataset_slug: '../../etc/passwd', payment_method: 'gumroad', license_key: 'VALIDKEY-1234' }),
+    request: req({ dataset_slug: '../../etc/passwd', grant_id: 'deadbeef' }),
     env: baseEnv(),
   });
   check('path traversal -> 404', res.status === 404, `got ${res.status}`);
@@ -229,7 +211,7 @@ async function run() {
 
   stubFetch();
   res = await downloadHandler({
-    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'gumroad', license_key: 'VALIDKEY-1234' }),
+    request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'solana_spl', tx_signature: 'B'.repeat(64) }),
     env: baseEnv({ DATASET_BUCKET: null }),
   });
   check('missing R2 binding -> 500', res.status === 500);

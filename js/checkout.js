@@ -1,4 +1,10 @@
-import { DATTO_CONFIG } from './config.js';
+/**
+ * Instant checkout — three payment rails, all verified server-side.
+ *   1. PayPal Orders v2 (card + PayPal balance)
+ *   2. Stripe Checkout Session (card / Apple Pay / Google Pay)
+ *   3. Solana SPL transferChecked (USDC/USDT) + Solana Pay QR
+ * No price is ever read from the client for charging: the server recalculates from its catalog.
+ */
 import { initSharedChrome, getDatasetBySlug, getQueryParam, showToast, escapeHtml } from './data-loader.js';
 
 initSharedChrome('catalog');
@@ -7,655 +13,534 @@ const TOKEN_PROGRAM_ID_STR = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const ASSOCIATED_TOKEN_PROGRAM_ID_STR = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
 const SYSTEM_PROGRAM_ID_STR = '11111111111111111111111111111111';
 
-let activeDataset = null;
-let activeToken = 'USDT';
-let activeTab = 'fiat';
-let ephemeralReferenceBase58 = '';
-let referencePollTimer = null;
-let referenceMatched = false;
+const state = {
+  dataset: null,
+  config: null,
+  tab: 'paypal',
+  token: 'USDC',
+  reference: '',
+  pollTimer: null,
+  grantId: null,
+  method: null,
+  paypalOrderId: null,
+  polling: false,
+};
 
-const tabBtnFiat = document.getElementById('tab-btn-fiat');
-const tabBtnSolana = document.getElementById('tab-btn-solana');
-const panelFiat = document.getElementById('panel-fiat');
-const panelSolana = document.getElementById('panel-solana');
-const solShortcut = document.getElementById('switch-to-solana-shortcut');
-const resultBanner = document.getElementById('checkout-result-banner');
+const $ = (id) => document.getElementById(id);
 
-function generateRandomBase58Ref() {
-  if (window.solanaWeb3 && window.solanaWeb3.Keypair) {
-    return window.solanaWeb3.Keypair.generate().publicKey.toBase58();
+/* ---------- helpers ---------- */
+async function api(path, body, method = 'POST') {
+  const res = await fetch(path, {
+    method,
+    headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
+    body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+  });
+  let json = {};
+  try {
+    json = await res.json();
+  } catch {
+    json = {};
   }
-  const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  let out = '';
-  for (let i = 0; i < 44; i++) {
-    out += alphabet[bytes[i % 32] % alphabet.length];
-  }
-  return out;
+  return { ok: res.ok, status: res.status, json };
 }
 
-function getInjectedSolanaProvider() {
-  if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) {
-    return window.phantom.solana;
-  }
-  if (window.solflare && window.solflare.isSolflare) {
-    return window.solflare;
-  }
-  if (window.backpack && window.backpack.solana) {
-    return window.backpack.solana;
-  }
-  if (window.solana) {
-    return window.solana;
-  }
-  return null;
+function banner(html, variant = 'info') {
+  const el = $('checkout-result-banner');
+  const palette = {
+    info: 'border-cyan-400/40 bg-cyan-400/[0.08] text-cyan-100',
+    success: 'border-emerald-400/40 bg-emerald-400/[0.08] text-emerald-100',
+    error: 'border-rose-400/40 bg-rose-400/[0.08] text-rose-100',
+  };
+  el.className = `rounded-xl p-4 border text-xs sm:text-sm ${palette[variant] || palette.info}`;
+  el.innerHTML = html;
+  el.classList.remove('hidden');
 }
 
-function deriveAssociatedTokenAddress(web3, ownerPubkey, mintPubkey) {
+function setTab(tab) {
+  state.tab = tab;
+  for (const name of ['paypal', 'stripe', 'solana']) {
+    const btn = $(`tab-btn-${name}`);
+    const panel = $(`panel-${name}`);
+    const active = name === tab;
+    if (!btn || !panel) continue;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+    panel.classList.toggle('hidden', !active);
+  }
+  if (tab === 'solana') startPolling();
+  else stopPolling();
+}
+
+function money(usd) {
+  return `$${Number(usd).toFixed(2)}`;
+}
+
+/* ---------- summary ---------- */
+async function renderSummary() {
+  const slug = getQueryParam('slug', 'web-ui-grounding-core');
+  const { item } = await getDatasetBySlug(slug);
+  state.dataset = item;
+  $('summary-title').textContent = item.title;
+  $('summary-price').textContent = `${money(item.price_usd)} USD · ${Number(item.price_usd).toFixed(2)} USDC/USDT`;
+  $('summary-meta').textContent = `${Number(item.rows_count).toLocaleString()} rows · ${Number(item.annotated_count).toLocaleString()} annotations · ${item.size_short || 'Parquet'}`;
+  $('summary-size-badge').textContent = item.slug === 'all-access-pass' ? '17 datasets · bundle' : 'ML-Ready Parquet';
+  $('stripe-btn-label').textContent = `Pay ${money(item.price_usd)} with Stripe`;
+  $('solana-pay-label').textContent = `Connect Wallet & Pay ${Number(item.price_usd).toFixed(2)} ${state.token}`;
+  document.title = `Checkout · ${item.title}`;
+  return item;
+}
+
+/* ---------- PayPal ---------- */
+async function initPayPal() {
+  const cfg = state.config;
+  const statusEl = $('paypal-status');
+
+  if (!cfg.paypal_enabled || !cfg.paypal_client_id) {
+    statusEl.textContent = 'PayPal is not configured on this deployment yet — use Stripe or Solana below.';
+    statusEl.className = 'text-xs text-amber-300';
+    return;
+  }
+
+  if (!window.paypal) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.paypal_client_id)}&currency=USD&intent=capture`;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('PayPal SDK failed to load'));
+      document.head.appendChild(s);
+    }).catch((err) => {
+      statusEl.textContent = `${err.message}. Use Stripe or Solana.`;
+      statusEl.className = 'text-xs text-amber-300';
+    });
+  }
+
+  if (!window.paypal) return;
+
+  window.paypal
+    .Buttons({
+      style: { layout: 'vertical', shape: 'rect', label: 'pay', height: 46 },
+      createOrder: async () => {
+        statusEl.textContent = 'Creating secure order…';
+        statusEl.className = 'text-xs text-slate-400';
+        const res = await api('/api/paypal/create-order', { slug: state.dataset.slug });
+        if (!res.ok || !res.json.order_id) {
+          const msg = res.json.message || res.json.error || `HTTP ${res.status}`;
+          statusEl.textContent = `Could not start PayPal: ${msg}`;
+          statusEl.className = 'text-xs text-rose-300';
+          throw new Error(msg);
+        }
+        state.paypalOrderId = res.json.order_id;
+        if (res.json.approve_url) {
+          const link = $('paypal-approve-link');
+          link.href = res.json.approve_url;
+          $('paypal-fallback').classList.remove('hidden');
+          $('paypal-confirm-btn').classList.remove('hidden');
+          $('paypal-fallback-text').textContent =
+            'Pop-up blocked? Open the approval page, then come back and press verify.';
+        }
+        return res.json.order_id;
+      },
+      onApprove: async (data) => {
+        statusEl.textContent = 'Approving and capturing payment…';
+        await capturePayPal(data.orderID || state.paypalOrderId);
+      },
+      onError: (err) => {
+        statusEl.textContent = `PayPal error: ${err?.message || err}`;
+        statusEl.className = 'text-xs text-rose-300';
+      },
+      onCancel: () => {
+        statusEl.textContent = 'PayPal checkout cancelled — nothing was charged.';
+        statusEl.className = 'text-xs text-slate-400';
+      },
+    })
+    .render('#paypal-buttons');
+
+  $('paypal-confirm-btn').addEventListener('click', async () => {
+    if (!state.paypalOrderId) {
+      statusEl.textContent = 'No order yet — press a PayPal button first.';
+      return;
+    }
+    await capturePayPal(state.paypalOrderId);
+  });
+}
+
+async function capturePayPal(orderId) {
+  const statusEl = $('paypal-status');
+  statusEl.textContent = 'Verifying capture with PayPal…';
+  const res = await api('/api/paypal/capture-order', { order_id: orderId, slug: state.dataset.slug });
+  if (!res.ok || !res.json.grant_id) {
+    statusEl.textContent = `Verification failed: ${res.json.message || res.json.error || res.status}`;
+    statusEl.className = 'text-xs text-rose-300';
+    return;
+  }
+  statusEl.textContent = 'Payment captured and verified.';
+  statusEl.className = 'text-xs text-emerald-300';
+  unlockDownload(res.json.grant_id, 'paypal');
+}
+
+/* ---------- Stripe ---------- */
+async function initStripe() {
+  const btn = $('stripe-btn');
+  const statusEl = $('stripe-status');
+
+  if (!state.config.stripe_enabled) {
+    statusEl.textContent = 'Stripe is not enabled on this deployment — use PayPal (card) or Solana.';
+    statusEl.className = 'text-xs text-amber-300';
+    btn.disabled = true;
+    btn.classList.add('opacity-50', 'cursor-not-allowed');
+    return;
+  }
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    statusEl.textContent = 'Creating Stripe session…';
+    const res = await api('/api/stripe/create-session', { slug: state.dataset.slug });
+    if (!res.ok || !res.json.url) {
+      statusEl.textContent = `Stripe error: ${res.json.message || res.json.error || res.status}`;
+      statusEl.className = 'text-xs text-rose-300';
+      btn.disabled = false;
+      return;
+    }
+    window.location.href = res.json.url;
+  });
+}
+
+async function handleStripeReturn(sessionId) {
+  banner('Verifying your Stripe payment…', 'info');
+  const res = await api('/api/stripe/verify-session', { session_id: sessionId, slug: state.dataset.slug });
+  if (!res.ok || !res.json.grant_id) {
+    banner(`Stripe verification failed: <code>${escapeHtml(res.json.error || String(res.status))}</code>`, 'error');
+    return;
+  }
+  banner('Stripe payment verified.', 'success');
+  unlockDownload(res.json.grant_id, 'stripe');
+}
+
+/* ---------- Solana ---------- */
+function deriveAta(web3, owner, mint) {
   const tokenProgram = new web3.PublicKey(TOKEN_PROGRAM_ID_STR);
   const assocProgram = new web3.PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID_STR);
   const [ata] = web3.PublicKey.findProgramAddressSync(
-    [ownerPubkey.toBytes(), tokenProgram.toBytes(), mintPubkey.toBytes()],
+    [owner.toBytes(), tokenProgram.toBytes(), mint.toBytes()],
     assocProgram
   );
   return ata;
 }
 
-function uint64ToLeBytes(amountBigInt) {
+function u64le(value) {
   const bytes = new Uint8Array(8);
-  let val = BigInt(amountBigInt);
+  let v = BigInt(value);
   for (let i = 0; i < 8; i++) {
-    bytes[i] = Number(val & 0xffn);
-    val >>= 8n;
+    bytes[i] = Number(v & 0xffn);
+    v >>= 8n;
   }
   return bytes;
 }
 
-function setActiveTab(tab) {
-  activeTab = tab;
-  const isFiat = tab === 'fiat';
-
-  tabBtnFiat.classList.toggle('is-active', isFiat);
-  tabBtnSolana.classList.toggle('is-active', !isFiat);
-  tabBtnFiat.setAttribute('aria-selected', String(isFiat));
-  tabBtnSolana.setAttribute('aria-selected', String(!isFiat));
-
-  panelFiat.classList.toggle('hidden', !isFiat);
-  solShortcut.classList.toggle('hidden', !isFiat);
-  panelSolana.classList.toggle('hidden', isFiat);
-
-  if (!isFiat) {
-    renderSolanaQr();
-    startReferencePolling();
-  } else {
-    stopReferencePolling();
-  }
+function newReference() {
+  if (window.solanaWeb3?.Keypair) return window.solanaWeb3.Keypair.generate().publicKey.toBase58();
+  const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < 44; i++) out += alphabet[bytes[i % 32] % alphabet.length];
+  return out;
 }
 
-function renderSolanaQr() {
-  const container = document.getElementById('sol-qr-container');
-  if (!container || !activeDataset) return;
+function injectedProvider() {
+  if (window.phantom?.solana?.isPhantom) return window.phantom.solana;
+  if (window.solflare?.isSolflare) return window.solflare;
+  if (window.backpack) return window.backpack;
+  if (window.solana?.isPhantom || window.solana?.connect) return window.solana;
+  return null;
+}
 
-  if (!ephemeralReferenceBase58) {
-    ephemeralReferenceBase58 = generateRandomBase58Ref();
-  }
+function mintFor(token) {
+  return token === 'USDT' ? state.config.solana.usdt_mint : state.config.solana.usdc_mint;
+}
 
-  const refShort = document.getElementById('sol-ref-short');
-  if (refShort) {
-    refShort.textContent = `Ref: ${ephemeralReferenceBase58.slice(0, 6)}...${ephemeralReferenceBase58.slice(-4)}`;
-  }
-
-  const tokenCfg = DATTO_CONFIG.SOLANA_MINTS[activeToken];
-  const priceStr = Number(activeDataset.price_usd).toFixed(2);
-  const solanaPayUri =
-    `solana:${DATTO_CONFIG.SOLANA_MERCHANT_WALLET}` +
-    `?amount=${priceStr}` +
-    `&spl-token=${tokenCfg.mint}` +
-    `&reference=${ephemeralReferenceBase58}` +
+function renderQr() {
+  const el = $('solana-qr');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!state.reference) return;
+  const amount = Number(state.dataset.price_usd).toFixed(2);
+  const url =
+    `solana:${state.config.solana.recipient}` +
+    `?amount=${amount}` +
+    `&spl-token=${mintFor(state.token)}` +
+    `&reference=${state.reference}` +
     `&label=${encodeURIComponent('Datto Data Warehouse')}` +
-    `&message=${encodeURIComponent(activeDataset.slug)}`;
-
-  container.innerHTML = '';
-  if (typeof window.QRCode === 'function') {
-    new window.QRCode(container, {
-      text: solanaPayUri,
-      width: 104,
-      height: 104,
-      colorDark: '#060812',
-      colorLight: '#ffffff',
-      correctLevel: window.QRCode.CorrectLevel.M,
-    });
-  } else {
-    container.innerHTML = `<div class="text-[10px] font-mono-tech text-slate-700 p-2">QR Ready</div>`;
-  }
+    `&message=${encodeURIComponent(state.dataset.title.slice(0, 60))}`;
+  $('solana-ref-label').textContent = `ref ${state.reference.slice(0, 8)}…${state.reference.slice(-6)}`;
+  if (window.QRCode) new window.QRCode(el, { text: url, width: 132, height: 132, correctLevel: window.QRCode.CorrectLevel.M });
+  else el.innerHTML = `<a class="text-[10px] text-slate-900 break-all" href="${escapeHtml(url)}">open in wallet</a>`;
 }
 
-function updateSolanaTokenUI(tokenSymbol) {
-  activeToken = tokenSymbol;
-  const usdtBtn = document.getElementById('token-btn-usdt');
-  const usdcBtn = document.getElementById('token-btn-usdc');
-
-  const activeCls = 'px-4 py-2 rounded-xl text-xs font-semibold border border-emerald-400/70 bg-emerald-500/15 text-emerald-200 inline-flex items-center gap-2 cursor-pointer';
-  const activeUsdcCls = 'px-4 py-2 rounded-xl text-xs font-semibold border border-sky-400/70 bg-sky-500/15 text-sky-200 inline-flex items-center gap-2 cursor-pointer';
-  const inactiveCls = 'px-4 py-2 rounded-xl text-xs font-semibold border border-white/12 bg-[#070b17] text-slate-300 hover:border-cyan-400/50 inline-flex items-center gap-2 cursor-pointer';
-
-  usdtBtn.className = tokenSymbol === 'USDT' ? activeCls : inactiveCls;
-  usdcBtn.className = tokenSymbol === 'USDC' ? activeUsdcCls : inactiveCls;
-
-  if (activeDataset) {
-    const amt = Number(activeDataset.price_usd).toFixed(2);
-    document.getElementById('sol-connect-pay-label').textContent = `Connect Wallet & Pay ${amt} ${tokenSymbol}`;
-    document.getElementById('sol-instruction-line').innerHTML =
-      `Scan with Phantom/Solflare Mobile to send <span class="font-mono-tech text-cyan-300 font-semibold">${amt} ${tokenSymbol}</span>. Download starts automatically once confirmed.`;
-    document.getElementById('sol-amount-fee-line').textContent = `Amount: ${amt} ${tokenSymbol} (SPL) • Fee: ~$0.001 SOL`;
-  }
-
-  renderSolanaQr();
-}
-
-function showResultMessage(html, variant = 'success') {
-  resultBanner.classList.remove('hidden');
-  const styles = {
-    success: 'rounded-xl p-4 border border-emerald-400/40 bg-emerald-500/10 text-emerald-100 text-xs sm:text-sm',
-    info: 'rounded-xl p-4 border border-cyan-400/45 bg-cyan-500/10 text-cyan-100 text-xs sm:text-sm',
-    error: 'rounded-xl p-4 border border-rose-400/40 bg-rose-500/10 text-rose-100 text-xs sm:text-sm',
-  };
-  resultBanner.className = styles[variant] || styles.info;
-  resultBanner.innerHTML = html;
-}
-
-async function triggerVerifiedDownload(payload, buttonEl = null, labelEl = null, defaultText = '') {
-  if (buttonEl) {
-    buttonEl.disabled = true;
-    buttonEl.classList.add('opacity-75');
-  }
-  if (labelEl) labelEl.textContent = 'Verifying & Streaming Parquet...';
-
-  try {
-    const response = await fetch('/api/download', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-
-    const contentType = response.headers.get('content-type') || '';
-
-    if ([404, 405, 501].includes(response.status) || contentType.includes('text/html')) {
-      showResultMessage(
-        `<strong>Local Preview Mode:</strong> Verification payload validated client-side (<code class="font-mono-tech">${escapeHtml(payload.payment_method)}</code> for <code class="font-mono-tech">${escapeHtml(payload.dataset_slug)}</code>). Deploy to Cloudflare Pages with R2 &amp; KV bindings to stream <code class="font-mono-tech">${escapeHtml(payload.dataset_slug)}.parquet</code>.`,
-        'success'
-      );
-      showToast('Local preview verified! Deploy to Cloudflare Pages for live R2 streaming.', 'success');
-      return;
-    }
-
-    if (!response.ok) {
-      let errMsg = `Verification failed (${response.status})`;
-      if (contentType.includes('application/json')) {
-        const errData = await response.json();
-        errMsg = errData.error || errMsg;
-      }
-      throw new Error(errMsg);
-    }
-
-    const blob = await response.blob();
-    const downloadUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.download = `${payload.dataset_slug}.parquet`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(downloadUrl);
-
-    if (payload.payment_method === 'gumroad' && payload.license_key) {
-      try {
-        sessionStorage.setItem('datto_license_key', payload.license_key);
-        sessionStorage.setItem('datto_license_slug', payload.dataset_slug);
-      } catch {
-        /* storage unavailable — vault stays locked */
-      }
-      renderAllAccessVault(payload.license_key);
-    }
-
-    showResultMessage(
-      `<strong>Verified!</strong> Download started automatically for <code class="font-mono-tech">${escapeHtml(payload.dataset_slug)}.parquet</code>.`,
-      'success'
-    );
-    showToast('Payment verified! Streaming dataset from Cloudflare R2.', 'success');
-  } catch (err) {
-    showResultMessage(escapeHtml(err.message), 'error');
-    showToast(err.message, 'error');
-  } finally {
-    if (buttonEl) {
-      buttonEl.disabled = false;
-      buttonEl.classList.remove('opacity-75');
-    }
-    if (labelEl && defaultText) labelEl.textContent = defaultText;
-  }
-}
-
-function stopReferencePolling() {
-  if (referencePollTimer) {
-    clearInterval(referencePollTimer);
-    referencePollTimer = null;
-  }
-}
-
-function startReferencePolling() {
-  stopReferencePolling();
-  if (referenceMatched || activeTab !== 'solana' || !ephemeralReferenceBase58 || !activeDataset) return;
-
-  const statusEl = document.getElementById('sol-ref-poll-status');
-  const pollOnce = async () => {
-    if (referenceMatched || activeTab !== 'solana' || document.hidden) return;
+function startPolling() {
+  stopPolling();
+  if (!state.reference || state.grantId) return;
+  state.pollTimer = setInterval(async () => {
+    if (state.polling || state.grantId) return;
+    state.polling = true;
     try {
-      const res = await fetch(`/api/check-solana-ref?ref=${encodeURIComponent(ephemeralReferenceBase58)}`, {
-        cache: 'no-store',
-      });
-      if ([404, 405, 501].includes(res.status)) {
-        if (statusEl) statusEl.textContent = 'QR ready (polling active on CF Pages)';
-        stopReferencePolling();
-        return;
-      }
-      const data = await res.json().catch(() => ({}));
-      if (data.found && data.signature) {
-        referenceMatched = true;
-        stopReferencePolling();
-        if (statusEl) statusEl.textContent = 'Confirmed on-chain!';
-        showResultMessage(
-          `<strong>Solana Pay Confirmed!</strong> On-chain TX <code class="font-mono-tech">${escapeHtml(data.signature.slice(0, 14))}...</code> detected. Downloading Parquet...`,
-          'info'
-        );
-        await triggerVerifiedDownload({
-          payment_method: 'solana_spl',
-          tx_signature: data.signature,
-          dataset_slug: activeDataset.slug,
-        });
+      const res = await api(
+        `/api/check-solana-ref?ref=${encodeURIComponent(state.reference)}&slug=${encodeURIComponent(state.dataset.slug)}`,
+        null,
+        'GET'
+      );
+      if (res.json?.verified && res.json.grant_id) {
+        stopPolling();
+        $('solana-status').textContent = 'Transfer detected on-chain.';
+        unlockDownload(res.json.grant_id, 'solana');
+      } else if (res.json?.found) {
+        $('solana-status').textContent = 'Transaction seen — confirming amount…';
       }
     } catch {
-      // Transient RPC error; keep polling silently
+      /* keep polling silently */
+    } finally {
+      state.polling = false;
     }
-  };
-
-  referencePollTimer = setInterval(pollOnce, 3000);
+  }, 3000);
 }
 
-async function handleOneClickSolanaWalletPay() {
-  const btn = document.getElementById('sol-connect-pay-btn');
-  const spinner = document.getElementById('sol-connect-spinner');
-  const label = document.getElementById('sol-connect-pay-label');
-  const defaultLabel = `Connect Wallet & Pay ${Number(activeDataset.price_usd).toFixed(2)} ${activeToken}`;
+function stopPolling() {
+  if (state.pollTimer) clearInterval(state.pollTimer);
+  state.pollTimer = null;
+}
 
-  const provider = getInjectedSolanaProvider();
+async function payWithWallet() {
+  const provider = injectedProvider();
+  const label = $('solana-pay-label');
+  const statusEl = $('solana-status');
   if (!provider) {
-    showToast('No Solana browser wallet detected (Phantom/Solflare/Backpack). Scan the QR code instead.', 'error');
+    statusEl.textContent = 'No Solana wallet found. Install Phantom/Solflare or scan the QR instead.';
+    statusEl.className = 'text-xs text-rose-300';
     return;
   }
   if (!window.solanaWeb3) {
-    showToast('Solana Web3 SDK is still loading — please wait a moment and retry.', 'error');
+    statusEl.textContent = 'Solana library still loading — try again in a second.';
     return;
   }
 
   const web3 = window.solanaWeb3;
-  btn.disabled = true;
-  spinner.classList.remove('hidden');
-  label.textContent = 'Connecting Wallet...';
-
+  label.textContent = 'Connecting wallet…';
   try {
-    const connResp = await provider.connect();
-    const buyerPubkey = connResp?.publicKey
-      ? new web3.PublicKey(connResp.publicKey.toString())
-      : new web3.PublicKey(provider.publicKey.toString());
+    const connected = await provider.connect();
+    const buyer = new web3.PublicKey(connected?.publicKey?.toString() || provider.publicKey.toString());
+    const connection = new web3.Connection(state.config.solana.rpc_url || 'https://solana-rpc.publicnode.com', 'confirmed');
 
-    const rpcUrl = DATTO_CONFIG.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
-    const connection = new web3.Connection(rpcUrl, 'confirmed');
+    const mint = new web3.PublicKey(mintFor(state.token));
+    const merchant = new web3.PublicKey(state.config.solana.recipient);
+    const tokenProgram = new web3.PublicKey(TOKEN_PROGRAM_ID_STR);
+    const assocProgram = new web3.PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID_STR);
+    const systemProgram = new web3.PublicKey(SYSTEM_PROGRAM_ID_STR);
 
-    const tokenCfg = DATTO_CONFIG.SOLANA_MINTS[activeToken];
-    const mintPubkey = new web3.PublicKey(tokenCfg.mint);
-    const merchantPubkey = new web3.PublicKey(DATTO_CONFIG.SOLANA_MERCHANT_WALLET);
-    const tokenProgramId = new web3.PublicKey(TOKEN_PROGRAM_ID_STR);
-    const assocProgramId = new web3.PublicKey(ASSOCIATED_TOKEN_PROGRAM_ID_STR);
-    const systemProgramId = new web3.PublicKey(SYSTEM_PROGRAM_ID_STR);
-
-    const buyerAta = deriveAssociatedTokenAddress(web3, buyerPubkey, mintPubkey);
-    const merchantAta = deriveAssociatedTokenAddress(web3, merchantPubkey, mintPubkey);
+    const buyerAta = deriveAta(web3, buyer, mint);
+    const merchantAta = deriveAta(web3, merchant, mint);
 
     const tx = new web3.Transaction();
-
-    // Ensure merchant ATA exists on-chain using CreateAssociatedTokenAccountIdempotent (index 1)
-    const merchantAtaInfo = await connection.getAccountInfo(merchantAta);
-    if (!merchantAtaInfo) {
+    if (!(await connection.getAccountInfo(merchantAta))) {
       tx.add(
         new web3.TransactionInstruction({
-          programId: assocProgramId,
+          programId: assocProgram,
           keys: [
-            { pubkey: buyerPubkey, isSigner: true, isWritable: true },
+            { pubkey: buyer, isSigner: true, isWritable: true },
             { pubkey: merchantAta, isSigner: false, isWritable: true },
-            { pubkey: merchantPubkey, isSigner: false, isWritable: false },
-            { pubkey: mintPubkey, isSigner: false, isWritable: false },
-            { pubkey: systemProgramId, isSigner: false, isWritable: false },
-            { pubkey: tokenProgramId, isSigner: false, isWritable: false },
+            { pubkey: merchant, isSigner: false, isWritable: false },
+            { pubkey: mint, isSigner: false, isWritable: false },
+            { pubkey: systemProgram, isSigner: false, isWritable: false },
+            { pubkey: tokenProgram, isSigner: false, isWritable: false },
           ],
           data: new Uint8Array([1]),
         })
       );
     }
 
-    // SPL Token transferChecked (instruction index 12)
-    const baseUnits = BigInt(Math.round(Number(activeDataset.price_usd) * Math.pow(10, tokenCfg.decimals)));
-    const transferData = new Uint8Array(10);
-    transferData[0] = 12;
-    transferData.set(uint64ToLeBytes(baseUnits), 1);
-    transferData[9] = tokenCfg.decimals;
+    const decimals = 6;
+    const baseUnits = BigInt(Math.round(Number(state.dataset.price_usd) * 10 ** decimals));
+    const data = new Uint8Array(10);
+    data[0] = 12;
+    data.set(u64le(baseUnits), 1);
+    data[9] = decimals;
 
     const keys = [
       { pubkey: buyerAta, isSigner: false, isWritable: true },
-      { pubkey: mintPubkey, isSigner: false, isWritable: false },
+      { pubkey: mint, isSigner: false, isWritable: false },
       { pubkey: merchantAta, isSigner: false, isWritable: true },
-      { pubkey: buyerPubkey, isSigner: true, isWritable: false },
+      { pubkey: buyer, isSigner: true, isWritable: false },
     ];
-    if (ephemeralReferenceBase58) {
-      keys.push({ pubkey: new web3.PublicKey(ephemeralReferenceBase58), isSigner: false, isWritable: false });
-    }
-
-    tx.add(
-      new web3.TransactionInstruction({
-        programId: tokenProgramId,
-        keys,
-        data: transferData,
-      })
-    );
+    if (state.reference) keys.push({ pubkey: new web3.PublicKey(state.reference), isSigner: false, isWritable: false });
+    tx.add(new web3.TransactionInstruction({ programId: tokenProgram, keys, data }));
 
     const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
     tx.recentBlockhash = blockhash;
-    tx.feePayer = buyerPubkey;
+    tx.feePayer = buyer;
 
-    label.textContent = 'Approve Payment in Wallet...';
+    label.textContent = 'Approve in wallet…';
     let signature = '';
     if (typeof provider.signAndSendTransaction === 'function') {
       const sent = await provider.signAndSendTransaction(tx);
-      signature = sent.signature || sent;
+      signature = sent?.signature || sent;
     } else {
       const signed = await provider.signTransaction(tx);
       signature = await connection.sendRawTransaction(signed.serialize());
     }
 
-    label.textContent = 'Confirming On-Chain...';
-    showResultMessage(
-      `<strong>Transaction Sent!</strong> Confirming <code class="font-mono-tech">${escapeHtml(signature.slice(0, 14))}...</code> on Solana Mainnet...`,
-      'info'
-    );
-
+    label.textContent = 'Confirming on-chain…';
+    statusEl.textContent = `Sent ${String(signature).slice(0, 12)}… waiting for confirmation`;
     await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
-    referenceMatched = true;
-    stopReferencePolling();
 
-    await triggerVerifiedDownload(
-      {
-        payment_method: 'solana_spl',
-        tx_signature: signature,
-        dataset_slug: activeDataset.slug,
-      },
-      btn,
-      label,
-      defaultLabel
-    );
+    statusEl.textContent = 'Confirmed — verifying amount…';
+    const res = await api('/api/solana/verify-payment', { signature, slug: state.dataset.slug });
+    if (!res.ok || !res.json.grant_id) {
+      statusEl.textContent = `Verification failed: ${res.json.error || res.status}`;
+      statusEl.className = 'text-xs text-rose-300';
+      return;
+    }
+    unlockDownload(res.json.grant_id, 'solana');
   } catch (err) {
-    showResultMessage(escapeHtml(err.message || 'Wallet payment cancelled or failed.'), 'error');
-    showToast(err.message || 'Wallet payment cancelled.', 'error');
+    statusEl.textContent = err?.message || 'Wallet payment cancelled.';
+    statusEl.className = 'text-xs text-rose-300';
   } finally {
-    btn.disabled = false;
-    spinner.classList.add('hidden');
-    label.textContent = defaultLabel;
+    label.textContent = `Connect Wallet & Pay ${Number(state.dataset.price_usd).toFixed(2)} ${state.token}`;
   }
 }
 
-async function initCheckout() {
-  const slug = getQueryParam('slug', 'web-ui-grounding-core');
-  const gumroadKeyParam = getQueryParam('gumroad_key', '') || getQueryParam('license_key', '');
-  const autoDownloadFlag = getQueryParam('auto_download', '');
+/* ---------- download ---------- */
+function unlockDownload(grantId, method) {
+  state.grantId = grantId;
+  state.method = method;
+  $('download-panel').classList.remove('hidden');
+  $('dl-method').textContent =
+    method === 'paypal' ? 'PayPal capture verified' : method === 'stripe' ? 'Stripe session paid' : 'Solana transfer verified';
+  $('download-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-  try {
-    const { item, isBundle } = await getDatasetBySlug(slug);
-    activeDataset = item;
-
-    const amtFormatted = Number(item.price_usd).toFixed(2);
-    const sizeText = isBundle
-      ? item.size_label
-      : `ML-Ready Parquet • ${item.size_short || item.metrics?.size_label || '29.2 MB'}`;
-
-    document.title = `Checkout: ${item.title} — Datto Data Warehouse`;
-    document.getElementById('checkout-back-link').href = isBundle
-      ? 'catalog.html'
-      : `dataset.html?slug=${encodeURIComponent(item.slug)}`;
-    document.getElementById('checkout-back-text').textContent = isBundle
-      ? 'Return to Catalog | All-Access Pass Checkout'
-      : `Return to ${item.title} | Checkout & Instant Delivery`;
-
-    document.getElementById('summary-title').textContent = item.title;
-    document.getElementById('summary-total').textContent = `Total: $${amtFormatted} USD / ${amtFormatted} USDT/USDC`;
-    document.getElementById('summary-size-badge').textContent = sizeText;
-    document.getElementById('gumroad-pay-btn-label').textContent = `Pay $${amtFormatted} USD via Card / PayPal / Apple Pay`;
-    document.getElementById('shortcut-solana-sub').textContent =
-      `⚡ Connect Phantom / Solflare or scan QR for ${item.price_usd} USDT/USDC — automatic download on confirmation`;
-
-    const gumroadBtn = document.getElementById('gumroad-open-btn');
-    const productCheckoutUrl =
-      item.gumroad_url ||
-      DATTO_CONFIG.GUMROAD.productUrls[item.slug] ||
-      DATTO_CONFIG.GUMROAD.allAccessUrl;
-    if (gumroadBtn) gumroadBtn.href = productCheckoutUrl;
-
-    document.getElementById('sol-wallet-address').textContent = DATTO_CONFIG.SOLANA_MERCHANT_WALLET;
-
-    const supportEl = document.getElementById('checkout-support-email');
-    if (supportEl) {
-      supportEl.textContent = DATTO_CONFIG.SUPPORT_EMAIL;
-      supportEl.href = `mailto:${DATTO_CONFIG.SUPPORT_EMAIL}`;
-    }
-
-    const licenseInput = document.getElementById('gumroad-license-input');
-    if (gumroadKeyParam && licenseInput) {
-      licenseInput.value = gumroadKeyParam;
-    }
-
-    updateSolanaTokenUI('USDT');
-
-    // Tab switching
-    tabBtnFiat.addEventListener('click', () => setActiveTab('fiat'));
-    tabBtnSolana.addEventListener('click', () => setActiveTab('solana'));
-    solShortcut.addEventListener('click', () => setActiveTab('solana'));
-
-    // Token toggle
-    document.getElementById('token-btn-usdt').addEventListener('click', () => updateSolanaTokenUI('USDT'));
-    document.getElementById('token-btn-usdc').addEventListener('click', () => updateSolanaTokenUI('USDC'));
-
-    // Copy Solana address
-    document.getElementById('copy-wallet-btn').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(DATTO_CONFIG.SOLANA_MERCHANT_WALLET);
-        showToast('Solana Merchant Wallet copied!', 'success');
-      } catch {
-        showToast('Copy failed — please select and copy the address manually.', 'error');
-      }
-    });
-
-    // 1-Click Solana Wallet Adapter Pay
-    document.getElementById('sol-connect-pay-btn').addEventListener('click', handleOneClickSolanaWalletPay);
-
-    // Manual Gumroad fallback
-    const gumroadRedeemBtn = document.getElementById('gumroad-redeem-btn');
-    gumroadRedeemBtn.addEventListener('click', () => {
-      const key = licenseInput.value.trim();
-      if (!key) {
-        showToast('Please paste your Gumroad License Key first.', 'error');
-        licenseInput.focus();
-        return;
-      }
-      triggerVerifiedDownload(
-        {
-          payment_method: 'gumroad',
-          license_key: key,
-          dataset_slug: item.slug,
-        },
-        gumroadRedeemBtn,
-        gumroadRedeemBtn.querySelector('span'),
-        'Verify & Download Parquet'
-      );
-    });
-
-    // Paste key from clipboard (Gumroad receipt)
-    const pasteKeyBtn = document.getElementById('gumroad-paste-btn');
-    if (pasteKeyBtn) {
-      pasteKeyBtn.addEventListener('click', async () => {
-        const statusEl = document.getElementById('gumroad-key-status');
-        try {
-          const clip = await navigator.clipboard.readText();
-          const text = (clip || '').trim();
-          if (!text) {
-            showToast('Clipboard is empty — copy the key from your Gumroad receipt first.', 'error');
-            return;
-          }
-          licenseInput.value = text;
-          if (statusEl) {
-            statusEl.classList.remove('hidden');
-            statusEl.textContent = `Key pasted (${text.length} characters). Press “Verify & Download Parquet”.`;
-          }
-          showToast('License key pasted from clipboard.', 'success');
-        } catch {
-          showToast('Clipboard permission denied — paste manually with Ctrl/Cmd+V.', 'error');
-          licenseInput.focus();
-        }
-      });
-    }
-
-    // All-Access vault (12 individual packs)
-    if (isBundle) {
-      let savedKey = '';
-      try {
-        savedKey = sessionStorage.getItem('datto_license_key') || '';
-      } catch {
-        savedKey = '';
-      }
-      renderAllAccessVault(savedKey);
-    }
-
-    // Manual Solana TX fallback
-    const solVerifyBtn = document.getElementById('sol-verify-btn');
-    const solSpinner = document.getElementById('sol-verify-spinner');
-    const solLabel = document.getElementById('sol-verify-label');
-    const solTxInput = document.getElementById('sol-tx-input');
-
-    solVerifyBtn.addEventListener('click', async () => {
-      const sig = solTxInput.value.trim();
-      if (!sig || sig.length < 32) {
-        showToast('Please paste a valid Solana transaction signature (TX hash).', 'error');
-        solTxInput.focus();
-        return;
-      }
-      solSpinner.classList.remove('hidden');
-      await triggerVerifiedDownload(
-        {
-          payment_method: 'solana_spl',
-          tx_signature: sig,
-          dataset_slug: item.slug,
-        },
-        solVerifyBtn,
-        solLabel,
-        'Verify TX Signature & Download Parquet →'
-      );
-      solSpinner.classList.add('hidden');
-    });
-
-    window.addEventListener('load', () => {
-      if (activeTab === 'solana') renderSolanaQr();
-    });
-
-    // Auto-trigger Gumroad download immediately if redirected back with ?gumroad_key=...&auto_download=1
-    if (gumroadKeyParam && (autoDownloadFlag === '1' || getQueryParam('gumroad_key', '') !== '')) {
-      showResultMessage(
-        '<strong>Payment confirmed via Gumroad!</strong> Verifying license &amp; starting your Parquet download...',
-        'info'
-      );
-      await triggerVerifiedDownload({
-        payment_method: 'gumroad',
-        license_key: gumroadKeyParam,
-        dataset_slug: item.slug,
-      });
-    }
-  } catch (err) {
-    showToast(err.message, 'error');
+  if (state.dataset.slug === 'all-access-pass') {
+    renderVault();
+  } else {
+    $('dl-primary-btn').textContent = `Download ${state.dataset.title} (Parquet)`;
+    $('dl-primary-btn').onclick = () => downloadOne(state.dataset.slug, state.dataset.title);
   }
 }
 
-/* ------------------------------------------------------------------ *
- * All-Access Warehouse Vault: one-click download for every live pack *
- * ------------------------------------------------------------------ */
-async function renderAllAccessVault(licenseKey = '') {
-  const vault = document.getElementById('all-access-vault');
-  if (!vault) return;
-
-  let key = licenseKey;
-  if (!key) {
+async function downloadOne(slug, title) {
+  const statusEl = $('dl-status');
+  statusEl.textContent = `Preparing ${title}…`;
+  const res = await fetch('/api/download', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dataset_slug: slug, grant_id: state.grantId }),
+  });
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
     try {
-      key = sessionStorage.getItem('datto_license_key') || '';
+      msg = (await res.json()).error || msg;
     } catch {
-      key = '';
+      /* ignore */
     }
-  }
-
-  let datasets = [];
-  try {
-    const res = await fetch('data/datasets.json', { cache: 'no-store' });
-    const data = await res.json();
-    datasets = data.datasets || [];
-  } catch {
-    vault.classList.remove('hidden');
-    vault.innerHTML = '<p class="text-xs text-rose-300">Could not load the dataset index.</p>';
+    statusEl.textContent = `Download failed: ${msg}`;
     return;
   }
-
-  vault.classList.remove('hidden');
-  const unlocked = Boolean(key);
-
-  vault.innerHTML = `
-    <div class="flex items-center justify-between gap-3 mb-3">
-      <h3 class="text-sm font-bold text-white">All-Access Warehouse Vault</h3>
-      <span class="text-[11px] ${unlocked ? 'text-emerald-300' : 'text-amber-300'}">
-        ${unlocked ? 'Unlocked — download every pack below' : 'Verify your All-Access key above to unlock'}
-      </span>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-      ${datasets
-        .map(
-          (d) => `
-        <button type="button"
-          class="vault-download-btn flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 text-left cursor-pointer ${unlocked ? '' : 'opacity-50'}"
-          data-slug="${escapeHtml(d.slug)}" ${unlocked ? '' : 'disabled'}>
-          <span class="text-[12px] text-slate-200">${escapeHtml(d.title)}</span>
-          <span class="text-[10px] font-mono-tech text-cyan-300">${Number(d.rows_count || 0).toLocaleString('en-US')} rows ↓</span>
-        </button>`
-        )
-        .join('')}
-    </div>
-    <p class="text-[10px] text-slate-500 mt-2">Each click verifies your key again and streams that pack's Parquet from R2. Files stay in your browser downloads.</p>
-  `;
-
-  vault.querySelectorAll('.vault-download-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (!key) {
-        showToast('Verify an All-Access key first.', 'error');
-        return;
-      }
-      const slug = btn.dataset.slug;
-      const label = btn.querySelector('span:last-child');
-      const original = label ? label.textContent : '';
-      if (label) label.textContent = 'Streaming…';
-      await triggerVerifiedDownload({ payment_method: 'gumroad', license_key: key, dataset_slug: slug }, btn, label, original);
-      if (label) label.textContent = original;
-    });
-  });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${slug}.parquet`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  statusEl.textContent = `Downloaded ${slug}.parquet (${(blob.size / 1048576).toFixed(1)} MB)`;
 }
 
-initCheckout();
+async function renderVault() {
+  const box = $('dl-allaccess');
+  box.classList.remove('hidden');
+  $('dl-primary-btn').classList.add('hidden');
+  const grid = $('dl-allaccess-grid');
+  grid.innerHTML = '<p class="text-xs text-slate-400">Loading 17 datasets…</p>';
+
+  const res = await api('/api/download', { dataset_slug: 'all-access-pass', grant_id: state.grantId });
+  if (!res.ok || !Array.isArray(res.json.files)) {
+    grid.innerHTML = `<p class="text-xs text-rose-300">Could not load vault: ${escapeHtml(res.json.error || String(res.status))}</p>`;
+    return;
+  }
+  grid.innerHTML = res.json.files
+    .map(
+      (f) => `<button type="button" data-slug="${escapeHtml(f.slug)}" data-title="${escapeHtml(f.title)}"
+        class="text-left px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/10 hover:border-cyan-400/40 transition-colors cursor-pointer">
+        <span class="block text-xs font-semibold text-white">${escapeHtml(f.title)}</span>
+        <span class="block text-[11px] text-slate-400 font-mono-tech">${escapeHtml(f.slug)} · $${f.price_usd}</span>
+      </button>`
+    )
+    .join('');
+  grid.querySelectorAll('button[data-slug]').forEach((btn) => {
+    btn.addEventListener('click', () => downloadOne(btn.dataset.slug, btn.dataset.title));
+  });
+  $('dl-status').textContent = 'Pick any dataset — your All-Access grant covers all 17.';
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    const cfgRes = await api('/api/payment-config', null, 'GET');
+    state.config = cfgRes.json;
+  } catch {
+    state.config = { paypal_enabled: false, stripe_enabled: false, solana: { recipient: '', usdc_mint: '', usdt_mint: '' } };
+  }
+
+  await renderSummary();
+
+  state.reference = newReference();
+  renderQr();
+
+  $('tab-btn-paypal').addEventListener('click', () => setTab('paypal'));
+  $('tab-btn-stripe').addEventListener('click', () => setTab('stripe'));
+  $('tab-btn-solana').addEventListener('click', () => setTab('solana'));
+
+  $('token-btn-usdc').addEventListener('click', () => {
+    state.token = 'USDC';
+    $('solana-token-label').textContent = 'USDC';
+    $('token-btn-usdc').className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech border border-cyan-400/50 text-cyan-200 bg-cyan-400/10 cursor-pointer';
+    $('token-btn-usdt').className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech border border-white/15 text-slate-300 cursor-pointer';
+    $('solana-pay-label').textContent = `Connect Wallet & Pay ${Number(state.dataset.price_usd).toFixed(2)} USDC`;
+    renderQr();
+  });
+  $('token-btn-usdt').addEventListener('click', () => {
+    state.token = 'USDT';
+    $('solana-token-label').textContent = 'USDT';
+    $('token-btn-usdt').className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech border border-cyan-400/50 text-cyan-200 bg-cyan-400/10 cursor-pointer';
+    $('token-btn-usdc').className = 'px-3 py-1.5 rounded-lg text-xs font-mono-tech border border-white/15 text-slate-300 cursor-pointer';
+    $('solana-pay-label').textContent = `Connect Wallet & Pay ${Number(state.dataset.price_usd).toFixed(2)} USDT`;
+    renderQr();
+  });
+
+  $('solana-pay-btn').addEventListener('click', payWithWallet);
+
+  await initPayPal();
+  await initStripe();
+
+  const stripeSession = getQueryParam('stripe_session_id', '');
+  if (stripeSession) {
+    setTab('stripe');
+    await handleStripeReturn(stripeSession);
+  }
+
+  const paypalOrder = getQueryParam('paypal_order_id', '') || getQueryParam('token', '');
+  if (!stripeSession && paypalOrder && paypalOrder.length > 8) {
+    setTab('paypal');
+    state.paypalOrderId = paypalOrder;
+    await capturePayPal(paypalOrder);
+  }
+
+  if (!stripeSession && !paypalOrder) {
+    banner('Choose a payment method below — the file unlocks automatically once the money is verified.', 'info');
+  }
+}
+
+boot().catch((err) => {
+  banner(`Checkout could not initialise: ${escapeHtml(err?.message || String(err))}`, 'error');
+  if (showToast) showToast('Checkout error', 'error');
+});
