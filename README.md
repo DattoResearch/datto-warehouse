@@ -43,7 +43,8 @@ A **grant** is a 7-day KV token (`grant:<id>`) issued only after money is verifi
 - `STRIPE_SECRET_KEY` (optional — Stripe tab shows a clear message when absent)
 
 **Vars**
-- `SOLANA_MERCHANT_WALLET`, `SOLANA_RPC_URL` (`https://solana-rpc.publicnode.com` primary)
+- `PAYPAL_MODE` — currently `live` (set `sandbox` + the sandbox secrets to test)
+- `SOLANA_MERCHANT_WALLET`, `SOLANA_RPC_URL` (`https://solana-rpc.publicnode.com` primary, one 429 retry + mainnet-beta fallback)
 - `DISCORD_OR_TELEGRAM_WEBHOOK_URL` (optional)
 
 ## Tests

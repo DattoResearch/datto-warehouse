@@ -21,30 +21,42 @@ export function rpcCandidates(env) {
 
 export async function rpcCall(env, payload) {
   const errors = [];
+  let rateLimited = 0;
   for (const rpcUrl of rpcCandidates(env)) {
-    try {
-      const res = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        errors.push(`${rpcUrl}:${res.status}`);
-        continue;
+    // Public RPCs throttle Worker egress with 429; one short retry recovers most of them.
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        const res = await fetch(rpcUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.status === 429 && attempt === 1) {
+          rateLimited += 1;
+          await new Promise((r) => setTimeout(r, 350));
+          continue;
+        }
+        if (!res.ok) {
+          errors.push(`${rpcUrl}:${res.status}`);
+          break;
+        }
+        const json = await res.json();
+        if (json && json.error) {
+          // -32602 means our signature was malformed: surface it as a 400, never a 502.
+          if (Number(json.error.code) === -32602) return { ok: false, status: 400, error: 'invalid_signature' };
+          errors.push(`${rpcUrl}:rpc_${json.error.code}`);
+          break;
+        }
+        if (json) return { ok: true, json };
+        break;
+      } catch (e) {
+        errors.push(`${rpcUrl}:exc_${String(e?.message || e).slice(0, 40)}`);
+        break;
       }
-      const json = await res.json();
-      if (json && json.error) {
-        // -32602 means our signature was malformed: surface it as a 400, never a 502.
-        if (Number(json.error.code) === -32602) return { ok: false, status: 400, error: 'invalid_signature' };
-        errors.push(`${rpcUrl}:rpc_${json.error.code}`);
-        continue;
-      }
-      if (json) return { ok: true, json };
-    } catch (e) {
-      errors.push(`${rpcUrl}:exc_${String(e?.message || e).slice(0, 40)}`);
     }
   }
-  return { ok: false, errors };
+  const onlyThrottled = rateLimited > 0 && errors.every((e) => e.endsWith(':429'));
+  return { ok: false, status: onlyThrottled ? 503 : 502, error: onlyThrottled ? 'rpc_rate_limited' : 'rpc_unavailable', errors };
 }
 
 export async function verifySplTransfer({ env, signature, expectedPriceUsd }) {

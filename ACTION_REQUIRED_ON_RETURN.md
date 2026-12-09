@@ -17,6 +17,21 @@ Stripe does not support Indonesia as a merchant country, so the Stripe rail is *
 - The Stripe code stays in the repo (unused, tested) so the rail can be enabled later without a rewrite.
 - **Active channels: PayPal (card + PayPal balance) and Solana USDC/USDT.**
 
+## 1c. PayPal is LIVE; Solana verified without spending (2026-12-09)
+
+- **PayPal LIVE** is active: `PAYPAL_MODE="live"` in `wrangler.toml` and the production secrets hold the **live**
+  client id / secret (the sandbox pair was used earlier and verified end-to-end by the buyer).
+- Proof: `POST /api/paypal/create-order` returns `order_id` with `approve_url` on **www.paypal.com** (no `sandbox.`),
+  `GET /api/payment-config` → `paypal_enabled: true`, `paypal_mode: "live"`, `stripe_enabled: false`.
+- To go back to testing: set `PAYPAL_MODE="sandbox"`, re-put the sandbox secrets, redeploy.
+- **Solana rail verified with zero funds** (`datto-factory/solana_live_probe.py`):
+  garbage signature → `400 invalid_signature`; unknown slug → `404 unknown_slug`; well-formed but non-existent
+  signature → `404 tx_not_found`; invalid reference → `400`; unknown reference → `200 {found:false}`;
+  download without grant → `402 payment_required`; forged grant → `403 invalid_or_expired_grant`;
+  retired Gumroad rail → `400 unsupported_payment_method`.
+  Amount / mint / anti-replay (`sol:<sig>`) are covered by `tests/test_v5_payments.mjs` with a mocked RPC.
+- **No real Solana test has been run** (the user has no balance). The checklist is `CRYPTO_TEST_CHECKLIST.md`.
+
 ## 2. Payment env vars to set in Cloudflare Pages (secrets)
 Checkout is now 100% on our own site — no Gumroad, no product-by-product setup.
 
