@@ -2,12 +2,10 @@
 
 _Session: Datto CV marathon + V5 commercial upgrade, 2026-12-08 (Hermes / Cashflow2)._
 
-## 1. GitHub push - blocked (needs `Contents: write`)
-- **Symptom:** `git push` -> `403 Resource not accessible by personal access token`. The PAT in `datto-factory/.env` (`GITHUB_TOKEN`, user `DattoResearch`) has repo admin but no `Contents: write`, so git push and the contents API are both refused.
-- **Fix:** create a fine-grained PAT for `DattoResearch/datto-warehouse` with **Contents: Read and write** (+ Metadata: Read), put it in `datto-factory/.env` as `GITHUB_TOKEN`, then:
-  ```bash
-  cd "/home/reganda-ro-valdora/Project Cashflow 2/Web Design/datto-warehouse" && git push -u origin main
-  ```
+## 1. GitHub push — RESOLVED (2026-12-09)
+Token GitHub diperbarui dengan `Contents: Read and write`; uji tulis API `201`, push berhasil
+(`main` = local HEAD), 52 file ter-track, tanpa `.env`/`*.parquet`/`IMPORTANT.txt`.
+Riwayat dibersihkan dari 2 commit probe (rebase `--root` + `force-with-lease`).
 
 ## 2. Gumroad product ids (11 packs + All-Access)
 See `GUMROAD_PRODUCTS_TO_CREATE.md`. Only `web-ui-grounding-core` has a product id; other packs fall back to the Solana rail.
