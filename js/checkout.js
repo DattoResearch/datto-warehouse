@@ -56,7 +56,14 @@ function banner(html, variant = 'info') {
   el.classList.remove('hidden');
 }
 
+function railAvailable(name) {
+  if (name === 'stripe') return Boolean(state.config?.stripe_enabled);
+  if (name === 'paypal') return Boolean(state.config?.paypal_enabled);
+  return true;
+}
+
 function setTab(tab) {
+  if (!railAvailable(tab)) tab = 'solana';
   state.tab = tab;
   for (const name of ['paypal', 'stripe', 'solana']) {
     const btn = $(`tab-btn-${name}`);
@@ -69,6 +76,23 @@ function setTab(tab) {
   }
   if (tab === 'solana') startPolling();
   else stopPolling();
+}
+
+/** Hide rails that this deployment cannot serve (Stripe is not available to Indonesian merchants). */
+function applyRailAvailability() {
+  const pairs = [
+    ['stripe', 'tab-btn-stripe', 'panel-stripe'],
+    ['paypal', 'tab-btn-paypal', 'panel-paypal'],
+  ];
+  for (const [rail, btnId, panelId] of pairs) {
+    const hide = !railAvailable(rail);
+    const btn = $(btnId);
+    const panel = $(panelId);
+    if (btn) btn.classList.toggle('hidden', hide);
+    if (panel) panel.classList.toggle('hidden', hide || state.tab !== rail);
+  }
+  const grid = document.querySelector('[role="tablist"]');
+  if (grid) grid.className = railAvailable('stripe') ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
 }
 
 function money(usd) {
@@ -492,6 +516,8 @@ async function boot() {
   }
 
   await renderSummary();
+  applyRailAvailability();
+  setTab(railAvailable('paypal') ? 'paypal' : 'solana');
 
   state.reference = newReference();
   renderQr();

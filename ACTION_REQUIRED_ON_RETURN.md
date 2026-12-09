@@ -7,6 +7,16 @@ Token GitHub diperbarui dengan `Contents: Read and write`; uji tulis API `201`, 
 (`main` = local HEAD), 52 file ter-track, tanpa `.env`/`*.parquet`/`IMPORTANT.txt`.
 Riwayat dibersihkan dari 2 commit probe (rebase `--root` + `force-with-lease`).
 
+## 1b. Stripe is NOT used (decision, 2026-12-09)
+
+Stripe does not support Indonesia as a merchant country, so the Stripe rail is **disabled by design**:
+
+- `STRIPE_SECRET_KEY` is intentionally left unset → `/api/stripe/create-session` returns `503 stripe_not_configured`
+  and `/api/payment-config` reports `stripe_enabled: false`.
+- The checkout UI hides the Stripe tab automatically when `stripe_enabled` is false; card payments go through PayPal.
+- The Stripe code stays in the repo (unused, tested) so the rail can be enabled later without a rewrite.
+- **Active channels: PayPal (card + PayPal balance) and Solana USDC/USDT.**
+
 ## 2. Payment env vars to set in Cloudflare Pages (secrets)
 Checkout is now 100% on our own site — no Gumroad, no product-by-product setup.
 

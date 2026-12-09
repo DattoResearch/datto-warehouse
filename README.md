@@ -9,6 +9,8 @@ No build step. Every payment rail is hosted on this site and verified server-sid
 - **Checkout (`checkout.html` + `js/checkout.js`)** — three instant tabs:
   1. **PayPal / card** — PayPal Orders v2 via the official JS SDK (`createOrder` → `/api/paypal/create-order`, `onApprove` → `/api/paypal/capture-order`).
   2. **Stripe** — dynamic Checkout Session (`/api/stripe/create-session`), auto-verified on return via `?stripe_session_id=`.
+     **Disabled by design:** Stripe does not support Indonesian merchants, so `STRIPE_SECRET_KEY` stays unset,
+     the API answers `503 stripe_not_configured`, and the checkout hides this tab. Card payments run through PayPal.
   3. **Solana** — 1-click `transferChecked` (USDC/USDT) with an ephemeral `reference` key, plus a Solana Pay QR polled every 3 s by `/api/check-solana-ref`.
 - **Price authority**: `functions/_lib/catalog.js` is GENERATED from `data/datasets.json`
   (`datto-factory/generate_catalog_module.py`). The browser never sends a price; the server
