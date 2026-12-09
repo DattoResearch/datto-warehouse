@@ -938,9 +938,9 @@
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT (synthetic templates)",
-        "size_label": "85.2 MB compressed"
+        "size_label": "84.9 MB compressed"
       },
-      "size_short": "85.2 MB",
+      "size_short": "84.9 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
       "preview_image": "assets/previews/medical-lab-prescription-document-ocr-preview.webp",
       "quality_pass": true
