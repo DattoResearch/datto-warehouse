@@ -35,7 +35,9 @@ export async function onRequestPost({ request, env }) {
 
   if (!res.ok) {
     const issue = payload?.details?.[0]?.issue || payload?.name || `HTTP ${res.status}`;
-    return jsonResponse({ error: 'capture_failed', message: issue }, res.status === 422 ? 409 : 502);
+    // 422 = order exists but is not approved yet; 404/INVALID_RESOURCE_ID = no such order.
+    const mapped = res.status === 422 ? 409 : issue === 'INVALID_RESOURCE_ID' ? 404 : 502;
+    return jsonResponse({ error: 'capture_failed', message: issue }, mapped);
   }
   if (payload.status !== 'COMPLETED') {
     return jsonResponse({ error: 'order_not_completed', status: payload.status || null }, 402);
