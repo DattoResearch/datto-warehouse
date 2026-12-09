@@ -1,7 +1,7 @@
 {
   "stats": {
     "verified_datasets": "17",
-    "annotated_objects": "400,897",
+    "annotated_objects": "449,959",
     "coordinate_system": "0–1000",
     "license_summary": "Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
@@ -12,14 +12,14 @@
     "badge": "ALL-ACCESS BUNDLE • EVERY CV DATASET",
     "price_usd": 199,
     "gumroad_url": "https://dattoresearch.gumroad.com",
-    "summary": "Unlock all 17 live dataset packs (400,897 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 400,897 annotations, unified index Parquet.",
+    "summary": "Unlock all 17 live dataset packs (449,959 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 449,959 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle • 34,452 rows across 17 packs",
+    "size_label": "ML-Ready Parquet Bundle • 44,132 rows across 17 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
@@ -33,18 +33,18 @@
       "featured": true,
       "price_usd": 79,
       "gumroad_url": "https://dattoresearch.gumroad.com/l/nxzllq",
-      "rows_count": 699,
-      "annotated_count": 15419,
+      "rows_count": 1203,
+      "annotated_count": 33946,
       "thumbnail_type": "dashboard-ui",
-      "summary": "699 screens • 15,419 bbox",
+      "summary": "1,203 screens • 33,946 bbox",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "699 screens"
+          "text": "1,203 screens"
         },
         {
           "icon": "box",
-          "text": "15,419 bbox"
+          "text": "33,946 bbox"
         }
       ],
       "description": "Web UI Grounding Core (Desktop & Mobile) — commercially safe computer-vision dataset.",
@@ -54,14 +54,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "699 Screens",
-        "elements_label": "15,419 Bbox",
+        "rows_label": "1,203 Screens",
+        "elements_label": "33,946 Bbox",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "CC-BY-4.0",
-        "size_label": "23.3 MB compressed"
+        "size_label": "51.4 MB compressed"
       },
-      "size_short": "23.3 MB",
+      "size_short": "51.4 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample",
       "preview_image": "assets/previews/web-ui-grounding-core-preview.webp",
       "quality_pass": true,
@@ -277,18 +277,18 @@
       "featured": false,
       "price_usd": 39,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 400,
-      "annotated_count": 1600,
+      "rows_count": 576,
+      "annotated_count": 2304,
       "thumbnail_type": "cookie-modal",
-      "summary": "400 screens • 1,600 controls",
+      "summary": "576 screens • 2,304 controls",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "400 screens"
+          "text": "576 screens"
         },
         {
           "icon": "box",
-          "text": "1,600 controls"
+          "text": "2,304 controls"
         }
       ],
       "description": "Cookie Consent & Modal Dismissal Traps — commercially safe computer-vision dataset.",
@@ -298,14 +298,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "400 Screens",
-        "elements_label": "1,600 Controls",
+        "rows_label": "576 Screens",
+        "elements_label": "2,304 Controls",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT",
-        "size_label": "3.2 MB compressed"
+        "size_label": "4.6 MB compressed"
       },
-      "size_short": "3.2 MB",
+      "size_short": "4.6 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/cookie-consent-modal-traps-sample",
       "preview_image": "assets/previews/cookie-consent-modal-traps-preview.webp",
       "quality_pass": true,
@@ -618,18 +618,18 @@
       "featured": false,
       "price_usd": 59,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 1000,
-      "annotated_count": 3504,
+      "rows_count": 10000,
+      "annotated_count": 33335,
       "thumbnail_type": "chart",
-      "summary": "1,000 charts • 3,504 annotations",
+      "summary": "10,000 charts • 33,335 annotations",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "1,000 charts"
+          "text": "10,000 charts"
         },
         {
           "icon": "box",
-          "text": "3,504 annotations"
+          "text": "33,335 annotations"
         }
       ],
       "description": "Charts rendered from real public data (vega-datasets) across six chart types and two themes, paired with the exact plotted table, axis bounds, extrema and VQA pairs.",
@@ -639,14 +639,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "1,000 Charts",
-        "elements_label": "3,504 Annotations",
+        "rows_label": "10,000 Charts",
+        "elements_label": "33,335 Annotations",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "BSD-3-Clause repo / public data",
-        "size_label": "13.2 MB compressed"
+        "size_label": "127.6 MB compressed"
       },
-      "size_short": "13.2 MB",
+      "size_short": "127.6 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/chart-plot-visual-qa-core-sample",
       "preview_image": "assets/previews/chart-plot-visual-qa-core-preview.webp",
       "quality_pass": true
