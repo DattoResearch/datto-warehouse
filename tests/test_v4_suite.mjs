@@ -201,7 +201,7 @@ async function run() {
     request: req({ dataset_slug: '../../etc/passwd', grant_id: 'deadbeef' }),
     env: baseEnv(),
   });
-  check('path traversal -> 404', res.status === 404, `got ${res.status}`);
+  check('path traversal -> 400/404', res.status === 400 || res.status === 404, `got ${res.status}`);
 
   res = await downloadHandler({
     request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'paypal', license_key: 'x' }),
@@ -214,7 +214,7 @@ async function run() {
     request: req({ dataset_slug: 'web-ui-grounding-core', payment_method: 'solana_spl', tx_signature: 'B'.repeat(64) }),
     env: baseEnv({ DATASET_BUCKET: null }),
   });
-  check('missing R2 binding -> 500', res.status === 500);
+  check('missing R2 binding -> 503', res.status === 503, `got ${res.status}`);
 
   console.log('\n/api/check-solana-ref');
   const getReq = (ref) => new Request(`https://datto-warehouse.pages.dev/api/check-solana-ref?ref=${ref}`);

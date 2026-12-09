@@ -3,6 +3,7 @@
  * Dynamic Stripe Checkout Session using price_data from the server catalog.
  */
 import { getProduct, jsonResponse, priceCents } from '../../_lib/catalog.js';
+import { errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_SECRET_KEY) {
@@ -15,15 +16,12 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
+  if (!isSafeSlug(parsed.data.slug)) return errorResponse('invalid_slug_format', 400);
 
-  const product = getProduct(body.slug);
-  if (!product) return jsonResponse({ error: 'unknown_slug' }, 404);
+  const product = getProduct(parsed.data.slug);
+  if (!product) return errorResponse('unknown_slug', 404);
 
   const origin = new URL(request.url).origin;
   const form = new URLSearchParams();
@@ -46,9 +44,7 @@ export async function onRequestPost({ request, env }) {
     body: form.toString(),
   });
   const session = await res.json().catch(() => ({}));
-  if (!res.ok || !session.url) {
-    return jsonResponse({ error: 'stripe_session_failed', message: session?.error?.message || `HTTP ${res.status}` }, 502);
-  }
+  if (!res.ok || !session.url) return errorResponse('stripe_session_failed', 502);
 
   return jsonResponse({
     session_id: session.id,

@@ -4,25 +4,23 @@
  */
 import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
 import { paypalAccessToken, paypalBase, paypalConfigured } from '../../_lib/paypal.js';
+import { errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
-  if (!paypalConfigured(env)) {
-    return jsonResponse({ error: 'paypal_not_configured', message: 'PayPal is not configured on this deployment.' }, 503);
-  }
+  if (!paypalConfigured(env)) return errorResponse('paypal_not_configured', 503);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
 
-  const product = getProduct(body.slug);
-  if (!product) return jsonResponse({ error: 'unknown_slug' }, 404);
+  const rawSlug = parsed.data.slug;
+  if (!isSafeSlug(rawSlug)) return errorResponse('invalid_slug_format', 400);
+
+  const product = getProduct(rawSlug);
+  if (!product) return errorResponse('unknown_slug', 404);
 
   const origin = new URL(request.url).origin;
   const auth = await paypalAccessToken(env);
-  if (!auth.ok) return jsonResponse({ error: 'paypal_auth_failed', message: auth.error }, auth.status || 502);
+  if (!auth.ok) return errorResponse('paypal_unavailable', 502);
 
   const orderRes = await fetch(`${paypalBase(env)}/v2/checkout/orders`, {
     method: 'POST',
@@ -52,9 +50,7 @@ export async function onRequestPost({ request, env }) {
   });
 
   const order = await orderRes.json().catch(() => ({}));
-  if (!orderRes.ok || !order.id) {
-    return jsonResponse({ error: 'paypal_order_failed', message: order?.message || `HTTP ${orderRes.status}` }, 502);
-  }
+  if (!orderRes.ok || !order.id) return errorResponse('paypal_order_failed', 502);
 
   const approve = Array.isArray(order.links) ? order.links.find((l) => l.rel === 'approve' || l.rel === 'payer-action') : null;
 

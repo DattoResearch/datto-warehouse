@@ -1,106 +1,90 @@
 /**
- * POST /api/download
- * Streams a private R2 Parquet file, but ONLY against a server-verified payment grant
- * (PayPal capture, Stripe paid session, or an on-chain Solana SPL transfer).
+ * POST /api/download — streams a private R2 Parquet file.
  *
- * Body shapes:
- *   { dataset_slug, grant_id }                       -> stream that file
- *   { dataset_slug: "all-access-pass", grant_id }    -> JSON manifest of the 17 files
- *   { dataset_slug, grant_id, download_slug: "x" }   -> stream one file unlocked by all-access
- *   { dataset_slug, payment_method: "solana_spl", tx_signature } -> legacy direct verify
+ * Security: accepts only a server-issued grant (or a directly verified Solana proof),
+ * validates the slug against the catalog whitelist, and enforces grant expiry + quota.
+ * Error bodies never contain upstream payloads, RPC URLs or stack traces.
  */
 
 import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, jsonResponse } from '../_lib/catalog.js';
-import { bumpDownloadCount, grantAllows, kvAvailable, readGrant } from '../_lib/grants.js';
+import { bumpDownloadCount, claimReplayKey, grantAllows, kvAvailable, readGrant } from '../_lib/grants.js';
+import { errorResponse, isSafeSlug, readJsonBody } from '../_lib/security.js';
 import { verifySplTransfer } from '../_lib/solana.js';
 
-function streamFile(env, objectKey) {
-  return env.DATASET_BUCKET.get(objectKey);
-}
+const STREAM_HEADERS = {
+  'Content-Type': 'application/octet-stream',
+  'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+  Pragma: 'no-cache',
+};
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
+  const body = parsed.data;
 
-  const product = getProduct(body.dataset_slug);
-  if (!product) return jsonResponse({ error: 'unknown_slug' }, 404);
+  const rawSlug = body.dataset_slug;
+  if (!isSafeSlug(rawSlug)) return errorResponse('invalid_slug_format', 400);
 
-  if (!env.DATASET_BUCKET) return jsonResponse({ error: 'r2_binding_missing' }, 500);
+  const product = getProduct(rawSlug);
+  if (!product) return errorResponse('unknown_slug', 404);
+  if (!env.DATASET_BUCKET) return errorResponse('service_unavailable', 503);
 
   let grant = null;
 
-  if (body.grant_id) {
-    if (!kvAvailable(env)) return jsonResponse({ error: 'grant_store_unavailable' }, 503);
+  if ('grant_id' in body) {
+    if (typeof body.grant_id !== 'string' || body.grant_id.length === 0) {
+      return errorResponse('invalid_grant_id', 400);
+    }
+    if (!kvAvailable(env)) return errorResponse('service_unavailable', 503);
     grant = await readGrant(env, body.grant_id);
-    if (!grant) return jsonResponse({ error: 'invalid_or_expired_grant' }, 403);
-  } else if (body.payment_method === 'solana_spl' && body.tx_signature) {
+    if (!grant) return errorResponse('invalid_or_expired_grant', 403);
+    if (grant.expired) return errorResponse('grant_expired', 403);
+    if (grant.exhausted) return errorResponse('grant_exhausted', 403);
+  } else if (body.payment_method === 'solana_spl' && typeof body.tx_signature === 'string') {
     const verified = await verifySplTransfer({
       env,
       signature: body.tx_signature,
       expectedPriceUsd: product.priceUsd,
     });
-    if (!verified.ok) return jsonResponse({ error: verified.error, ...verified }, verified.status || 403);
+    if (!verified.ok) return errorResponse(verified.error, verified.status || 403);
 
     const allAccess =
       product.slug === ALL_ACCESS_SLUG ||
-      verified.received + 0.01 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
+      verified.received + 1e-9 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
 
-    // Anti-replay: a signature may be reused only for the slug it was redeemed for.
     if (kvAvailable(env)) {
       const kvKey = `sol:${verified.signature}`;
       const existing = await env.USED_TX_KV.get(kvKey);
       if (existing) {
         try {
           const prev = JSON.parse(existing);
-          const sameSlug = prev.dataset_slug === product.slug;
-          if (!prev.all_access && !sameSlug && !allAccess) {
-            return jsonResponse({ error: 'signature_already_redeemed', redeemed_for: prev.dataset_slug || null }, 403);
+          if (!prev.all_access && prev.dataset_slug !== product.slug && !allAccess) {
+            return errorResponse('signature_already_redeemed', 403);
           }
         } catch {
-          return jsonResponse({ error: 'signature_already_redeemed' }, 403);
+          return errorResponse('signature_already_redeemed', 403);
         }
       } else {
-        await env.USED_TX_KV.put(
-          kvKey,
-          JSON.stringify({
-            dataset_slug: product.slug,
-            all_access: allAccess,
-            amount_usd: verified.received,
-            token: verified.token,
-            claimed_at: new Date().toISOString(),
-          }),
-          { expirationTtl: 60 * 60 * 24 * 30 }
-        );
+        const claim = await claimReplayKey(env, kvKey, {
+          dataset_slug: product.slug,
+          all_access: allAccess,
+          amount_usd: verified.received,
+          token: verified.token,
+        });
+        if (!claim.won) return errorResponse('signature_already_redeemed', 409);
       }
     }
 
-    grant = {
-      all_access: allAccess,
-      slugs: [product.slug],
-      method: 'solana',
-      ref: verified.signature,
-    };
+    grant = { all_access: allAccess, slugs: [product.slug], method: 'solana', ref: verified.signature };
   } else if (body.payment_method) {
-    return jsonResponse(
-      { error: 'unsupported_payment_method', supported: ['solana_spl'], note: 'PayPal and Stripe releases are issued as grant_id by their verify endpoints.' },
-      400
-    );
+    return errorResponse('unsupported_payment_method', 400, { supported: ['solana_spl'] });
   } else {
-    return jsonResponse(
-      { error: 'payment_required', message: 'Provide a grant_id issued by /api/paypal/capture-order, /api/stripe/verify-session or /api/solana/verify-payment.' },
-      402
-    );
+    return errorResponse('payment_required', 402);
   }
 
-  // All-Access: JSON manifest so the buyer can pull every pack with the same grant.
+  // All-Access: a JSON manifest so one grant can pull all 17 packs.
   if (product.slug === ALL_ACCESS_SLUG && !body.download_slug) {
-    if (!grantAllows(grant, ALL_ACCESS_SLUG) && grant.all_access !== true) {
-      return jsonResponse({ error: 'grant_does_not_cover_bundle' }, 403);
-    }
+    if (!grantAllows(grant, ALL_ACCESS_SLUG)) return errorResponse('grant_does_not_cover_bundle', 403);
     const files = allDatasetSlugs().map((slug) => ({
       slug,
       title: getProduct(slug).title,
@@ -109,33 +93,25 @@ export async function onRequestPost({ request, env }) {
       body: { dataset_slug: slug, grant_id: body.grant_id || null },
     }));
     await bumpDownloadCount(env, grant);
-    return jsonResponse({
-      ok: true,
-      bundle: ALL_ACCESS_SLUG,
-      method: grant.method || null,
-      files,
-      count: files.length,
-      note: 'POST each body to /api/download with the same grant_id to receive the Parquet file.',
-    });
+    return jsonResponse({ ok: true, bundle: ALL_ACCESS_SLUG, files, count: files.length });
   }
 
-  const targetSlug = getProduct(body.download_slug || product.slug);
-  if (!targetSlug) return jsonResponse({ error: 'unknown_download_slug' }, 404);
-  if (!grantAllows(grant, targetSlug.slug)) {
-    return jsonResponse({ error: 'grant_does_not_cover_slug', slug: targetSlug.slug }, 403);
+  if (body.download_slug !== undefined && !isSafeSlug(body.download_slug)) {
+    return errorResponse('invalid_slug_format', 400);
   }
+  const target = getProduct(body.download_slug || product.slug);
+  if (!target) return errorResponse('unknown_download_slug', 404);
+  if (!grantAllows(grant, target.slug)) return errorResponse('grant_does_not_cover_slug', 403);
 
-  const objectKey = `${targetSlug.slug}.parquet`;
-  const object = await streamFile(env, objectKey);
-  if (!object) return jsonResponse({ error: 'asset_missing_in_r2', key: objectKey }, 404);
+  const objectKey = `${target.slug}.parquet`; // never built from raw user input: target.slug came from the whitelist
+  const object = await env.DATASET_BUCKET.get(objectKey);
+  if (!object) return errorResponse('asset_unavailable', 404);
 
   await bumpDownloadCount(env, grant);
 
-  const headers = new Headers();
-  headers.set('Content-Type', 'application/octet-stream');
+  const headers = new Headers(STREAM_HEADERS);
   headers.set('Content-Disposition', `attachment; filename="${objectKey}"`);
-  headers.set('Cache-Control', 'private, no-store');
-  headers.set('X-Datto-Grant', grant.grantId || 'solana-direct');
+  headers.set('X-Content-Type-Options', 'nosniff');
   if (typeof object.size === 'number') headers.set('Content-Length', String(object.size));
 
   return new Response(object.body, { status: 200, headers });

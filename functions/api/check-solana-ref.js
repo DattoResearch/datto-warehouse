@@ -7,15 +7,14 @@
 import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, jsonResponse } from '../_lib/catalog.js';
 import { rpcCall, verifySplTransfer } from '../_lib/solana.js';
 import { createGrant, kvAvailable } from '../_lib/grants.js';
+import { REFERENCE_RE } from '../_lib/security.js';
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const ref = String(url.searchParams.get('ref') || '').trim();
   const slugParam = url.searchParams.get('slug');
 
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ref)) {
-    return jsonResponse({ found: false, error: 'invalid_reference' }, 400);
-  }
+  if (!REFERENCE_RE.test(ref)) return jsonResponse({ found: false, error: 'invalid_reference' }, 400);
 
   const rpc = await rpcCall(env, {
     jsonrpc: '2.0',
@@ -53,7 +52,7 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
-    const worthBundle = verified.received + 0.01 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
+    const worthBundle = verified.received + 1e-9 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
     const allAccess = product.slug === ALL_ACCESS_SLUG || worthBundle;
     const grant = await createGrant(env, {
       slugs: allAccess ? allDatasetSlugs() : [product.slug],

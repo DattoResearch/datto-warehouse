@@ -262,7 +262,7 @@ await test('POST /api/paypal/capture-order issues a grant and replays idempotent
     const first = await paypalCapture.onRequestPost({ request: req({ order_id: 'ORDER-9', slug: SLUG }), env });
     const body = await json(first);
     assert.equal(first.status, 200);
-    assert.match(body.grant_id, /^[a-z0-9]{20,40}$/i);
+    assert.match(body.grant_id, /^[a-f0-9]{64}$/i, 'grant id must be 256-bit hex');
     assert.equal(body.all_access, false);
 
     const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
@@ -562,7 +562,7 @@ await test('POST /api/download 404 when the R2 object is missing', async () => {
     const grant = await json(await paypalCapture.onRequestPost({ request: req({ order_id: 'ORDER-MISS', slug: SLUG }), env }));
     const res = await download.onRequestPost({ request: req({ dataset_slug: SLUG, grant_id: grant.grant_id }), env });
     assert.equal(res.status, 404);
-    assert.equal((await json(res)).error, 'asset_missing_in_r2');
+    assert.equal((await json(res)).error, 'asset_unavailable');
   });
 });
 

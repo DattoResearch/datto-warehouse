@@ -99,7 +99,7 @@ export async function verifySplTransfer({ env, signature, expectedPriceUsd }) {
     }
   }
 
-  if (received + 0.01 < Number(expectedPriceUsd)) {
+  if (received + 1e-9 < Number(expectedPriceUsd)) {
     return { ok: false, status: 403, error: 'insufficient_amount', expected: Number(expectedPriceUsd), received: Number(received.toFixed(6)), token };
   }
 

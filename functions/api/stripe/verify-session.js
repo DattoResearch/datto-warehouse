@@ -4,29 +4,27 @@
  */
 import { getProduct, jsonResponse, priceCents, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
 import { createGrant, kvAvailable } from '../../_lib/grants.js';
+import { SESSION_ID_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_SECRET_KEY) return jsonResponse({ error: 'stripe_not_configured' }, 503);
   if (!kvAvailable(env)) return jsonResponse({ error: 'grant_store_unavailable' }, 503);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
 
-  const sessionId = String(body.session_id || '').trim();
-  if (!/^cs_[A-Za-z0-9_]{10,120}$/.test(sessionId)) return jsonResponse({ error: 'invalid_session_id' }, 400);
+  const sessionId = typeof parsed.data.session_id === 'string' ? parsed.data.session_id.trim() : '';
+  if (!SESSION_ID_RE.test(sessionId)) return errorResponse('invalid_session_id', 400);
+  if (!isSafeSlug(parsed.data.slug)) return errorResponse('invalid_slug_format', 400);
 
-  const product = getProduct(body.slug);
-  if (!product) return jsonResponse({ error: 'unknown_slug' }, 404);
+  const product = getProduct(parsed.data.slug);
+  if (!product) return errorResponse('unknown_slug', 404);
 
   const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
     headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
   });
   const session = await res.json().catch(() => ({}));
-  if (!res.ok) return jsonResponse({ error: 'stripe_lookup_failed', message: session?.error?.message || `HTTP ${res.status}` }, 502);
+  if (!res.ok) return errorResponse('stripe_unavailable', 502);
 
   if (session.payment_status !== 'paid') {
     return jsonResponse({ error: 'session_not_paid', payment_status: session.payment_status || null }, 402);
@@ -44,9 +42,10 @@ export async function onRequestPost({ request, env }) {
   if (existing) {
     try {
       const prev = JSON.parse(existing);
+      if (prev.slug !== product.slug) return errorResponse('session_already_redeemed', 409);
       return jsonResponse({ ok: true, grant_id: prev.grant_id, replay: true, method: 'stripe', slug: product.slug });
     } catch {
-      return jsonResponse({ error: 'session_already_redeemed' }, 409);
+      return errorResponse('session_already_redeemed', 409);
     }
   }
 

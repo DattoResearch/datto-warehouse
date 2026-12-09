@@ -4,23 +4,25 @@
  */
 import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
 import { verifySplTransfer } from '../../_lib/solana.js';
-import { createGrant, kvAvailable } from '../../_lib/grants.js';
+import { claimReplayKey, createGrant, kvAvailable } from '../../_lib/grants.js';
+import { SIGNATURE_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
-  if (!kvAvailable(env)) return jsonResponse({ error: 'grant_store_unavailable' }, 503);
+  if (!kvAvailable(env)) return errorResponse('service_unavailable', 503);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400);
-  }
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return errorResponse(parsed.error, parsed.status);
 
-  const product = getProduct(body.slug);
-  if (!product) return jsonResponse({ error: 'unknown_slug' }, 404);
+  const rawSlug = parsed.data.slug;
+  if (!isSafeSlug(rawSlug)) return errorResponse('invalid_slug_format', 400);
+  const signature = typeof parsed.data.signature === 'string' ? parsed.data.signature.trim() : '';
+  if (!SIGNATURE_RE.test(signature)) return errorResponse('invalid_signature', 400);
 
-  const verified = await verifySplTransfer({ env, signature: body.signature, expectedPriceUsd: product.priceUsd });
-  if (!verified.ok) return jsonResponse({ error: verified.error, ...verified }, verified.status || 403);
+  const product = getProduct(rawSlug);
+  if (!product) return errorResponse('unknown_slug', 404);
+
+  const verified = await verifySplTransfer({ env, signature, expectedPriceUsd: product.priceUsd });
+  if (!verified.ok) return errorResponse(verified.error, verified.status || 403);
 
   const sig = verified.signature;
   const replayKey = `sol:${sig}`;
@@ -31,15 +33,24 @@ export async function onRequestPost({ request, env }) {
       if (prev.all_access === true || prev.dataset_slug === product.slug) {
         return jsonResponse({ ok: true, grant_id: prev.grant_id, replay: true, method: 'solana', slug: product.slug });
       }
-      return jsonResponse({ error: 'signature_already_redeemed', redeemed_for: prev.dataset_slug || null }, 409);
+      return errorResponse('signature_already_redeemed', 409);
     } catch {
-      return jsonResponse({ error: 'signature_already_redeemed' }, 409);
+      return errorResponse('signature_already_redeemed', 409);
     }
   }
 
   // A transfer worth at least the All-Access price unlocks every dataset.
-  const worthBundle = verified.received + 0.01 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
+  const worthBundle = verified.received + 1e-9 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
   const allAccess = product.slug === ALL_ACCESS_SLUG || worthBundle;
+
+  // Atomic single-use claim: only one concurrent request may turn this signature into a grant.
+  const claim = await claimReplayKey(env, replayKey, {
+    dataset_slug: product.slug,
+    all_access: allAccess,
+    amount_usd: verified.received,
+    token: verified.token,
+  });
+  if (!claim.won) return errorResponse('signature_already_redeemed', 409);
 
   const grant = await createGrant(env, {
     slugs: allAccess ? allDatasetSlugs() : [product.slug],
@@ -49,17 +60,17 @@ export async function onRequestPost({ request, env }) {
     currency: verified.token || 'USDC',
     allAccess,
   });
-  if (!grant.ok) return jsonResponse({ error: 'grant_failed', message: grant.error }, grant.status || 500);
+  if (!grant.ok) return errorResponse('grant_failed', 503);
 
   await env.USED_TX_KV.put(
     replayKey,
     JSON.stringify({
+      ...claim.record,
       grant_id: grant.grantId,
       dataset_slug: product.slug,
       all_access: allAccess,
       amount_usd: verified.received,
       token: verified.token,
-      claimed_at: new Date().toISOString(),
     }),
     { expirationTtl: 60 * 60 * 24 * 30 }
   );
