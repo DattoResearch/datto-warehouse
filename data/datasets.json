@@ -1,7 +1,7 @@
 {
   "stats": {
-    "verified_datasets": "12",
-    "annotated_objects": "38,396",
+    "verified_datasets": "17",
+    "annotated_objects": "400,897",
     "coordinate_system": "0–1000",
     "license_summary": "Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
@@ -12,14 +12,14 @@
     "badge": "ALL-ACCESS BUNDLE • EVERY CV DATASET",
     "price_usd": 199,
     "gumroad_url": "https://dattoresearch.gumroad.com",
-    "summary": "Unlock all 12 live dataset packs (38,396 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 12 packs, 38,396 annotations, unified index Parquet.",
+    "summary": "Unlock all 17 live dataset packs (400,897 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 400,897 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle • 5,462 rows across 12 packs",
+    "size_label": "ML-Ready Parquet Bundle • 34,452 rows across 17 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
@@ -534,18 +534,18 @@
       "featured": false,
       "price_usd": 69,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 400,
-      "annotated_count": 4783,
+      "rows_count": 6038,
+      "annotated_count": 72164,
       "thumbnail_type": "document",
-      "summary": "400 pages • 4,783 layout blocks",
+      "summary": "6,038 pages • 72,164 layout blocks",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "400 pages"
+          "text": "6,038 pages"
         },
         {
           "icon": "box",
-          "text": "4,783 layout blocks"
+          "text": "72,164 layout blocks"
         }
       ],
       "description": "Report-style pages rendered from public-domain literature (Project Gutenberg) with real World Bank indicator tables; boxes cover title, section headers, paragraphs, table, figure and caption.",
@@ -555,14 +555,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "400 Pages",
-        "elements_label": "4,783 Layout Blocks",
+        "rows_label": "6,038 Pages",
+        "elements_label": "72,164 Layout Blocks",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "Public Domain / CC-BY-4.0",
-        "size_label": "29.5 MB compressed"
+        "size_label": "536.5 MB compressed"
       },
-      "size_short": "29.5 MB",
+      "size_short": "536.5 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/open-document-layout-tables-sample",
       "preview_image": "assets/previews/open-document-layout-tables-preview.webp",
       "quality_pass": true
@@ -744,18 +744,18 @@
       "featured": false,
       "price_usd": 69,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 400,
-      "annotated_count": 2800,
+      "rows_count": 6000,
+      "annotated_count": 42000,
       "thumbnail_type": "invoice",
-      "summary": "400 documents • 2,800 fields",
+      "summary": "6,000 documents • 42,000 fields",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "400 documents"
+          "text": "6,000 documents"
         },
         {
           "icon": "box",
-          "text": "2,800 fields"
+          "text": "42,000 fields"
         }
       ],
       "description": "Invoice, receipt and billing-statement documents rendered from MIT templates with exact ground-truth JSON: vendor, buyer, line items, tax and totals, plus layout boxes.",
@@ -765,14 +765,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "400 Documents",
-        "elements_label": "2,800 Fields",
+        "rows_label": "6,000 Documents",
+        "elements_label": "42,000 Fields",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT (template)",
-        "size_label": "8.7 MB compressed"
+        "size_label": "196.7 MB compressed"
       },
-      "size_short": "8.7 MB",
+      "size_short": "196.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
       "preview_image": "assets/previews/invoice-receipt-document-parsing-preview.webp",
       "quality_pass": true
@@ -859,6 +859,216 @@
       "size_short": "41.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/traffic-road-sign-urban-vision-sample",
       "preview_image": "assets/previews/traffic-road-sign-urban-vision-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "code-diff-syntax-highlighting-vision",
+      "title": "Code Diff & Syntax Highlighting Vision",
+      "pillar": "UI Grounding",
+      "sub_pillar": "UI GROUNDING",
+      "badge": "CODE VISION • DIFF, HIGHLIGHT & LOG PANELS",
+      "featured": false,
+      "price_usd": 79,
+      "gumroad_url": "https://dattoresearch.gumroad.com",
+      "rows_count": 4500,
+      "annotated_count": 141030,
+      "thumbnail_type": "code",
+      "summary": "4,500 screens • 141,030 code controls",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "4,500 screens"
+        },
+        {
+          "icon": "box",
+          "text": "141,030 code controls"
+        }
+      ],
+      "description": "Code-review screens rendered from MIT templates: unified and split diffs, syntax-highlighted code, hunk headers and error/log panels across dark and light themes. Annotations ship point_1000, element_modality, instruction and VLM turns.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "4,500 Screens",
+        "elements_label": "141,030 Code Controls",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • WebP • JSON",
+        "license_label": "MIT (self-authored snippets)",
+        "size_label": "83.1 MB compressed"
+      },
+      "size_short": "83.1 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/015-code-diff-syntax-highlighting-vision-sample",
+      "preview_image": "assets/previews/code-diff-syntax-highlighting-vision-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "medical-lab-prescription-document-ocr",
+      "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
+      "pillar": "Document CV",
+      "sub_pillar": "DOCUMENT CV",
+      "badge": "CLINICAL OCR • SYNTHETIC, NON-PII",
+      "featured": false,
+      "price_usd": 89,
+      "gumroad_url": "https://dattoresearch.gumroad.com",
+      "rows_count": 4020,
+      "annotated_count": 67850,
+      "thumbnail_type": "medical",
+      "summary": "4,020 documents • 67,850 fields",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "4,020 documents"
+        },
+        {
+          "icon": "box",
+          "text": "67,850 fields"
+        }
+      ],
+      "description": "Synthetic clinical lab reports and prescriptions rendered from MIT templates — no real people, no PII. Ships structured_extraction (document_type, report_id, date, facility, panels_count, abnormal_flags_count), reading_order and splits.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "4,020 Documents",
+        "elements_label": "67,850 Fields",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • WebP • JSON",
+        "license_label": "MIT (synthetic templates)",
+        "size_label": "85.2 MB compressed"
+      },
+      "size_short": "85.2 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
+      "preview_image": "assets/previews/medical-lab-prescription-document-ocr-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "industrial-gauge-meter-telemetry-cv",
+      "title": "Industrial Gauges & Meter Telemetry (CC0/CC-BY)",
+      "pillar": "Image CV",
+      "sub_pillar": "IMAGE CV",
+      "badge": "INDUSTRIAL • GAUGES, METERS & PANELS",
+      "featured": false,
+      "price_usd": 69,
+      "gumroad_url": "https://dattoresearch.gumroad.com",
+      "rows_count": 2295,
+      "annotated_count": 0,
+      "thumbnail_type": "gauge",
+      "summary": "2,295 images • 0 labels",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "2,295 images"
+        },
+        {
+          "icon": "box",
+          "text": "0 labels"
+        }
+      ],
+      "description": "Analog dials, digital meters, pressure gauges and control panels from Wikimedia Commons (CC0/PD/CC-BY). Image classification + VLM captioning only; region_annotations is none.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "2,295 Images",
+        "elements_label": "0 Labels",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • WebP • JSON",
+        "license_label": "CC0 / Public Domain / CC-BY",
+        "size_label": "246.0 MB compressed"
+      },
+      "size_short": "246.0 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/017-industrial-gauge-meter-telemetry-cv-sample",
+      "preview_image": "assets/previews/industrial-gauge-meter-telemetry-cv-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "scientific-diagram-flowchart-parsing",
+      "title": "Scientific Diagrams & Flowchart Parsing",
+      "pillar": "Document CV",
+      "sub_pillar": "DOCUMENT CV",
+      "badge": "DIAGRAMS • FLOWCHARTS & BLOCK GRAPHS",
+      "featured": false,
+      "price_usd": 79,
+      "gumroad_url": "https://dattoresearch.gumroad.com",
+      "rows_count": 5040,
+      "annotated_count": 47040,
+      "thumbnail_type": "diagram",
+      "summary": "5,040 diagrams • 47,040 nodes",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "5,040 diagrams"
+        },
+        {
+          "icon": "box",
+          "text": "47,040 nodes"
+        }
+      ],
+      "description": "Workflow flowcharts, pipeline and block diagrams rendered from MIT templates with exact node boxes, connectors and graph JSON (nodes/edges) per diagram.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "5,040 Diagrams",
+        "elements_label": "47,040 Nodes",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • WebP • JSON",
+        "license_label": "MIT (synthetic diagrams)",
+        "size_label": "73.8 MB compressed"
+      },
+      "size_short": "73.8 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/018-scientific-diagram-flowchart-parsing-sample",
+      "preview_image": "assets/previews/scientific-diagram-flowchart-parsing-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "satellite-aerial-landuse-urban-grid",
+      "title": "Satellite & Aerial Land-Use Imagery (CC0/CC-BY)",
+      "pillar": "Image CV",
+      "sub_pillar": "IMAGE CV",
+      "badge": "GEO VISION • SATELLITE & AERIAL LAND-USE",
+      "featured": false,
+      "price_usd": 79,
+      "gumroad_url": "https://dattoresearch.gumroad.com",
+      "rows_count": 1897,
+      "annotated_count": 0,
+      "thumbnail_type": "satellite",
+      "summary": "1,897 images • 0 labels",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "1,897 images"
+        },
+        {
+          "icon": "box",
+          "text": "0 labels"
+        }
+      ],
+      "description": "Aerial and satellite land-use imagery from Wikimedia Commons (CC0/PD/CC-BY) with landuse_class labels (urban_grid, agricultural, forest_vegetation, water_coastal, infrastructure_road_rail, other). No bbox ground truth is claimed.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "1,897 Images",
+        "elements_label": "0 Labels",
+        "coords_label": "0–1000 Normalized Coords",
+        "format_label": "Parquet • WebP • JSON",
+        "license_label": "CC0 / Public Domain / CC-BY",
+        "size_label": "265.3 MB compressed"
+      },
+      "size_short": "265.3 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/019-satellite-aerial-landuse-urban-grid-sample",
+      "preview_image": "assets/previews/satellite-aerial-landuse-urban-grid-preview.webp",
       "quality_pass": true
     }
   ]

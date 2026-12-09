@@ -20,5 +20,10 @@
   <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=invoice-receipt-document-parsing</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=architectural-floorplan-blueprint-cv</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=traffic-road-sign-urban-vision</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=code-diff-syntax-highlighting-vision</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=medical-lab-prescription-document-ocr</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=industrial-gauge-meter-telemetry-cv</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=scientific-diagram-flowchart-parsing</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://datto-warehouse.pages.dev/dataset.html?slug=satellite-aerial-landuse-urban-grid</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://datto-warehouse.pages.dev/checkout.html?slug=all-access-pass</loc><changefreq>weekly</changefreq></url>
 </urlset>

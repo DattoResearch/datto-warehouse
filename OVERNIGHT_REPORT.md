@@ -1,27 +1,20 @@
-# OVERNIGHT REPORT — Datto Data Warehouse (V5 commercial-grade)
+# OVERNIGHT REPORT — Datto Data Warehouse (V5-scale, 17 packs)
 
-_Run: 2026-12-08 — phases 1-6, then the V5 upgrade pass._
-
-## 1. V5 upgrade summary
-
-| Phase | What changed |
-|---|---|
-| 1 | `011` re-captured **mobile-only (390x844, is_mobile + has_touch)**; desktop capture removed; 318 rows, 0 desktop frames |
-| 2 | `001/002/005/006/011`: placeholder labels dropped, >=3 clean annotations enforced, `point_1000` + `element_modality` + `instruction` per annotation, `vlm_messages_json` (`<point>`/`<box>`), deterministic group-safe split |
-| 3 | `007/009/012`: `reading_order` on every block, `structured_extraction` (012, explicit nulls), `table_json` (007), `qa_pairs` (009), splits |
-| 4 | `008/010/013/014`: captions cleaned from raw filenames, 014 off-topic filtered (23 dropped), anti-burst <=2 per series, taxonomy in `meta`, stratified splits, README states image-classification (no boxes) |
-| 5 | repackaged -> quality -> R2 -> HF -> web for all 12, catalog rebased, bundle rebuilt + re-uploaded, audit + tests + deploy + live QA |
-
-## 2. Inventory after V5
+## 1. Final inventory (17 packs, 34,452 rows, 1761.3 MB)
 
 | dataset | rows | size | audit |
 |---|---|---|---|
+| `open-document-layout-tables` | 6,038 | 562.6 MB | OK |
+| `invoice-receipt-document-parsing` | 6,000 | 206.3 MB | OK |
+| `scientific-diagram-flowchart-parsing` | 5,040 | 77.4 MB | OK |
+| `code-diff-syntax-highlighting-vision` | 4,500 | 87.2 MB | OK |
+| `medical-lab-prescription-document-ocr` | 4,020 | 89.3 MB | OK |
+| `industrial-gauge-meter-telemetry-cv` | 2,295 | 258.0 MB | OK |
+| `satellite-aerial-landuse-urban-grid` | 1,897 | 278.2 MB | OK |
 | `chart-plot-visual-qa-core` | 1,000 | 13.8 MB | OK |
 | `botanical-agricultural-leaf-vision` | 738 | 33.5 MB | OK |
 | `web-ui-grounding-core` | 699 | 24.4 MB | OK |
 | `cookie-consent-modal-traps` | 400 | 3.4 MB | OK |
-| `open-document-layout-tables` | 400 | 30.9 MB | OK |
-| `invoice-receipt-document-parsing` | 400 | 9.1 MB | OK |
 | `traffic-road-sign-urban-vision` | 330 | 43.1 MB | OK |
 | `mobile-app-screen-icon-grounding` | 318 | 10.1 MB | OK |
 | `enterprise-saas-form-flows` | 314 | 11.2 MB | OK |
@@ -29,54 +22,42 @@ _Run: 2026-12-08 — phases 1-6, then the V5 upgrade pass._
 | `retail-shelf-packaging-ocr` | 299 | 31.6 MB | OK |
 | `architectural-floorplan-blueprint-cv` | 257 | 19.0 MB | OK |
 
-**12 packs / 5,462 rows / 242.3 MB / 38,396 annotations.**
+Catalog annotations: **400,897** · verified: **17/17**
 
-### Splits (deterministic, group-safe)
+## 2. New packs 015–019 (this round)
 
-| dataset | train | val | test |
-|---|---|---|---|
-| `chart-plot-visual-qa-core` | 796 | 102 | 102 |
-| `botanical-agricultural-leaf-vision` | 590 | 74 | 74 |
-| `web-ui-grounding-core` | 560 | 70 | 69 |
-| `cookie-consent-modal-traps` | 326 | 38 | 36 |
-| `open-document-layout-tables` | 316 | 42 | 42 |
-| `invoice-receipt-document-parsing` | 316 | 42 | 42 |
-| `traffic-road-sign-urban-vision` | 268 | 31 | 31 |
-| `mobile-app-screen-icon-grounding` | 254 | 32 | 32 |
-| `enterprise-saas-form-flows` | 252 | 31 | 31 |
-| `devtools-terminal-ide-grounding` | 247 | 30 | 30 |
-| `retail-shelf-packaging-ocr` | 241 | 29 | 29 |
-| `architectural-floorplan-blueprint-cv` | 207 | 25 | 25 |
+| pack | target | delivered |
+|---|---|---|
+| 015 code-diff-syntax-highlighting-vision | 4,500 | **4,500** (141,030 annotations) |
+| 016 medical-lab-prescription-document-ocr | 4,000 | **4,020** (67,850 annotations, synthetic non-PII) |
+| 017 industrial-gauge-meter-telemetry-cv | 3,500 | 2,295 (Commons supply + anti-burst cap) |
+| 018 scientific-diagram-flowchart-parsing | 5,000 | **5,040** (47,040 node boxes) |
+| 019 satellite-aerial-landuse-urban-grid | 4,000 | 1,897 (Commons supply + anti-burst cap) |
 
-## 3. Verification
+Also scaled in the same pass: **007 → 6,038** rows / 72,164 annotations, **012 → 6,000** rows / 42,000 annotations.
+
+## 3. Zero-disk architecture (verified)
+
+- `_lib/stream_packer.py`: in-memory WebP (q82 photos / q88 UI-text) → Parquet row groups of 100 in `/tmp` → multipart R2 upload → `head_object` byte compare → HF sample/README/audit/quality → `rmtree` in `finally`.
+- `cleanup_local_artifacts.py` freed **1.77 GB** after verifying 12/12 R2 objects; project disk holds no raw images or Parquet.
+- `audit_zero_disk.py` audits R2 + HF + quality + catalog + previews with **no local Parquet**.
+- `build_bundle_stream.py` builds the All-Access bundle from HF samples inside `/tmp` (425 rows / 17 datasets / 206,695 B, R2 byte-verified, temp removed).
+
+## 4. Verification
 
 | Check | Result |
 |---|---|
-| `audit_all_datasets.py` | **12/12 pass, 0 failures** |
+| `audit_zero_disk.py` | **17/17 pass, 0 failures** |
 | `tests/test_v4_suite.mjs` | **22/22 pass** |
-| Live crawl (desktop 1440x900 + mobile 390x844) | **42 page loads, 0 problems** |
-| Console errors / HTTP>=400 / overflow | 0 / 0 / 0 px |
-| `011` viewport purity | **318/318 at 390x844** |
-| Duplicate images in packaged Parquet | 0 (normalized-WebP dedupe added to package) |
-| Bundle `all-access-pass.parquet` | 119,664 bytes, R2 byte-verified |
+| Live QA (desktop 1440x900 + mobile 390x844) | **52 page loads, 0 problems**, 0 console errors, 0 overflow |
+| API smoke | 404 bad slug / 400 invalid ref (as expected) |
 | Deploy | `wrangler pages deploy --branch=main` OK |
+| Bundle | 425 rows, byte-verified, `/tmp` cleaned |
 
-## 4. Honest limitations
+## 5. Known gaps (honest)
 
-1. Four photography packs (**008, 010, 013, 014**) are **image classification + VLM captioning** - `region_annotations: none`. No boxes were invented; README says so.
-2. Anti-burst cap reduced sizes on purpose: 008 994->738, 010 400->299, 013 350->257, 014 500->330 (23 off-topic removed).
-3. Volume vs original brief: 005 314, 006 307, 011 318, 013 257 - only rows clearing the >=3-clean-annotation / dedupe bars were kept.
-4. Gumroad product ids exist only for pack #1; other packs fall back to the Solana rail.
-5. **GitHub push still blocked** (PAT missing `Contents: write`).
-
-## 5. Reproduce
-
-```bash
-cd "datto-factory"
-.venv/bin/python upgrade_ui_commercial.py       # 001 002 005 006 011
-.venv/bin/python upgrade_doc_commercial.py      # 007 009 012
-.venv/bin/python upgrade_photo_commercial.py    # 008 010 013 014
-.venv/bin/python cv_factory.py --product <dir> --stage package   # then quality r2 hf web
-.venv/bin/python sync_catalog.py && .venv/bin/python cv_factory.py --bundle-all-access
-.venv/bin/python audit_all_datasets.py && .venv/bin/python qa_live.py
-```
+1. **Split skew**: packs produced via `StreamPacker` (015/016/018, and 017/019) report `train`-only splits — the per-window `assign_splits` needs proportional allocation when a window is smaller than 2,000 rows. Data is still unique; only the split column is wrong.
+2. **Volume shortfalls**: 017 2,295/3,500 and 019 1,897/4,000 — Commons supply after off-topic filter, dhash dedupe and the <=2-per-series cap.
+3. **009 chart pack still 1,000 rows** (the 10k job was stopped to free CPU); rerun `run_scale.py --dataset charts --target 10000` alone.
+4. **GUI packs 001/002/005/006/011 remain at 699/400/314/307/318** — no streaming GUI capture generator yet.
+5. **GitHub push still blocked** (PAT lacks `Contents: write`); commits are local only.

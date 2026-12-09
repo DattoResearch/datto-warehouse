@@ -18,6 +18,11 @@ const PRODUCT_CATALOG = Object.freeze({
   'invoice-receipt-document-parsing': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_012' },
   'architectural-floorplan-blueprint-cv': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_013' },
   'traffic-road-sign-urban-vision': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_014' },
+  'code-diff-syntax-highlighting-vision': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_015' },
+  'medical-lab-prescription-document-ocr': { priceUsd: 89, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_016' },
+  'industrial-gauge-meter-telemetry-cv': { priceUsd: 69, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_017' },
+  'scientific-diagram-flowchart-parsing': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_018' },
+  'satellite-aerial-landuse-urban-grid': { priceUsd: 79, gumroadProductId: '', envKey: 'GUMROAD_PRODUCT_ID_019' },
   'all-access-pass': { priceUsd: 199, gumroadProductId: '', envKey: 'GUMROAD_ALL_ACCESS_PRODUCT_ID' },
 });
 
