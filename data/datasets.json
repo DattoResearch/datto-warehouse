@@ -1,7 +1,7 @@
 {
   "stats": {
     "verified_datasets": "17",
-    "annotated_objects": "449,959",
+    "annotated_objects": "460,635",
     "coordinate_system": "0–1000",
     "license_summary": "Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
@@ -12,14 +12,14 @@
     "badge": "ALL-ACCESS BUNDLE • EVERY CV DATASET",
     "price_usd": 199,
     "gumroad_url": "https://dattoresearch.gumroad.com",
-    "summary": "Unlock all 17 live dataset packs (449,959 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 449,959 annotations, unified index Parquet.",
+    "summary": "Unlock all 17 live dataset packs (460,635 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 460,635 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle • 44,132 rows across 17 packs",
+    "size_label": "ML-Ready Parquet Bundle • 45,320 rows across 17 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
@@ -450,18 +450,18 @@
       "featured": false,
       "price_usd": 89,
       "gumroad_url": "https://dattoresearch.gumroad.com",
-      "rows_count": 314,
-      "annotated_count": 1922,
+      "rows_count": 1502,
+      "annotated_count": 12598,
       "thumbnail_type": "forms",
-      "summary": "314 screens • 1,922 form controls",
+      "summary": "1,502 screens • 12,598 form controls",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "314 screens"
+          "text": "1,502 screens"
         },
         {
           "icon": "box",
-          "text": "1,922 form controls"
+          "text": "12,598 form controls"
         }
       ],
       "description": "Enterprise SaaS Form Flows (Multi-Viewport) — commercially safe computer-vision dataset.",
@@ -471,14 +471,14 @@
         ".json"
       ],
       "metrics": {
-        "rows_label": "314 Screens",
-        "elements_label": "1,922 Form Controls",
+        "rows_label": "1,502 Screens",
+        "elements_label": "12,598 Form Controls",
         "coords_label": "0–1000 Normalized Coords",
         "format_label": "Parquet • WebP • JSON",
         "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
-        "size_label": "10.7 MB compressed"
+        "size_label": "54.8 MB compressed"
       },
-      "size_short": "10.7 MB",
+      "size_short": "54.8 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/enterprise-saas-form-flows-sample",
       "preview_image": "assets/previews/enterprise-saas-form-flows-preview.webp",
       "quality_pass": true
