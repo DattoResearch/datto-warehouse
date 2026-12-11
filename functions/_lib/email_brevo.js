@@ -79,7 +79,7 @@ export async function sendEmail(env, { to, toName = '', subject, htmlContent, te
   }
 }
 
-export async function fetchManifest(origin, slug) {
+export async function fetchManifest(origin, slug, env = null) {
   if (!origin || !slug) return null;
   try {
     const url = new URL(`/data/companions/${encodeURIComponent(slug)}.manifest.json`, origin);
@@ -87,7 +87,12 @@ export async function fetchManifest(origin, slug) {
     if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
       init.signal = AbortSignal.timeout(2500);
     }
-    const res = await fetch(url.toString(), init);
+    // Pages Functions may expose the static asset binding; use it when present,
+    // otherwise a same-origin subrequest serves the same JSON.
+    const res =
+      env && env.ASSETS && typeof env.ASSETS.fetch === 'function'
+        ? await env.ASSETS.fetch(new Request(url.toString(), init))
+        : await fetch(url.toString(), init);
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -160,7 +165,7 @@ export function orderReceiptHtml({ product, grantId, manifest, origin }) {
 /** Send the post-purchase receipt. Never throws, never blocks the response. */
 export async function sendOrderReceipt(env, { to, toName = '', product, grantId, origin = '', method = '' }) {
   if (!emailConfigured(env)) return { ok: false, skipped: true, reason: 'not_configured' };
-  const manifest = origin ? await fetchManifest(origin, product?.slug) : null;
+  const manifest = origin ? await fetchManifest(origin, product?.slug, env) : null;
   return sendEmail(env, {
     to,
     toName,
