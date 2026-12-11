@@ -221,6 +221,7 @@ CROSS_PACK_AUDIT.json: PASS, 26 packs / 520 preview rows / 0 overlap. HARD_NEGAT
 - [x] `tools/sync_catalog_telemetry.py` generates `data/telemetry_live.json` from datasets + companions + CROSS_PACK_AUDIT + erratum + CHANGELOG; fails when a live catalog slug is missing from `datasets.json` or `companions_index.json`.
 - [x] CLI: `datto list --vertical`, `datto bundles [--json]`, `datto pull --bundle <slug>` (streaming 8 MB, per-file SHA-256, safe skip when a local file already matches).
 - [x] Tests: `test_v5_payments.mjs` 34, `test_brevo_email.mjs` 12, `test_cli_datto_data.py` 31, `test_enterprise_qa.py` 9. No legacy HTML/CSS touched.
+- [x] Deployed to Cloudflare Pages (`datto-warehouse`, branch `main`) from commit `ff87279`; live telemetry and catalog return HTTP 200 with 26 live packs and 4 bundles.
 
 ### Live telemetry snapshot (`data/telemetry_live.json`)
 
@@ -238,7 +239,7 @@ CROSS_PACK_AUDIT.json: PASS, 26 packs / 520 preview rows / 0 overlap. HARD_NEGAT
 
 ### Ready for Phase 6 (UI/UX Redesign V2 + Lane C)?
 
-Yes at the data/API layer: `data/telemetry_live.json` is the only number source the Landing/Catalog/Pulse pages need, bundle prices and grant scopes are server-enforced, and the legacy pages are untouched. Remaining before launch: deploy this commit to Pages, then rebuild the HTML/CSS in Phase 6 against the telemetry JSON.
+Yes at the data/API layer: `data/telemetry_live.json` is the only number source the Landing/Catalog/Pulse pages need, bundle prices and grant scopes are server-enforced, and the legacy pages are untouched. The catalog backend is deployed; Phase 6 can rebuild the HTML/CSS against the telemetry JSON.
 
 ## Credential blockers found during Phase 1 (must be resolved by the owner)
 
