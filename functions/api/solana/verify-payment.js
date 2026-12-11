@@ -61,6 +61,7 @@ export async function onRequestPost({ request, env }) {
     amountUsd: verified.received,
     currency: verified.token || 'USDC',
     allAccess,
+    maxDownloads: Math.max(12, coveredSlugs.length),
   });
   if (!grant.ok) return errorResponse('grant_failed', 503);
 

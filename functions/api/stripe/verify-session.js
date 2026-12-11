@@ -59,6 +59,7 @@ export async function onRequestPost({ request, env, ctx }) {
     ref: sessionId,
     amountUsd: Number(product.priceUsd),
     allAccess,
+    maxDownloads: Math.max(12, coveredSlugs.length),
   });
   if (!grant.ok) return jsonResponse({ error: 'grant_failed', message: grant.error }, grant.status || 500);
 

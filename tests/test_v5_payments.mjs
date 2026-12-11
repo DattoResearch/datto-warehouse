@@ -326,6 +326,7 @@ await test('PayPal All-Access capture unlocks every dataset slug', async () => {
       assert.equal(body.download_count, datasetsJson.datasets.length);
       const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
       assert.equal(stored.slugs.length, datasetsJson.datasets.length);
+      assert.ok(stored.max_downloads >= datasetsJson.datasets.length);
     }
   );
 });
@@ -343,6 +344,7 @@ await test('PayPal bundle capture grants only the bundle slugs', async () => {
       assert.equal(body.download_count, BUNDLE_DEF.included_slugs.length);
       const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
       assert.deepEqual(stored.slugs, BUNDLE_DEF.included_slugs);
+      assert.ok(stored.max_downloads >= BUNDLE_DEF.included_slugs.length);
 
       const inside = await download.onRequestPost({ request: req({ dataset_slug: BUNDLE_DEF.included_slugs[0], grant_id: body.grant_id }), env });
       assert.equal(inside.status, 200);

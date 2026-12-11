@@ -76,6 +76,7 @@ export async function onRequestPost({ request, env, ctx }) {
     ref: rawOrderId,
     amountUsd: Number(product.priceUsd),
     allAccess,
+    maxDownloads: Math.max(12, coveredSlugs.length),
   });
   if (!grant.ok) return errorResponse('grant_failed', 503);
 
