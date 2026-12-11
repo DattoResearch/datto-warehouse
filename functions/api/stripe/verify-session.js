@@ -2,7 +2,7 @@
  * POST /api/stripe/verify-session  { session_id, slug }
  * Verifies the Stripe session server-side (paid + exact amount + slug) then issues a download grant.
  */
-import { getProduct, jsonResponse, priceCents, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
+import { getProduct, jsonResponse, priceCents, ALL_ACCESS_SLUG, allDatasetSlugs, includedSlugs, isBundle, isPurchasable } from '../../_lib/catalog.js';
 import { fireAndForget, sendOrderReceipt } from '../../_lib/email_brevo.js';
 import { createGrant, kvAvailable } from '../../_lib/grants.js';
 import { SESSION_ID_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
@@ -20,6 +20,7 @@ export async function onRequestPost({ request, env, ctx }) {
 
   const product = getProduct(parsed.data.slug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
 
   const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
     headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
@@ -50,9 +51,10 @@ export async function onRequestPost({ request, env, ctx }) {
     }
   }
 
-  const allAccess = product.slug === ALL_ACCESS_SLUG;
+  const allAccess = product.slug === ALL_ACCESS_SLUG || product.all_access === true;
+  const coveredSlugs = allAccess ? allDatasetSlugs() : includedSlugs(product);
   const grant = await createGrant(env, {
-    slugs: allAccess ? allDatasetSlugs() : [product.slug],
+    slugs: coveredSlugs,
     method: 'stripe',
     ref: sessionId,
     amountUsd: Number(product.priceUsd),
@@ -82,7 +84,9 @@ export async function onRequestPost({ request, env, ctx }) {
     slug: product.slug,
     grant_id: grant.grantId,
     all_access: allAccess,
-    download_count: allAccess ? allDatasetSlugs().length : 1,
+    bundle: isBundle(product),
+    bundle_slug_count: isBundle(product) ? coveredSlugs.length : 0,
+    download_count: coveredSlugs.length,
     amount_usd: Number(product.priceUsd),
   });
 }

@@ -73,8 +73,50 @@ DOMAIN_BY_SLUG = {
 _PHYSICAL_HINTS = (
     "leaf", "plant", "botanical", "shelf", "retail", "road-sign", "traffic",
     "gauge", "meter", "telemetry", "industrial", "satellite", "aerial",
-    "landuse", "sensor", "robot",
+    "landuse", "sensor", "robot", "pcb", "egocentric",
 )
+
+VERTICALS = ("digital-agents", "code-cli", "document-ai", "physical-ai")
+
+VERTICAL_BY_SLUG = {
+    "web-ui-grounding-core": "digital-agents",
+    "cookie-consent-modal-traps": "digital-agents",
+    "enterprise-saas-form-flows": "digital-agents",
+    "mobile-app-screen-icon-grounding": "digital-agents",
+    "020-modal-obstruction-recovery": "digital-agents",
+    "021-form-validation-error-states": "digital-agents",
+    "023-gui-element-attributes": "digital-agents",
+    "devtools-terminal-ide-grounding": "code-cli",
+    "code-diff-syntax-highlighting-vision": "code-cli",
+    "022-cli-error-fix-traces": "code-cli",
+    "open-document-layout-tables": "document-ai",
+    "chart-plot-visual-qa-core": "document-ai",
+    "invoice-receipt-document-parsing": "document-ai",
+    "medical-lab-prescription-document-ocr": "document-ai",
+    "scientific-diagram-flowchart-parsing": "document-ai",
+    "architectural-floorplan-blueprint-cv": "document-ai",
+    "024-table-to-json-exact": "document-ai",
+    "botanical-agricultural-leaf-vision": "physical-ai",
+    "retail-shelf-packaging-ocr": "physical-ai",
+    "industrial-gauge-meter-telemetry-cv": "physical-ai",
+    "traffic-road-sign-urban-vision": "physical-ai",
+    "satellite-aerial-landuse-urban-grid": "physical-ai",
+    "025-industrial-panel-gauge-reading": "physical-ai",
+    "026-pcb-hardware-defect-grounding": "physical-ai",
+    "027-egocentric-affordance-keyframes": "physical-ai",
+    "028-retail-shelf-logistics-dense": "physical-ai",
+}
+
+
+def infer_vertical(slug: str, task_type: str = "") -> str:
+    if slug in VERTICAL_BY_SLUG:
+        return VERTICAL_BY_SLUG[slug]
+    haystack = f"{slug} {task_type}".lower()
+    if any(h in haystack for h in ("cli", "terminal", "devtools", "code-diff", "tool-use")):
+        return "code-cli"
+    if any(h in haystack for h in ("document", "invoice", "receipt", "medical", "chart", "table", "diagram", "floorplan")):
+        return "document-ai"
+    return "physical-ai" if any(h in haystack for h in _PHYSICAL_HINTS) else "digital-agents"
 
 
 def infer_domain(slug: str, task_type: str = "") -> str:

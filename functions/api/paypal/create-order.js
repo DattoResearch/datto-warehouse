@@ -2,7 +2,7 @@
  * POST /api/paypal/create-order  { slug }
  * Creates a PayPal Order v2 with the price taken from the server catalog.
  */
-import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
+import { getProduct, jsonResponse, ALL_ACCESS_SLUG, includedSlugs, isBundle, isPurchasable } from '../../_lib/catalog.js';
 import { paypalAccessToken, paypalBase, paypalConfigured } from '../../_lib/paypal.js';
 import { errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
@@ -17,6 +17,7 @@ export async function onRequestPost({ request, env }) {
 
   const product = getProduct(rawSlug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
 
   const origin = new URL(request.url).origin;
   const auth = await paypalAccessToken(env);
@@ -61,6 +62,7 @@ export async function onRequestPost({ request, env }) {
     currency: 'USD',
     slug: product.slug,
     all_access: product.slug === ALL_ACCESS_SLUG,
-    bundle_slug_count: product.slug === ALL_ACCESS_SLUG ? allDatasetSlugs().length : 0,
+    bundle: isBundle(product),
+    bundle_slug_count: isBundle(product) ? includedSlugs(product).length : 0,
   });
 }

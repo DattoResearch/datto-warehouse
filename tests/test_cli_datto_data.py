@@ -227,10 +227,14 @@ class Base(unittest.TestCase):
         ]
         MockDatto.catalog = {
             "datasets": [
-                {"slug": SLUG, "title": "Web UI Grounding Core (Desktop & Mobile)", "pillar": "UI Grounding", "price_usd": 79, "rows_count": 5, "annotated_count": 5},
-                {"slug": SLUG2, "title": "Chart Plot QA", "pillar": "Computer Vision", "price_usd": 59, "rows_count": 10, "annotated_count": 40},
-                {"slug": SLUG3, "title": "Botanical & Agricultural Leaf Vision", "pillar": "Computer Vision", "price_usd": 49, "rows_count": 7, "annotated_count": 0},
-            ]
+                {"slug": SLUG, "title": "Web UI Grounding Core (Desktop & Mobile)", "pillar": "UI Grounding", "price_usd": 79, "rows_count": 5, "annotated_count": 5, "vertical": "digital-agents"},
+                {"slug": SLUG2, "title": "Chart Plot QA", "pillar": "Computer Vision", "price_usd": 59, "rows_count": 10, "annotated_count": 40, "vertical": "document-ai"},
+                {"slug": SLUG3, "title": "Botanical & Agricultural Leaf Vision", "pillar": "Computer Vision", "price_usd": 49, "rows_count": 7, "annotated_count": 0, "vertical": "physical-ai"},
+            ],
+            "bundles": [
+                {"slug": "all-access-pass", "title": "All-Access Vault", "price_usd": 199, "included_slugs": [SLUG, SLUG2, SLUG3], "status": "live"},
+                {"slug": "bundle-digital-agents", "title": "Digital Agents & Code CLI Bundle", "price_usd": 50, "included_slugs": [SLUG], "status": "live"},
+            ],
         }
         os.environ["DATTO_BASE_URL"] = cls.base
 
@@ -281,6 +285,22 @@ class TestListInfo(Base):
         self.assertEqual(code, 0)
         self.assertEqual([d["slug"] for d in json.loads(out)], sorted([SLUG, SLUG2]))
 
+    def test_list_vertical_filter(self):
+        code, out, _ = run_cli("list", "--json", "--vertical", "digital-agents")
+        self.assertEqual(code, 0)
+        self.assertEqual([d["slug"] for d in json.loads(out)], [SLUG])
+        code, out, _ = run_cli("list", "--json", "--vertical", "physical-ai")
+        self.assertEqual(code, 0)
+        self.assertEqual([d["slug"] for d in json.loads(out)], [SLUG3])
+
+    def test_bundles_command(self):
+        code, out, _ = run_cli("bundles", "--json")
+        self.assertEqual(code, 0)
+        rows = json.loads(out)
+        self.assertEqual([r["slug"] for r in rows], ["all-access-pass", "bundle-digital-agents"])
+        self.assertEqual(rows[1]["pack_count"], 1)
+        self.assertEqual(rows[1]["savings_usd"], 29.0)
+
     def test_info_known(self):
         code, out, _ = run_cli("info", SLUG)
         self.assertEqual(code, 0)
@@ -314,6 +334,11 @@ class TestPull(Base):
         self.assertIn("MB (100%)", out)
         self.assertEqual(list(self.dir.glob("*.part")), [], "partial file must not survive")
         self.assertEqual(MockDatto.logged[-1]["dataset_slug"], SLUG)
+
+    def test_pull_bundle(self):
+        code, out, err = run_cli("pull", "--bundle", "bundle-digital-agents", "--grant", GOOD_GRANT, "--out", str(self.dir))
+        self.assertEqual(code, 0, err)
+        self.assertTrue((self.dir / f"{SLUG}.parquet").exists())
 
     def test_pull_detects_tampering(self):
         code, out, err = run_cli("pull", SLUG, "--grant", "tampered", "--out", str(self.dir))

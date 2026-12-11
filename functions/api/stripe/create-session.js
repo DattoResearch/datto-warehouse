@@ -2,7 +2,7 @@
  * POST /api/stripe/create-session  { slug }
  * Dynamic Stripe Checkout Session using price_data from the server catalog.
  */
-import { getProduct, jsonResponse, priceCents } from '../../_lib/catalog.js';
+import { getProduct, jsonResponse, priceCents, isBundle, isPurchasable } from '../../_lib/catalog.js';
 import { errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
 export async function onRequestPost({ request, env }) {
@@ -22,6 +22,7 @@ export async function onRequestPost({ request, env }) {
 
   const product = getProduct(parsed.data.slug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
 
   const origin = new URL(request.url).origin;
   const form = new URLSearchParams();
@@ -52,5 +53,6 @@ export async function onRequestPost({ request, env }) {
     slug: product.slug,
     amount_usd: Number(product.priceUsd),
     currency: 'USD',
+    bundle: isBundle(product),
   });
 }

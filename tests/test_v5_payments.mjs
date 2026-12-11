@@ -25,6 +25,9 @@ const download = await import(join(root, 'functions/api/download.js'));
 const datasetsJson = JSON.parse(readFileSync(join(root, 'data/datasets.json'), 'utf8'));
 const PRICE = Object.fromEntries(datasetsJson.datasets.map((d) => [d.slug, d.price_usd]));
 const BUNDLE_PRICE = datasetsJson.all_access_pass?.price_usd ?? 199;
+const BUNDLES = Object.fromEntries((datasetsJson.bundles || []).map((b) => [b.slug, b]));
+const BUNDLE_SLUG = 'bundle-digital-agents';
+const BUNDLE_DEF = BUNDLES[BUNDLE_SLUG];
 const SLUG = 'web-ui-grounding-core';
 const OTHER = 'cookie-consent-modal-traps';
 
@@ -144,6 +147,15 @@ await test('catalog prices match data/datasets.json exactly', () => {
   assert.equal(CATALOG.allDatasetSlugs().length, datasetsJson.datasets.length);
 });
 
+await test('catalog bundle prices match data/datasets.json exactly', () => {
+  for (const bundle of datasetsJson.bundles || []) {
+    assert.equal(CATALOG.getProduct(bundle.slug).priceUsd, bundle.price_usd, `bundle price drift for ${bundle.slug}`);
+    assert.deepEqual(CATALOG.includedSlugs(bundle.slug), bundle.included_slugs);
+  }
+  assert.equal(CATALOG.getProduct('all-access-vault').slug, 'all-access-pass');
+  assert.equal(CATALOG.isPurchasable({ status: 'coming_soon' }), false);
+});
+
 await test('catalog rejects unknown / sanitized slugs', () => {
   assert.equal(CATALOG.getProduct('../../etc/passwd'), null);
   assert.equal(CATALOG.getProduct(''), null);
@@ -223,6 +235,30 @@ await test('POST /api/paypal/create-order ignores a client-supplied price', asyn
   });
 });
 
+await test('POST /api/paypal/create-order uses the server bundle price', async () => {
+  await withFetch(
+    [
+      paypalTokenRoute,
+      [
+        '/v2/checkout/orders',
+        (u, init) => {
+          const sent = JSON.parse(init.body);
+          assert.equal(sent.purchase_units[0].amount.value, Number(BUNDLE_DEF.price_usd).toFixed(2));
+          assert.equal(sent.purchase_units[0].custom_id, BUNDLE_SLUG);
+          return { id: 'ORDER-BUNDLE-CREATE', links: [{ rel: 'approve', href: 'https://paypal.test/bundle' }] };
+        },
+      ],
+    ],
+    async () => {
+      const res = await paypalCreate.onRequestPost({ request: req({ slug: BUNDLE_SLUG }), env: makeEnv() });
+      const body = await json(res);
+      assert.equal(res.status, 200);
+      assert.equal(body.bundle, true);
+      assert.equal(body.bundle_slug_count, BUNDLE_DEF.included_slugs.length);
+    }
+  );
+});
+
 await test('POST /api/paypal/capture-order rejects amount mismatch', async () => {
   await withFetch([paypalTokenRoute, captureRoute({ value: '1.00' })], async () => {
     const res = await paypalCapture.onRequestPost({
@@ -290,6 +326,29 @@ await test('PayPal All-Access capture unlocks every dataset slug', async () => {
       assert.equal(body.download_count, datasetsJson.datasets.length);
       const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
       assert.equal(stored.slugs.length, datasetsJson.datasets.length);
+    }
+  );
+});
+
+await test('PayPal bundle capture grants only the bundle slugs', async () => {
+  const env = makeEnv();
+  await withFetch(
+    [paypalTokenRoute, captureRoute({ value: BUNDLE_DEF.price_usd, customId: BUNDLE_SLUG })],
+    async () => {
+      const res = await paypalCapture.onRequestPost({ request: req({ order_id: 'ORDER-BUNDLE-2', slug: BUNDLE_SLUG }), env });
+      const body = await json(res);
+      assert.equal(res.status, 200);
+      assert.equal(body.all_access, false);
+      assert.equal(body.bundle, true);
+      assert.equal(body.download_count, BUNDLE_DEF.included_slugs.length);
+      const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
+      assert.deepEqual(stored.slugs, BUNDLE_DEF.included_slugs);
+
+      const inside = await download.onRequestPost({ request: req({ dataset_slug: BUNDLE_DEF.included_slugs[0], grant_id: body.grant_id }), env });
+      assert.equal(inside.status, 200);
+      const outside = await download.onRequestPost({ request: req({ dataset_slug: '025-industrial-panel-gauge-reading', grant_id: body.grant_id }), env });
+      assert.equal(outside.status, 403);
+      assert.equal((await json(outside)).error, 'grant_does_not_cover_slug');
     }
   );
 });
@@ -408,6 +467,19 @@ await test('POST /api/solana/verify-payment issues a grant for a sufficient tran
     assert.ok(body.grant_id);
     assert.equal(body.token, 'USDC');
     assert.equal(body.all_access, false);
+  });
+});
+
+await test('POST /api/solana/verify-payment issues a bundle grant with scoped slugs', async () => {
+  const env = makeEnv();
+  await withFetch([txRoute({ delta: BUNDLE_DEF.price_usd })], async () => {
+    const res = await solanaVerify.onRequestPost({ request: req({ signature: SIG, slug: BUNDLE_SLUG }), env });
+    const body = await json(res);
+    assert.equal(res.status, 200);
+    assert.equal(body.bundle, true);
+    assert.equal(body.download_count, BUNDLE_DEF.included_slugs.length);
+    const stored = JSON.parse(await env.USED_TX_KV.get(`grant:${body.grant_id}`));
+    assert.deepEqual(stored.slugs, BUNDLE_DEF.included_slugs);
   });
 });
 

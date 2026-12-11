@@ -6,7 +6,7 @@
  * Error bodies never contain upstream payloads, RPC URLs or stack traces.
  */
 
-import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, jsonResponse } from '../_lib/catalog.js';
+import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, includedSlugs, isBundle, isPurchasable, jsonResponse } from '../_lib/catalog.js';
 import { bumpDownloadCount, claimReplayKey, grantAllows, kvAvailable, readGrant } from '../_lib/grants.js';
 import { errorResponse, isSafeSlug, readJsonBody } from '../_lib/security.js';
 import { verifySplTransfer } from '../_lib/solana.js';
@@ -27,6 +27,7 @@ export async function onRequestPost({ request, env }) {
 
   const product = getProduct(rawSlug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
   if (!env.DATASET_BUCKET) return errorResponse('service_unavailable', 503);
 
   let grant = null;
@@ -50,7 +51,9 @@ export async function onRequestPost({ request, env }) {
 
     const allAccess =
       product.slug === ALL_ACCESS_SLUG ||
+      product.all_access === true ||
       verified.received + 1e-9 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
+    const coveredSlugs = allAccess ? allDatasetSlugs() : includedSlugs(product);
 
     if (kvAvailable(env)) {
       const kvKey = `sol:${verified.signature}`;
@@ -75,25 +78,32 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    grant = { all_access: allAccess, slugs: [product.slug], method: 'solana', ref: verified.signature };
+    grant = { all_access: allAccess, slugs: coveredSlugs, method: 'solana', ref: verified.signature };
   } else if (body.payment_method) {
     return errorResponse('unsupported_payment_method', 400, { supported: ['solana_spl'] });
   } else {
     return errorResponse('payment_required', 402);
   }
 
-  // All-Access: a JSON manifest so one grant can pull all 17 packs.
-  if (product.slug === ALL_ACCESS_SLUG && !body.download_slug) {
-    if (!grantAllows(grant, ALL_ACCESS_SLUG)) return errorResponse('grant_does_not_cover_bundle', 403);
-    const files = allDatasetSlugs().map((slug) => ({
-      slug,
-      title: getProduct(slug).title,
-      price_usd: getProduct(slug).priceUsd,
-      endpoint: '/api/download',
-      body: { dataset_slug: slug, grant_id: body.grant_id || null },
-    }));
+  // Bundle manifest: one grant can resolve every live slug in the bundle.
+  if (isBundle(product) && !body.download_slug) {
+    const covered = includedSlugs(product);
+    const coversBundle = product.all_access === true
+      ? grant?.all_access === true
+      : covered.every((slug) => grantAllows(grant, slug));
+    if (!coversBundle) return errorResponse('grant_does_not_cover_bundle', 403);
+    const files = covered.map((slug) => {
+      const item = getProduct(slug);
+      return {
+        slug,
+        title: item?.title || slug,
+        price_usd: item?.priceUsd || 0,
+        endpoint: '/api/download',
+        body: { dataset_slug: slug, grant_id: body.grant_id || null },
+      };
+    });
     await bumpDownloadCount(env, grant);
-    return jsonResponse({ ok: true, bundle: ALL_ACCESS_SLUG, files, count: files.length });
+    return jsonResponse({ ok: true, bundle: product.slug, files, count: files.length });
   }
 
   if (body.download_slug !== undefined && !isSafeSlug(body.download_slug)) {
@@ -101,6 +111,7 @@ export async function onRequestPost({ request, env }) {
   }
   const target = getProduct(body.download_slug || product.slug);
   if (!target) return errorResponse('unknown_download_slug', 404);
+  if (isBundle(target)) return errorResponse('bundle_not_downloadable', 400);
   if (!grantAllows(grant, target.slug)) return errorResponse('grant_does_not_cover_slug', 403);
 
   const objectKey = `${target.slug}.parquet`; // never built from raw user input: target.slug came from the whitelist

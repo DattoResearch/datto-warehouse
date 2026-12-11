@@ -15,8 +15,8 @@ Live site: https://datto-warehouse.pages.dev
 | 2 | Mass production Digital mini-packs 020–024 | **DONE** — 5/5 published to R2 + HF, catalog 22 |
 | 3 | Physical AI packs 025–028 (industrial gauge, PCB defects, egocentric affordance, retail shelf) | **DONE** — 4/4 published to R2 + HF, catalog 26 |
 | 4 | Enterprise QA: benchmark evals, cross-pack dedupe, hard-negative audit, QUALITY_REPORT v2, ERRATUM log | **DONE** |
-| 5 | UI/UX Redesign V2 (the only phase allowed to touch legacy HTML/CSS) | TODO |
-| 6 | Catalog + pricing refresh for the new packs | **DONE** — 26 packs, bundle $199 unchanged |
+| 5 | Catalog architecture: 4 vertical tracks, domain bundles, live telemetry, backend sync | **DONE** — 26 live packs, 4 bundles, telemetry PASS |
+| 6 | UI/UX Redesign V2 + Lane C (the only phase allowed to touch legacy HTML/CSS) | TODO |
 | 7 | Buyer docs / eval starters for every new pack | TODO |
 | 8 | Scale QA sweep + revision bump | **DONE** — CROSS_PACK_AUDIT PASS, audit_zero_disk 26/26 |
 | 9 | Final security re-audit and load test | TODO |
@@ -197,18 +197,48 @@ Commit: `f443c42`
 
 | suite | passed | failed | status |
 |---|---:|---:|---|
-| `test_enterprise_qa.py` | 8 | 0 | PASS |
+| `test_enterprise_qa.py` | 9 | 0 | PASS |
 | `test_factory_v2.py` | 17 | 0 | PASS |
-| `test_cli_datto_data.py` | 28 | 0 | PASS |
-| `test_security_redteam.mjs (local + live)` | 11 | 0 | PASS |
-| `test_v5_payments.mjs` | 30 | 0 | PASS |
+| `test_cli_datto_data.py` | 31 | 0 | PASS |
+| `test_security_redteam.mjs (local + live)` | 9 | 0 | PASS |
+| `test_v5_payments.mjs` | 34 | 0 | PASS |
 | `test_v4_suite.mjs` | 19 | 0 | PASS |
-| `test_brevo_email.mjs` | 11 | 0 | PASS |
+| `test_brevo_email.mjs` | 12 | 0 | PASS |
 | `audit_zero_disk.py (datasets)` | 26 | 0 | PASS |
 | `eval self-check (7 samples)` | 7 | 0 | PASS |
 
 CROSS_PACK_AUDIT.json: PASS, 26 packs / 520 preview rows / 0 overlap. HARD_NEGATIVE_AUDIT.json: WARN, 24 applicable packs, 20 need more negatives next cycle; 025/026 pass (18.2%/15%). QUALITY_REPORT v2: 26/26. qa_live.py: 70 pages, problems=0; checkout PayPal live HTTP 200. datto list --domain physical: 9 packs (4 new).
 <!-- VERIFICATION_SNAPSHOT_END -->
+
+## Phase 5 — Catalog architecture, vertical bundling & backend sync
+
+- [x] `data/datasets.json` and `functions/_lib/catalog.js` now carry `vertical` on all 26 live packs: **digital-agents 7 · code-cli 3 · document-ai 7 · physical-ai 9**.
+- [x] Four server-side bundles: `all-access-pass` **$199** (26 packs), `bundle-digital-agents` **$129** (10 packs), `bundle-physical-ai` **$129** (9 packs), `bundle-document-ai` **$119** (7 packs). Prices are never read from the client.
+- [x] `includedSlugs()` / `isBundle()` / `isPurchasable()` added to the generated catalog module; `all-access-vault` is an alias of `all-access-pass`.
+- [x] PayPal create/capture, Solana verify, Stripe create/verify and `/api/download` resolve bundle grants: every `included_slugs` entry is downloadable; a grant for bundle A is rejected **403** for a slug outside A.
+- [x] `/api/download` returns a one-grant bundle manifest; bundle slugs themselves are not downloadable files.
+- [x] Brevo Order Receipt / Instant Unlock lists every unlocked slug and the relevant `datto pull` commands for bundles.
+- [x] `tools/sync_catalog_telemetry.py` generates `data/telemetry_live.json` from datasets + companions + CROSS_PACK_AUDIT + erratum + CHANGELOG; fails when a live catalog slug is missing from `datasets.json` or `companions_index.json`.
+- [x] CLI: `datto list --vertical`, `datto bundles [--json]`, `datto pull --bundle <slug>` (streaming 8 MB, per-file SHA-256, safe skip when a local file already matches).
+- [x] Tests: `test_v5_payments.mjs` 34, `test_brevo_email.mjs` 12, `test_cli_datto_data.py` 31, `test_enterprise_qa.py` 9. No legacy HTML/CSS touched.
+
+### Live telemetry snapshot (`data/telemetry_live.json`)
+
+| metric | value |
+|---|---|
+| live datasets | **26** |
+| total rows | **58,601** |
+| total annotations | **633,820** |
+| total size | **2.81 GB** |
+| latest revision | **2026-W50** |
+| unit catalog value | **$1,744** ($29.76 / 1k rows · $2.75 / 1k annotations) |
+| All-Access Vault | **$199** · **$1,545 savings** vs unit catalog |
+| bundle savings | digital-agents **$491** · physical-ai **$492** · document-ai **$384** |
+| QA | CROSS_PACK_AUDIT **PASS** · 26 packs · 0 overlaps · 0 open erratum · R2 streaming operational |
+
+### Ready for Phase 6 (UI/UX Redesign V2 + Lane C)?
+
+Yes at the data/API layer: `data/telemetry_live.json` is the only number source the Landing/Catalog/Pulse pages need, bundle prices and grant scopes are server-enforced, and the legacy pages are untouched. Remaining before launch: deploy this commit to Pages, then rebuild the HTML/CSS in Phase 6 against the telemetry JSON.
 
 ## Credential blockers found during Phase 1 (must be resolved by the owner)
 

@@ -27,7 +27,7 @@ EXIT_DEP = config.EXIT_DEP
 
 
 def _print_table(rows: list[dict]) -> None:
-    headers = ("SLUG", "ROWS", "ANNOTATIONS", "PRICE", "REVISION", "TASK_TYPE")
+    headers = ("SLUG", "ROWS", "ANNOTATIONS", "PRICE", "REVISION", "TASK_TYPE", "VERTICAL")
     table = [
         (
             str(r.get("slug", "")),
@@ -36,6 +36,7 @@ def _print_table(rows: list[dict]) -> None:
             f"${int(float(r.get('price_usd') or 0))}",
             str(r.get("revision") or "—"),
             str(r.get("task_type") or "—"),
+            str(r.get("vertical") or "—"),
         )
         for r in rows
     ]
@@ -79,6 +80,9 @@ def _merge_catalog(client: DattoClient) -> tuple[list[dict], str]:
         row["domain"] = extra.get("domain") or config.infer_domain(
             str(row.get("slug", "")), str(row.get("task_type", ""))
         )
+        row["vertical"] = extra.get("vertical") or config.infer_vertical(
+            str(row.get("slug", "")), str(row.get("task_type", ""))
+        )
         merged.append(row)
 
     if catalog:
@@ -96,6 +100,8 @@ def _merge_catalog(client: DattoClient) -> tuple[list[dict], str]:
                     "task_type": extra.get("task_type") or "—",
                     "domain": extra.get("domain")
                     or config.infer_domain(slug, str(extra.get("task_type", ""))),
+                    "vertical": extra.get("vertical")
+                    or config.infer_vertical(slug, str(extra.get("task_type", ""))),
                 }
             )
 
@@ -112,6 +118,8 @@ def cmd_list(args) -> int:
 
     if args.domain != "all":
         packs = [p for p in packs if p.get("domain") == args.domain]
+    if getattr(args, "vertical", "all") != "all":
+        packs = [p for p in packs if p.get("vertical") == args.vertical]
     if args.task:
         needle = args.task.lower()
         packs = [p for p in packs if needle in str(p.get("task_type", "")).lower()]
@@ -167,32 +175,111 @@ def cmd_info(args) -> int:
     return EXIT_OK
 
 
+def cmd_bundles(args) -> int:
+    client = DattoClient()
+    try:
+        catalog = client.catalog()
+    except DattoError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_DOWNLOAD
+    prices = {str(d.get("slug")): float(d.get("price_usd") or 0) for d in catalog.get("datasets") or []}
+    bundles = catalog.get("bundles") or []
+    if not bundles and catalog.get("all_access_pass"):
+        bundles = [{"slug": "all-access-pass", **(catalog.get("all_access_pass") or {})}]
+    rows = []
+    for b in bundles:
+        included = [s for s in (b.get("included_slugs") or []) if s in prices]
+        value = sum(prices.get(s, 0) for s in included)
+        price = float(b.get("price_usd") or 0)
+        rows.append(
+            {
+                "slug": b.get("slug"),
+                "title": b.get("title"),
+                "price_usd": price,
+                "pack_count": len(included),
+                "catalog_value_usd": round(value, 2),
+                "savings_usd": round(max(0.0, value - price), 2),
+                "status": b.get("status", "live"),
+            }
+        )
+    if args.json:
+        print(json.dumps(rows, indent=2))
+        return EXIT_OK
+    print(f"{'BUNDLE':32s} {'PACKS':>5s} {'PRICE':>7s} {'VALUE':>8s} {'SAVE':>8s}  STATUS")
+    print("-" * 76)
+    for row in rows:
+        print(f"{str(row['slug']):32s} {row['pack_count']:5d} ${row['price_usd']:6.0f} ${row['catalog_value_usd']:7.0f} ${row['savings_usd']:7.0f}  {row['status']}")
+    print(f"\n{len(rows)} bundle(s) · server-side prices")
+    return EXIT_OK
+
+
 def cmd_pull(args) -> int:
     client = DattoClient()
     grant = args.grant or os.environ.get(config.ENV_GRANT, "")
     out_dir = Path(args.out or ".")
-    try:
-        path = client.download(
-            args.slug,
-            grant,
-            out_dir,
-            skip_verify=args.skip_verify,
-            with_companions=args.with_companions,
-            progress=lambda *a, **k: print(*a, **k),
-        )
-    except IntegrityError as exc:
-        print(f"\nINTEGRITY ERROR: {exc}", file=sys.stderr)
-        return EXIT_FAIL
-    except DattoError as exc:
-        print(f"\nerror: {exc}", file=sys.stderr)
-        return EXIT_DOWNLOAD
+    if getattr(args, "bundle", ""):
+        if args.slug:
+            print("error: pass either a slug or --bundle, not both.", file=sys.stderr)
+            return EXIT_DOWNLOAD
+        bundle_slug = "all-access-pass" if args.bundle == "all-access-vault" else args.bundle
+        try:
+            catalog = client.catalog()
+            bundle = next((b for b in (catalog.get("bundles") or []) if b.get("slug") == bundle_slug), None)
+            if not bundle:
+                print(f"error: unknown bundle '{args.bundle}'.", file=sys.stderr)
+                return EXIT_DOWNLOAD
+            slugs = list(bundle.get("included_slugs") or [])
+        except DattoError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return EXIT_DOWNLOAD
+        if not slugs:
+            print("error: bundle has no included slugs.", file=sys.stderr)
+            return EXIT_DOWNLOAD
+    else:
+        if not args.slug:
+            print("error: pass a slug or --bundle <bundle-slug>.", file=sys.stderr)
+            return EXIT_DOWNLOAD
+        slugs = [args.slug]
 
-    size = path.stat().st_size / 1e6
-    status = "UNVERIFIED (--skip-verify)" if args.skip_verify else "VERIFIED (SHA-256 match)"
-    print(f"\n{status}: {path} ({size:,.1f} MB)")
-    if args.with_companions:
-        print("Companions saved next to the Parquet (README_SCHEMA.md, load_sample.py, checksums.json).")
-    print(f"Next: python -c 'import pandas as pd; print(pd.read_parquet(\"{path.name}\").shape)'")
+    failures = 0
+    integrity_failures = 0
+    for slug in slugs:
+        target = out_dir / f"{slug}.parquet"
+        if target.exists() and not args.skip_verify:
+            expected = client.expected_sha256(slug)
+            if expected:
+                actual, _ = client.stream_sha256(target)
+                if actual == expected:
+                    print(f"= {slug}: already present and SHA-256 matches; skipped")
+                    continue
+        print(f"\n→ {slug}")
+        try:
+            path = client.download(
+                slug,
+                grant,
+                out_dir,
+                skip_verify=args.skip_verify,
+                with_companions=args.with_companions,
+                progress=lambda *a, **k: print(*a, **k),
+            )
+        except IntegrityError as exc:
+            print(f"\nINTEGRITY ERROR: {exc}", file=sys.stderr)
+            failures += 1
+            integrity_failures += 1
+            continue
+        except DattoError as exc:
+            print(f"\nerror: {exc}", file=sys.stderr)
+            failures += 1
+            continue
+        size = path.stat().st_size / 1e6
+        status = "UNVERIFIED (--skip-verify)" if args.skip_verify else "VERIFIED (SHA-256 match)"
+        print(f"\n{status}: {path} ({size:,.1f} MB)")
+
+    if failures:
+        print(f"\n{failures} of {len(slugs)} file(s) failed.", file=sys.stderr)
+        return EXIT_FAIL if integrity_failures else EXIT_DOWNLOAD
+    if len(slugs) > 1:
+        print(f"\nBundle complete: {len(slugs)} pack(s) in {out_dir}")
     return EXIT_OK
 
 
@@ -272,6 +359,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--json", action="store_true")
     p_list.add_argument("--task", default="", help="filter by task type substring (gui_grounding, chart_qa, …)")
     p_list.add_argument("--domain", choices=("digital", "physical", "all"), default="all")
+    p_list.add_argument("--vertical", choices=("digital-agents", "code-cli", "document-ai", "physical-ai", "all"), default="all")
     p_list.set_defaults(func=cmd_list)
 
     p_info = sub.add_parser("info", help="show the manifest of one pack")
@@ -280,12 +368,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_info.set_defaults(func=cmd_info)
 
     p_pull = sub.add_parser("pull", help="download a purchased pack and verify its SHA-256")
-    p_pull.add_argument("slug")
+    p_pull.add_argument("slug", nargs="?", default="")
+    p_pull.add_argument("--bundle", default="", help="pull every live pack in a bundle (all-access-vault, bundle-digital-agents, …)")
     p_pull.add_argument("--grant", default="", help="grant id from checkout (or set DATTO_GRANT_ID)")
     p_pull.add_argument("--out", default=".", help="output directory (default: current)")
     p_pull.add_argument("--skip-verify", action="store_true", help="do not compare against the published hash")
     p_pull.add_argument("--with-companions", action="store_true", help="also save schema card, loader and checksums")
     p_pull.set_defaults(func=cmd_pull)
+
+    p_bundles = sub.add_parser("bundles", help="list active vertical bundles and their savings")
+    p_bundles.add_argument("--json", action="store_true")
+    p_bundles.set_defaults(func=cmd_bundles)
 
     p_val = sub.add_parser("validate", help="check a local Parquet against the Datto schema contract")
     p_val.add_argument("file")

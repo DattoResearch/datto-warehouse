@@ -260,5 +260,17 @@ await test('payment-config exposes paypal_env and never a secret', async () => {
   assert.ok(!JSON.stringify(body).includes('shh'));
 });
 
+await test('bundle receipt lists every unlocked slug and a pull command', () => {
+  const product = { slug: 'bundle-digital-agents', title: 'Digital Agents Bundle', included_slugs: ['a-pack', 'b-pack'] };
+  const text = email.orderReceiptText({ product, grantId: 'grant-123', manifest: null, origin: 'https://datto.test' });
+  assert.ok(text.includes('a-pack'));
+  assert.ok(text.includes('b-pack'));
+  assert.ok(text.includes('datto pull a-pack --grant grant-123'));
+  assert.ok(text.includes('datto pull b-pack --grant grant-123'));
+  const html = email.orderReceiptHtml({ product, grantId: 'grant-123', manifest: null, origin: 'https://datto.test' });
+  assert.ok(html.includes('a-pack'));
+  assert.ok(html.includes('datto pull b-pack --grant grant-123'));
+});
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed === 0 ? 0 : 1);

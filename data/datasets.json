@@ -20,7 +20,37 @@
     ],
     "size_label": "ML-Ready Parquet Bundle \u2022 58,601 rows across 26 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
-    "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
+    "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample",
+    "included_slugs": [
+      "020-modal-obstruction-recovery",
+      "021-form-validation-error-states",
+      "022-cli-error-fix-traces",
+      "023-gui-element-attributes",
+      "024-table-to-json-exact",
+      "025-industrial-panel-gauge-reading",
+      "026-pcb-hardware-defect-grounding",
+      "027-egocentric-affordance-keyframes",
+      "028-retail-shelf-logistics-dense",
+      "architectural-floorplan-blueprint-cv",
+      "botanical-agricultural-leaf-vision",
+      "chart-plot-visual-qa-core",
+      "code-diff-syntax-highlighting-vision",
+      "cookie-consent-modal-traps",
+      "devtools-terminal-ide-grounding",
+      "enterprise-saas-form-flows",
+      "industrial-gauge-meter-telemetry-cv",
+      "invoice-receipt-document-parsing",
+      "medical-lab-prescription-document-ocr",
+      "mobile-app-screen-icon-grounding",
+      "open-document-layout-tables",
+      "retail-shelf-packaging-ocr",
+      "satellite-aerial-landuse-urban-grid",
+      "scientific-diagram-flowchart-parsing",
+      "traffic-road-sign-urban-vision",
+      "web-ui-grounding-core"
+    ],
+    "status": "live",
+    "vertical": "all"
   },
   "datasets": [
     {
@@ -207,7 +237,10 @@
         "callout_count": 1,
         "type": "digital"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "021-form-validation-error-states",
@@ -393,7 +426,10 @@
         "callout_count": 1,
         "type": "digital"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "022-cli-error-fix-traces",
@@ -569,7 +605,10 @@
         "callout_count": 1,
         "type": "digital"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "code-cli",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "023-gui-element-attributes",
@@ -755,7 +794,10 @@
         "callout_count": 1,
         "type": "digital"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "024-table-to-json-exact",
@@ -921,7 +963,10 @@
         "callout_count": 1,
         "type": "digital"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "025-industrial-panel-gauge-reading",
@@ -1102,7 +1147,10 @@
         "callout_count": 1,
         "type": "physical"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "026-pcb-hardware-defect-grounding",
@@ -1283,7 +1331,10 @@
         "callout_count": 1,
         "type": "physical"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "027-egocentric-affordance-keyframes",
@@ -1464,7 +1515,10 @@
         "callout_count": 1,
         "type": "physical"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "028-retail-shelf-logistics-dense",
@@ -1645,7 +1699,10 @@
         "callout_count": 1,
         "type": "physical"
       },
-      "preview_boxes": []
+      "preview_boxes": [],
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "architectural-floorplan-blueprint-cv",
@@ -1686,7 +1743,10 @@
       "size_short": "18.2 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/architectural-floorplan-blueprint-cv-sample",
       "preview_image": "assets/previews/architectural-floorplan-blueprint-cv-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "botanical-agricultural-leaf-vision",
@@ -1727,7 +1787,10 @@
       "size_short": "31.9 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/botanical-agricultural-leaf-vision-sample",
       "preview_image": "assets/previews/botanical-agricultural-leaf-vision-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "chart-plot-visual-qa-core",
@@ -1768,7 +1831,10 @@
       "size_short": "127.6 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/chart-plot-visual-qa-core-sample",
       "preview_image": "assets/previews/chart-plot-visual-qa-core-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "code-diff-syntax-highlighting-vision",
@@ -1809,7 +1875,10 @@
       "size_short": "83.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/015-code-diff-syntax-highlighting-vision-sample",
       "preview_image": "assets/previews/code-diff-syntax-highlighting-vision-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "code-cli",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "cookie-consent-modal-traps",
@@ -1981,7 +2050,10 @@
           ],
           "prompt": "Close the overlay dialog using the top-right dismiss icon"
         }
-      ]
+      ],
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "devtools-terminal-ide-grounding",
@@ -2022,7 +2094,10 @@
       "size_short": "73.4 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/devtools-terminal-ide-grounding-sample",
       "preview_image": "assets/previews/devtools-terminal-ide-grounding-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "code-cli",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "enterprise-saas-form-flows",
@@ -2063,7 +2138,10 @@
       "size_short": "54.8 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/enterprise-saas-form-flows-sample",
       "preview_image": "assets/previews/enterprise-saas-form-flows-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "industrial-gauge-meter-telemetry-cv",
@@ -2104,7 +2182,10 @@
       "size_short": "253.0 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/017-industrial-gauge-meter-telemetry-cv-sample",
       "preview_image": "assets/previews/industrial-gauge-meter-telemetry-cv-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "invoice-receipt-document-parsing",
@@ -2145,7 +2226,10 @@
       "size_short": "196.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
       "preview_image": "assets/previews/invoice-receipt-document-parsing-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "medical-lab-prescription-document-ocr",
@@ -2186,7 +2270,10 @@
       "size_short": "84.9 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
       "preview_image": "assets/previews/medical-lab-prescription-document-ocr-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "mobile-app-screen-icon-grounding",
@@ -2227,7 +2314,10 @@
       "size_short": "52.7 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/mobile-app-screen-icon-grounding-sample",
       "preview_image": "assets/previews/mobile-app-screen-icon-grounding-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "open-document-layout-tables",
@@ -2268,7 +2358,10 @@
       "size_short": "536.5 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/open-document-layout-tables-sample",
       "preview_image": "assets/previews/open-document-layout-tables-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "retail-shelf-packaging-ocr",
@@ -2309,7 +2402,10 @@
       "size_short": "30.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/retail-shelf-packaging-ocr-sample",
       "preview_image": "assets/previews/retail-shelf-packaging-ocr-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "satellite-aerial-landuse-urban-grid",
@@ -2350,7 +2446,10 @@
       "size_short": "265.3 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/019-satellite-aerial-landuse-urban-grid-sample",
       "preview_image": "assets/previews/satellite-aerial-landuse-urban-grid-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "scientific-diagram-flowchart-parsing",
@@ -2391,7 +2490,10 @@
       "size_short": "73.8 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/018-scientific-diagram-flowchart-parsing-sample",
       "preview_image": "assets/previews/scientific-diagram-flowchart-parsing-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "document-ai",
+      "status": "live",
+      "domain": "digital"
     },
     {
       "slug": "traffic-road-sign-urban-vision",
@@ -2432,7 +2534,10 @@
       "size_short": "41.1 MB",
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/traffic-road-sign-urban-vision-sample",
       "preview_image": "assets/previews/traffic-road-sign-urban-vision-preview.webp",
-      "quality_pass": true
+      "quality_pass": true,
+      "vertical": "physical-ai",
+      "status": "live",
+      "domain": "physical"
     },
     {
       "slug": "web-ui-grounding-core",
@@ -2675,7 +2780,112 @@
           ],
           "prompt": "Download the filtered revenue report in CSV format"
         }
-      ]
+      ],
+      "vertical": "digital-agents",
+      "status": "live",
+      "domain": "digital"
+    }
+  ],
+  "bundles": [
+    {
+      "slug": "all-access-pass",
+      "title": "All-Access Vault (All 26 Datasets)",
+      "price_usd": 199,
+      "included_slugs": [
+        "020-modal-obstruction-recovery",
+        "021-form-validation-error-states",
+        "022-cli-error-fix-traces",
+        "023-gui-element-attributes",
+        "024-table-to-json-exact",
+        "025-industrial-panel-gauge-reading",
+        "026-pcb-hardware-defect-grounding",
+        "027-egocentric-affordance-keyframes",
+        "028-retail-shelf-logistics-dense",
+        "architectural-floorplan-blueprint-cv",
+        "botanical-agricultural-leaf-vision",
+        "chart-plot-visual-qa-core",
+        "code-diff-syntax-highlighting-vision",
+        "cookie-consent-modal-traps",
+        "devtools-terminal-ide-grounding",
+        "enterprise-saas-form-flows",
+        "industrial-gauge-meter-telemetry-cv",
+        "invoice-receipt-document-parsing",
+        "medical-lab-prescription-document-ocr",
+        "mobile-app-screen-icon-grounding",
+        "open-document-layout-tables",
+        "retail-shelf-packaging-ocr",
+        "satellite-aerial-landuse-urban-grid",
+        "scientific-diagram-flowchart-parsing",
+        "traffic-road-sign-urban-vision",
+        "web-ui-grounding-core"
+      ],
+      "verticals": [
+        "digital-agents",
+        "code-cli",
+        "document-ai",
+        "physical-ai"
+      ],
+      "status": "live"
+    },
+    {
+      "slug": "bundle-digital-agents",
+      "title": "Digital Agents & Code CLI Bundle",
+      "price_usd": 129,
+      "included_slugs": [
+        "020-modal-obstruction-recovery",
+        "021-form-validation-error-states",
+        "022-cli-error-fix-traces",
+        "023-gui-element-attributes",
+        "code-diff-syntax-highlighting-vision",
+        "cookie-consent-modal-traps",
+        "devtools-terminal-ide-grounding",
+        "enterprise-saas-form-flows",
+        "mobile-app-screen-icon-grounding",
+        "web-ui-grounding-core"
+      ],
+      "verticals": [
+        "digital-agents",
+        "code-cli"
+      ],
+      "status": "live"
+    },
+    {
+      "slug": "bundle-physical-ai",
+      "title": "Physical AI & Industrial Bundle",
+      "price_usd": 129,
+      "included_slugs": [
+        "025-industrial-panel-gauge-reading",
+        "026-pcb-hardware-defect-grounding",
+        "027-egocentric-affordance-keyframes",
+        "028-retail-shelf-logistics-dense",
+        "botanical-agricultural-leaf-vision",
+        "industrial-gauge-meter-telemetry-cv",
+        "retail-shelf-packaging-ocr",
+        "satellite-aerial-landuse-urban-grid",
+        "traffic-road-sign-urban-vision"
+      ],
+      "verticals": [
+        "physical-ai"
+      ],
+      "status": "live"
+    },
+    {
+      "slug": "bundle-document-ai",
+      "title": "Document AI & Table Extraction Bundle",
+      "price_usd": 119,
+      "included_slugs": [
+        "024-table-to-json-exact",
+        "architectural-floorplan-blueprint-cv",
+        "chart-plot-visual-qa-core",
+        "invoice-receipt-document-parsing",
+        "medical-lab-prescription-document-ocr",
+        "open-document-layout-tables",
+        "scientific-diagram-flowchart-parsing"
+      ],
+      "verticals": [
+        "document-ai"
+      ],
+      "status": "live"
     }
   ]
 }

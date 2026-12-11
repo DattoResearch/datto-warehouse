@@ -110,6 +110,7 @@ export function orderReceiptText({ product, grantId, manifest, origin }) {
   const slug = product?.slug || '';
   const title = product?.title || slug;
   const sha = manifest?.sha256 || '(see the dataset manifest)';
+  const included = Array.isArray(product?.included_slugs) ? product.included_slugs : [];
   const lines = [
     `Thanks for buying ${title}.`,
     '',
@@ -118,14 +119,23 @@ export function orderReceiptText({ product, grantId, manifest, origin }) {
     `Size    : ${humanBytes(manifest?.bytes)}`,
     `SHA-256 : ${sha}`,
     '',
-    'Pull it with the Datto CLI:',
-    `  datto pull ${slug} --grant ${grantId}`,
+  ];
+  if (included.length > 1) {
+    lines.push(`This bundle unlocks ${included.length} packs:`);
+    for (const s of included) lines.push(`  - ${s}`);
+    lines.push('', 'Pull any unlocked pack with:');
+    for (const s of included.slice(0, 8)) lines.push(`  datto pull ${s} --grant ${grantId}`);
+    if (included.length > 8) lines.push(`  … plus ${included.length - 8} more (same grant)`);
+  } else {
+    lines.push('Pull it with the Datto CLI:', `  datto pull ${slug} --grant ${grantId}`);
+  }
+  lines.push(
     '',
     `Unlock & download page: ${origin}/checkout.html?slug=${slug}`,
     '',
     'Keep this grant private. It unlocks up to 12 downloads for 7 days.',
-    'If the SHA-256 does not match, stop and reply to this email — nothing is charged twice.',
-  ];
+    'If the SHA-256 does not match, stop and reply to this email — nothing is charged twice.'
+  );
   return lines.join('\n');
 }
 
@@ -136,6 +146,13 @@ export function orderReceiptHtml({ product, grantId, manifest, origin }) {
   const sha = escapeHtml(manifest?.sha256 || '(see the dataset manifest)');
   const size = escapeHtml(humanBytes(manifest?.bytes));
   const link = `${escapeHtml(origin)}/checkout.html?slug=${encodeURIComponent(product?.slug || '')}`;
+  const included = Array.isArray(product?.included_slugs) ? product.included_slugs : [];
+  const bundleBlock = included.length > 1
+    ? `<p style="margin:20px 0 8px;color:#b9c0d0">This bundle unlocks <strong>${included.length} packs</strong>:</p><ul style="margin:0 0 20px 18px;padding:0;color:#b9c0d0;font-size:13px;line-height:1.8">${included.map((s) => `<li><code>${escapeHtml(s)}</code></li>`).join('')}</ul>`
+    : '';
+  const pullCommands = included.length > 1
+    ? included.slice(0, 8).map((s) => `datto pull ${s} --grant ${grant}`).join('\n')
+    : `datto pull ${slug} --grant ${grant}`;
   return `<!doctype html>
 <html><body style="margin:0;background:#0b0d12;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e7e9ee">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0d12;padding:28px 12px">
@@ -152,7 +169,8 @@ export function orderReceiptHtml({ product, grantId, manifest, origin }) {
             <tr><td style="color:#8b93a7;padding:4px 0">SHA-256</td><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all">${sha}</td></tr>
           </table>
           <p style="margin:20px 0 8px;color:#b9c0d0">Pull and verify it:</p>
-          <pre style="margin:0 0 20px;padding:14px;background:#0b0d12;border:1px solid #232838;border-radius:10px;overflow:auto;font-size:13px"><code>datto pull ${slug} --grant ${grant}</code></pre>
+          <pre style="margin:0 0 20px;padding:14px;background:#0b0d12;border:1px solid #232838;border-radius:10px;overflow:auto;font-size:13px"><code>${escapeHtml(pullCommands)}</code></pre>
+          ${bundleBlock}
           <p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;background:#6d8cff;color:#070a12;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">Open Unlock &amp; Download</a></p>
           <p style="margin:0;color:#8b93a7;font-size:12px;line-height:1.6">Keep this grant private. It unlocks up to 12 downloads for 7 days. If the SHA-256 does not match, stop and reply to this email — nothing is charged twice.</p>
         </td></tr>

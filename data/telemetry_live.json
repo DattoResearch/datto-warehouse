@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11T11:56:52+00:00",
+  "latest_revision": "2026-W50",
+  "total_live_datasets": 26,
+  "total_rows": 58601,
+  "total_annotations": 633820,
+  "total_bytes": 2811044608,
+  "total_bytes_human": "2.81 GB",
+  "breakdown_by_vertical": {
+    "digital-agents": {
+      "packs": 7,
+      "rows": 7986,
+      "annotations": 75966,
+      "bytes": 277478894
+    },
+    "code-cli": {
+      "packs": 3,
+      "rows": 7563,
+      "annotations": 182918,
+      "bytes": 200629677
+    },
+    "document-ai": {
+      "packs": 7,
+      "rows": 32355,
+      "annotations": 291589,
+      "bytes": 1130796759
+    },
+    "physical-ai": {
+      "packs": 9,
+      "rows": 10697,
+      "annotations": 83347,
+      "bytes": 1202139278
+    }
+  },
+  "pricing_metrics": {
+    "unit": {
+      "catalog_value_usd": 1744.0,
+      "average_pack_price_usd": 67.08,
+      "price_per_1k_rows": 29.76,
+      "price_per_1k_annotations": 2.75
+    },
+    "all_access_vault": {
+      "slug": "all-access-pass",
+      "title": "All-Access Vault (All 26 Datasets)",
+      "price_usd": 199.0,
+      "pack_count": 26,
+      "included_slugs": [
+        "020-modal-obstruction-recovery",
+        "021-form-validation-error-states",
+        "022-cli-error-fix-traces",
+        "023-gui-element-attributes",
+        "024-table-to-json-exact",
+        "025-industrial-panel-gauge-reading",
+        "026-pcb-hardware-defect-grounding",
+        "027-egocentric-affordance-keyframes",
+        "028-retail-shelf-logistics-dense",
+        "architectural-floorplan-blueprint-cv",
+        "botanical-agricultural-leaf-vision",
+        "chart-plot-visual-qa-core",
+        "code-diff-syntax-highlighting-vision",
+        "cookie-consent-modal-traps",
+        "devtools-terminal-ide-grounding",
+        "enterprise-saas-form-flows",
+        "industrial-gauge-meter-telemetry-cv",
+        "invoice-receipt-document-parsing",
+        "medical-lab-prescription-document-ocr",
+        "mobile-app-screen-icon-grounding",
+        "open-document-layout-tables",
+        "retail-shelf-packaging-ocr",
+        "satellite-aerial-landuse-urban-grid",
+        "scientific-diagram-flowchart-parsing",
+        "traffic-road-sign-urban-vision",
+        "web-ui-grounding-core"
+      ],
+      "catalog_value_usd": 1744.0,
+      "savings_usd": 1545.0,
+      "price_per_1k_rows": 3.4,
+      "price_per_1k_annotations": 0.31,
+      "status": "live"
+    },
+    "bundles": [
+      {
+        "slug": "all-access-pass",
+        "title": "All-Access Vault (All 26 Datasets)",
+        "price_usd": 199.0,
+        "pack_count": 26,
+        "included_slugs": [
+          "020-modal-obstruction-recovery",
+          "021-form-validation-error-states",
+          "022-cli-error-fix-traces",
+          "023-gui-element-attributes",
+          "024-table-to-json-exact",
+          "025-industrial-panel-gauge-reading",
+          "026-pcb-hardware-defect-grounding",
+          "027-egocentric-affordance-keyframes",
+          "028-retail-shelf-logistics-dense",
+          "architectural-floorplan-blueprint-cv",
+          "botanical-agricultural-leaf-vision",
+          "chart-plot-visual-qa-core",
+          "code-diff-syntax-highlighting-vision",
+          "cookie-consent-modal-traps",
+          "devtools-terminal-ide-grounding",
+          "enterprise-saas-form-flows",
+          "industrial-gauge-meter-telemetry-cv",
+          "invoice-receipt-document-parsing",
+          "medical-lab-prescription-document-ocr",
+          "mobile-app-screen-icon-grounding",
+          "open-document-layout-tables",
+          "retail-shelf-packaging-ocr",
+          "satellite-aerial-landuse-urban-grid",
+          "scientific-diagram-flowchart-parsing",
+          "traffic-road-sign-urban-vision",
+          "web-ui-grounding-core"
+        ],
+        "catalog_value_usd": 1744.0,
+        "savings_usd": 1545.0,
+        "price_per_1k_rows": 3.4,
+        "price_per_1k_annotations": 0.31,
+        "status": "live"
+      },
+      {
+        "slug": "bundle-digital-agents",
+        "title": "Digital Agents & Code CLI Bundle",
+        "price_usd": 129.0,
+        "pack_count": 10,
+        "included_slugs": [
+          "020-modal-obstruction-recovery",
+          "021-form-validation-error-states",
+          "022-cli-error-fix-traces",
+          "023-gui-element-attributes",
+          "code-diff-syntax-highlighting-vision",
+          "cookie-consent-modal-traps",
+          "devtools-terminal-ide-grounding",
+          "enterprise-saas-form-flows",
+          "mobile-app-screen-icon-grounding",
+          "web-ui-grounding-core"
+        ],
+        "catalog_value_usd": 620.0,
+        "savings_usd": 491.0,
+        "price_per_1k_rows": 8.3,
+        "price_per_1k_annotations": 0.5,
+        "status": "live"
+      },
+      {
+        "slug": "bundle-physical-ai",
+        "title": "Physical AI & Industrial Bundle",
+        "price_usd": 129.0,
+        "pack_count": 9,
+        "included_slugs": [
+          "025-industrial-panel-gauge-reading",
+          "026-pcb-hardware-defect-grounding",
+          "027-egocentric-affordance-keyframes",
+          "028-retail-shelf-logistics-dense",
+          "botanical-agricultural-leaf-vision",
+          "industrial-gauge-meter-telemetry-cv",
+          "retail-shelf-packaging-ocr",
+          "satellite-aerial-landuse-urban-grid",
+          "traffic-road-sign-urban-vision"
+        ],
+        "catalog_value_usd": 621.0,
+        "savings_usd": 492.0,
+        "price_per_1k_rows": 12.06,
+        "price_per_1k_annotations": 1.55,
+        "status": "live"
+      },
+      {
+        "slug": "bundle-document-ai",
+        "title": "Document AI & Table Extraction Bundle",
+        "price_usd": 119.0,
+        "pack_count": 7,
+        "included_slugs": [
+          "024-table-to-json-exact",
+          "architectural-floorplan-blueprint-cv",
+          "chart-plot-visual-qa-core",
+          "invoice-receipt-document-parsing",
+          "medical-lab-prescription-document-ocr",
+          "open-document-layout-tables",
+          "scientific-diagram-flowchart-parsing"
+        ],
+        "catalog_value_usd": 503.0,
+        "savings_usd": 384.0,
+        "price_per_1k_rows": 3.68,
+        "price_per_1k_annotations": 0.41,
+        "status": "live"
+      }
+    ]
+  },
+  "qa_status": {
+    "cross_pack_audit": "PASS",
+    "cross_pack_packs": 26,
+    "cross_pack_overlaps": {
+      "identical_packs": 0,
+      "duplicate_sample_ids": 0,
+      "duplicate_preview_images": 0,
+      "shared_source_urls": 0,
+      "cross_split_source_urls": 0
+    },
+    "erratum_open": 0,
+    "erratum_patched": 0,
+    "erratum_verified": 0,
+    "r2_streaming": "operational"
+  },
+  "validation": {
+    "status": "PASS",
+    "findings": [],
+    "catalog_live_slugs": 27
+  },
+  "source_files": [
+    "data/datasets.json",
+    "data/companions_index.json",
+    "data/CROSS_PACK_AUDIT.json",
+    "data/erratum.json",
+    "CHANGELOG.md",
+    "functions/_lib/catalog.js"
+  ]
+}

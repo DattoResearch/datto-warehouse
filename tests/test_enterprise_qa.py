@@ -12,6 +12,7 @@ import pyarrow.parquet as pq
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools" / "eval"))
 sys.path.insert(0, str(REPO / "tools" / "qa_enterprise"))
+sys.path.insert(0, str(REPO / "tools"))
 
 import cross_pack_dedupe  # noqa: E402
 import eval_cli_traces  # noqa: E402
@@ -19,6 +20,7 @@ import eval_document_table  # noqa: E402
 import eval_grounding  # noqa: E402
 import hard_negative_auditor  # noqa: E402
 import log_erratum  # noqa: E402
+import sync_catalog_telemetry  # noqa: E402
 
 
 def write_parquet(path: Path, rows: list[dict], columns: dict[str, pa.DataType]):
@@ -170,6 +172,45 @@ class ErratumTest(unittest.TestCase):
             data = json.loads((root / "data" / "erratum.json").read_text())
             self.assertEqual(data["entries"][0]["status"], "PATCHED")
             self.assertIn("Erratum", (root / "ERRATUM_LOG.md").read_text())
+
+
+class TelemetryTest(unittest.TestCase):
+    def test_build_and_cross_validation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "data").mkdir()
+            (root / "functions" / "_lib").mkdir(parents=True)
+            datasets = {
+                "datasets": [
+                    {"slug": "a", "title": "A", "price_usd": 10, "rows_count": 100, "annotated_count": 50, "vertical": "digital-agents", "status": "live"},
+                    {"slug": "b", "title": "B", "price_usd": 20, "rows_count": 200, "annotated_count": 100, "vertical": "physical-ai", "status": "live"},
+                ],
+                "bundles": [
+                    {"slug": "all-access-pass", "title": "All", "price_usd": 25, "included_slugs": ["a", "b"], "status": "live"},
+                ],
+            }
+            (root / "data/datasets.json").write_text(json.dumps(datasets), encoding="utf-8")
+            (root / "data/companions_index.json").write_text(
+                json.dumps([
+                    {"slug": "a", "rows": 100, "annotations": 50, "bytes": 1000, "revision": "2026-W50"},
+                    {"slug": "b", "rows": 200, "annotations": 100, "bytes": 2000, "revision": "2026-W50"},
+                ]),
+                encoding="utf-8",
+            )
+            (root / "data/CROSS_PACK_AUDIT.json").write_text(json.dumps({"status": "PASS", "packs_audited": 2, "counts": {}}), encoding="utf-8")
+            (root / "data/erratum.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+            (root / "CHANGELOG.md").write_text("2026-W50\n", encoding="utf-8")
+            catalog = 'export const DATASETS = Object.freeze({\n  "a": { priceUsd: 10 },\n  "b": { priceUsd: 20 },\n  "all-access-pass": { priceUsd: 25 },\n});\nexport const BUNDLES = Object.freeze({\n});\n'
+            (root / "functions/_lib/catalog.js").write_text(catalog, encoding="utf-8")
+            report = sync_catalog_telemetry.build(root)
+            self.assertEqual(report["validation"]["status"], "PASS")
+            self.assertEqual(report["total_rows"], 300)
+            self.assertEqual(report["total_annotations"], 150)
+            self.assertEqual(report["latest_revision"], "2026-W50")
+            self.assertEqual(report["breakdown_by_vertical"]["physical-ai"]["packs"], 1)
+            # Missing companion row must fail the cross-validation.
+            (root / "data/companions_index.json").write_text(json.dumps([{"slug": "a", "rows": 100, "annotations": 50}]), encoding="utf-8")
+            self.assertEqual(sync_catalog_telemetry.build(root)["validation"]["status"], "FAIL")
 
 
 if __name__ == "__main__":

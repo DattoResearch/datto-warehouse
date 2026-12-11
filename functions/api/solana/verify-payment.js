@@ -2,7 +2,7 @@
  * POST /api/solana/verify-payment  { signature, slug }
  * Verifies the on-chain SPL transfer, then issues a download grant (anti-replay via KV).
  */
-import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
+import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs, includedSlugs, isBundle, isPurchasable } from '../../_lib/catalog.js';
 import { verifySplTransfer } from '../../_lib/solana.js';
 import { claimReplayKey, createGrant, kvAvailable } from '../../_lib/grants.js';
 import { SIGNATURE_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
@@ -20,6 +20,7 @@ export async function onRequestPost({ request, env }) {
 
   const product = getProduct(rawSlug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
 
   const verified = await verifySplTransfer({ env, signature, expectedPriceUsd: product.priceUsd });
   if (!verified.ok) return errorResponse(verified.error, verified.status || 403);
@@ -41,7 +42,8 @@ export async function onRequestPost({ request, env }) {
 
   // A transfer worth at least the All-Access price unlocks every dataset.
   const worthBundle = verified.received + 1e-9 >= Number(getProduct(ALL_ACCESS_SLUG).priceUsd);
-  const allAccess = product.slug === ALL_ACCESS_SLUG || worthBundle;
+  const allAccess = product.slug === ALL_ACCESS_SLUG || product.all_access === true || worthBundle;
+  const coveredSlugs = allAccess ? allDatasetSlugs() : includedSlugs(product);
 
   // Atomic single-use claim: only one concurrent request may turn this signature into a grant.
   const claim = await claimReplayKey(env, replayKey, {
@@ -53,7 +55,7 @@ export async function onRequestPost({ request, env }) {
   if (!claim.won) return errorResponse('signature_already_redeemed', 409);
 
   const grant = await createGrant(env, {
-    slugs: allAccess ? allDatasetSlugs() : [product.slug],
+    slugs: coveredSlugs,
     method: 'solana',
     ref: sig,
     amountUsd: verified.received,
@@ -84,6 +86,8 @@ export async function onRequestPost({ request, env }) {
     received: verified.received,
     token: verified.token,
     signature: sig,
-    download_count: allAccess ? allDatasetSlugs().length : 1,
+    bundle: isBundle(product),
+    bundle_slug_count: isBundle(product) ? coveredSlugs.length : 0,
+    download_count: coveredSlugs.length,
   });
 }

@@ -4,7 +4,7 @@
  * Captures a PayPal order and only then issues a download grant. Everything that decides
  * money or entitlement is read back from PayPal's own capture response — never from the client.
  */
-import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, jsonResponse } from '../../_lib/catalog.js';
+import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, includedSlugs, isBundle, isPurchasable, jsonResponse } from '../../_lib/catalog.js';
 import { fireAndForget, sendOrderReceipt } from '../../_lib/email_brevo.js';
 import { createGrant, kvAvailable } from '../../_lib/grants.js';
 import { amountMatches, paypalAccessToken, paypalBase, paypalConfigured } from '../../_lib/paypal.js';
@@ -23,6 +23,7 @@ export async function onRequestPost({ request, env, ctx }) {
 
   const product = getProduct(rawSlug);
   if (!product) return errorResponse('unknown_slug', 404);
+  if (!isPurchasable(product)) return errorResponse('product_not_available', 404);
 
   const auth = await paypalAccessToken(env);
   if (!auth.ok) return errorResponse('paypal_unavailable', auth.status || 502);
@@ -67,9 +68,10 @@ export async function onRequestPost({ request, env, ctx }) {
     }
   }
 
-  const allAccess = product.slug === ALL_ACCESS_SLUG;
+  const allAccess = product.slug === ALL_ACCESS_SLUG || product.all_access === true;
+  const coveredSlugs = allAccess ? allDatasetSlugs() : includedSlugs(product);
   const grant = await createGrant(env, {
-    slugs: allAccess ? allDatasetSlugs() : [product.slug],
+    slugs: coveredSlugs,
     method: 'paypal',
     ref: rawOrderId,
     amountUsd: Number(product.priceUsd),
@@ -102,7 +104,9 @@ export async function onRequestPost({ request, env, ctx }) {
     slug: product.slug,
     grant_id: grant.grantId,
     all_access: allAccess,
-    download_count: allAccess ? allDatasetSlugs().length : 1,
+    bundle: isBundle(product),
+    bundle_slug_count: isBundle(product) ? coveredSlugs.length : 0,
+    download_count: coveredSlugs.length,
     amount_usd: Number(product.priceUsd),
   });
 }
