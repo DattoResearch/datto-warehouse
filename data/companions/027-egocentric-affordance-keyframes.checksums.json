@@ -1,0 +1,14 @@
+{
+  "slug": "027-egocentric-affordance-keyframes",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T11:23:22+00:00",
+  "files": [
+    {
+      "name": "027-egocentric-affordance-keyframes.parquet",
+      "bytes": 82402013,
+      "sha256": "79849901d7db45fd080e2e5019287c3aa9fa2b8900d929d36922ca8ab86a9c69"
+    }
+  ],
+  "how_to_verify": "sha256sum 027-egocentric-affordance-keyframes.parquet  # must equal files[0].sha256"
+}

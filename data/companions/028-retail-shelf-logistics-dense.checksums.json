@@ -1,0 +1,14 @@
+{
+  "slug": "028-retail-shelf-logistics-dense",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T11:23:25+00:00",
+  "files": [
+    {
+      "name": "028-retail-shelf-logistics-dense.parquet",
+      "bytes": 208230631,
+      "sha256": "961c2efd7ae5880635f0b3b5c3a16f082a1692287f64bf3565fe5fa284a8f4cf"
+    }
+  ],
+  "how_to_verify": "sha256sum 028-retail-shelf-logistics-dense.parquet  # must equal files[0].sha256"
+}

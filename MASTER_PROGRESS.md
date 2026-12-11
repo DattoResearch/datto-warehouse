@@ -13,13 +13,14 @@ Live site: https://datto-warehouse.pages.dev
 | 0 | Production baseline: 17 packs, R2, PayPal/Solana checkout, security hardening, companions, CLI v1 | **DONE** (pre-existing) |
 | 1 | Scale-ready foundation: `important.env` infra, Brevo receipts, PayPal env guard, CLI v2, factory v2, cloud workers, QA suites | **DONE** (with credential blockers below) |
 | 2 | Mass production Digital mini-packs 020–024 | **DONE** — 5/5 published to R2 + HF, catalog 22 |
-| 3 | Physical AI mini-packs (shelf / gauge / logistics) | TODO |
-| 4 | UI/UX Redesign V2 (the only phase allowed to touch legacy HTML/CSS) | TODO |
-| 5 | Catalog + pricing refresh for the new packs | TODO |
-| 6 | Buyer docs / eval starters for every new pack | TODO |
-| 7 | Scale QA sweep + revision bump | TODO |
-| 8 | Final security re-audit and load test | TODO |
-| 9 | Launch / handoff | TODO |
+| 3 | Physical AI packs 025–028 (industrial gauge, PCB defects, egocentric affordance, retail shelf) | **DONE** — 4/4 published to R2 + HF, catalog 26 |
+| 4 | Enterprise QA: benchmark evals, cross-pack dedupe, hard-negative audit, QUALITY_REPORT v2, ERRATUM log | **DONE** |
+| 5 | UI/UX Redesign V2 (the only phase allowed to touch legacy HTML/CSS) | TODO |
+| 6 | Catalog + pricing refresh for the new packs | **DONE** — 26 packs, bundle $199 unchanged |
+| 7 | Buyer docs / eval starters for every new pack | TODO |
+| 8 | Scale QA sweep + revision bump | **DONE** — CROSS_PACK_AUDIT PASS, audit_zero_disk 26/26 |
+| 9 | Final security re-audit and load test | TODO |
+| 10 | Launch / handoff | TODO |
 
 ## Phase 1 checklist
 
@@ -98,6 +99,48 @@ Catalog now: **22 packs · 53,537 rows · 550,473 annotations**.
 > the account-scoped token from `Important.env`. Prices of the 17 legacy packs and the
 > `$199` bundle are unchanged.
 
+## Phase 3 checklist — Physical AI packs 025–028
+
+### Batch 3A
+- [x] `025-industrial-panel-gauge-reading` — 1,464 rows / 4,259 annotations, Apache-2.0 synthetic simulator gauges, 266 glare/off hard negatives (18.2%).
+- [x] `026-pcb-hardware-defect-grounding` — 1,200 rows / 5,300 annotations, 1,020 CC-BY-4.0 defect tiles + 180 clean-board hard negatives (15%).
+
+### Batch 3B
+- [x] `027-egocentric-affordance-keyframes` — 1,200 rows / 1,788 hand boxes, Apache-2.0 real factory egocentric frames, MediaPipe hand pre-labels.
+- [x] `028-retail-shelf-logistics-dense` — 1,200 rows / 72,000 boxes, CC-BY-4.0 real Polish store shelves, dense SKU detection.
+
+### Pipeline and guards
+- [x] `tools/generators/physical/` with `gauge.py`, `pcb.py`, `egocentric.py`, `shelf.py`, `SOURCES_AUDIT.md`.
+- [x] Per-row `source_url` + `capture_source_license`; `LICENSE_AUDIT.csv` now has one line per sample.
+- [x] Union-find perceptual clustering for PCB tiles and shelf shots; no near-duplicate split leakage.
+- [x] Zero-disk: source images streamed one at a time; 027 reads Parquet by HTTP range; 028 streams the 223 MB annotation index to temp and deletes it.
+- [x] `physical_offload.py` is the ready Colab/Kaggle runner; local streaming was used for this run.
+- [x] Companions rebuilt **26/26**, catalog `data/datasets.json` + `catalog.js` **26 packs**, bundle stays **$199**.
+
+### Phase 3 pack totals
+
+| pack | rows | annotations | splits (train/val/test) | SHA-256 (16) |
+|---|---:|---:|---|---|
+| 025-industrial-panel-gauge-reading | 1,464 | 4,259 | 1213 / 110 / 141 | `3aba7fe8aea52f1c` |
+| 026-pcb-hardware-defect-grounding | 1,200 | 5,300 | 723 / 186 / 291 | `5fa4cb47132a75f3` |
+| 027-egocentric-affordance-keyframes | 1,200 | 1,788 | 960 / 130 / 110 | `79849901d7db45fd` |
+| 028-retail-shelf-logistics-dense | 1,200 | 72,000 | 997 / 98 / 105 | `961c2efd7ae58806` |
+| **total** | **5,064** | **83,347** | | |
+
+Catalog now: **26 packs · 58,601 rows · 633,820 annotations**.
+
+## Phase 4 checklist — Enterprise QA
+
+- [x] `tools/eval/eval_grounding.py` — Point-in-BBox, IoU@0.5/0.75, 0–1000 sanity, `--self-check` and `--gt/--preds`.
+- [x] `tools/eval/eval_document_table.py` — cell JSON, row/col consistency, exact cell/table match.
+- [x] `tools/eval/eval_cli_traces.py` — exit-code contract, dangerous-command scan, exact fix match.
+- [x] `tools/eval/README.md` — 3-line buyer/internal quickstart.
+- [x] `tools/qa_enterprise/cross_pack_dedupe.py` — 26 packs, 520 preview rows, **PASS**, 0 overlap.
+- [x] `tools/qa_enterprise/hard_negative_auditor.py` — streams `is_negative`/`ui_state`/`meta_json` from R2 with 8 MB read-ahead.
+- [x] `tools/qa_enterprise/upgrade_quality_reports.py` — **26/26** reports now `schema_version: "2.0"` with gates summary, split distribution, hard-negative ratio, coordinate contract, license status, evaluator mapping.
+- [x] `ERRATUM_LOG.md` + `data/erratum.json` + `tools/qa_enterprise/log_erratum.py`; empty log is honest (no buyer reports yet).
+- [x] `tests/test_enterprise_qa.py` — **8/8 PASS**.
+
 ## Files added in Phase 2
 
 ```
@@ -148,22 +191,23 @@ legacy HTML/CSS were **not** modified.
 ## Verification snapshot
 
 <!-- VERIFICATION_SNAPSHOT_START -->
-### Latest verification snapshot — 2026-12-11T08:20:52+00:00
+### Latest verification snapshot — 2026-12-11T11:39:06+00:00
 
-Commit: `0aab2f4`
+Commit: `b97a44f`
 
 | suite | passed | failed | status |
 |---|---:|---:|---|
-| `test_cli_datto_data.py` | 28 | 0 | PASS |
+| `test_enterprise_qa.py` | 8 | 0 | PASS |
 | `test_factory_v2.py` | 17 | 0 | PASS |
-| `test_brevo_email.mjs` | 11 | 0 | PASS |
+| `test_cli_datto_data.py` | 28 | 0 | PASS |
 | `test_security_redteam.mjs (local + live)` | 11 | 0 | PASS |
 | `test_v5_payments.mjs` | 30 | 0 | PASS |
 | `test_v4_suite.mjs` | 19 | 0 | PASS |
-| `audit_zero_disk.py (datasets)` | 22 | 0 | PASS |
-| `datto validate (5 public samples)` | 5 | 0 | PASS |
+| `test_brevo_email.mjs` | 11 | 0 | PASS |
+| `audit_zero_disk.py (datasets)` | 26 | 0 | PASS |
+| `eval self-check (7 samples)` | 7 | 0 | PASS |
 
-qa_live.py: 62 pages, problems=0; checkout live probe HTTP 200 on www.paypal.com. Live datasets.json=22. All five Phase 2 packs 5/5 QA gates. See pack totals above.
+CROSS_PACK_AUDIT.json: PASS, 26 packs / 520 preview rows / 0 overlap. HARD_NEGATIVE_AUDIT.json: WARN, 24 applicable packs, 20 need more negatives next cycle; 025/026 pass (18.2%/15%). QUALITY_REPORT v2: 26/26. qa_live.py: 70 pages, problems=0; checkout PayPal live HTTP 200. datto list --domain physical: 9 packs (4 new).
 <!-- VERIFICATION_SNAPSHOT_END -->
 
 ## Credential blockers found during Phase 1 (must be resolved by the owner)

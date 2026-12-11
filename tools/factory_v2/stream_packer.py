@@ -124,13 +124,24 @@ def _read_image(rec: dict, base_dir: Path) -> bytes | None:
 
 
 def normalize_record(rec: dict, *, slug: str, profile: str, ordinal: int, base_dir: Path) -> dict | None:
-    raw = _read_image(rec, base_dir)
-    if not raw:
-        return None
-    try:
-        webp, width, height = encode_webp(raw)
-    except Exception:
-        return None
+    pre = rec.get("image_webp")
+    if isinstance(pre, (bytes, bytearray)):
+        webp = bytes(pre)
+        try:
+            from PIL import Image
+
+            im = Image.open(io.BytesIO(webp))
+            width, height = im.size
+        except Exception:
+            return None
+    else:
+        raw = _read_image(rec, base_dir)
+        if not raw:
+            return None
+        try:
+            webp, width, height = encode_webp(raw)
+        except Exception:
+            return None
     sid = str(rec.get("sample_id") or f"{slug}_{ordinal:06d}")
     anns = rec.get("annotations") or []
     if not isinstance(anns, list):

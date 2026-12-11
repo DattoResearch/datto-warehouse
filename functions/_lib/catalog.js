@@ -12,6 +12,10 @@ export const DATASETS = Object.freeze({
   "022-cli-error-fix-traces": { priceUsd: 49, title: "CLI Error → Fix Traces (Verified Exit Codes)", rows: 1560, annotations: 0 },
   "023-gui-element-attributes": { priceUsd: 59, title: "GUI Element Attributes (Role, ARIA, Text & Coordinates)", rows: 1200, annotations: 4800 },
   "024-table-to-json-exact": { priceUsd: 59, title: "Table to JSON Exact (Cells, Text & Coordinates)", rows: 1000, annotations: 29200 },
+  "025-industrial-panel-gauge-reading": { priceUsd: 69, title: "Industrial Panel & Gauge Reading", rows: 1464, annotations: 4259 },
+  "026-pcb-hardware-defect-grounding": { priceUsd: 69, title: "PCB Hardware Defect Grounding", rows: 1200, annotations: 5300 },
+  "027-egocentric-affordance-keyframes": { priceUsd: 79, title: "Egocentric Affordance Keyframes", rows: 1200, annotations: 1788 },
+  "028-retail-shelf-logistics-dense": { priceUsd: 69, title: "Retail Shelf & Logistics Dense Detection", rows: 1200, annotations: 72000 },
   "architectural-floorplan-blueprint-cv": { priceUsd: 79, title: "Architectural Floorplans & Blueprints (CC0/CC-BY)", rows: 257, annotations: 0 },
   "botanical-agricultural-leaf-vision": { priceUsd: 49, title: "Botanical & Agricultural Leaf Vision (CC0/CC-BY)", rows: 738, annotations: 0 },
   "chart-plot-visual-qa-core": { priceUsd: 59, title: "Chart & Plot Visual QA Core (Grounded Tables)", rows: 10000, annotations: 33335 },
@@ -29,7 +33,7 @@ export const DATASETS = Object.freeze({
   "scientific-diagram-flowchart-parsing": { priceUsd: 79, title: "Scientific Diagrams & Flowchart Parsing", rows: 5040, annotations: 47040 },
   "traffic-road-sign-urban-vision": { priceUsd: 69, title: "Traffic Signs & Urban Street Scenes (CC0/CC-BY)", rows: 330, annotations: 0 },
   "web-ui-grounding-core": { priceUsd: 79, title: "Web UI Grounding Core (Desktop & Mobile)", rows: 1203, annotations: 33946 },
-  "all-access-pass": { priceUsd: 199, title: "All-Access Pass - 22 Datasets", rows: 0, annotations: 0 },
+  "all-access-pass": { priceUsd: 199, title: "All-Access Pass - 26 Datasets", rows: 0, annotations: 0 },
 });
 
 export const SOLANA_MINTS = Object.freeze({

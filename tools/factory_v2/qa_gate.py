@@ -125,6 +125,10 @@ class QAReport:
     generated_at: str
     license_summary: str = ""
     artifacts: dict[str, str] = field(default_factory=dict)
+    split_distribution: dict[str, int] = field(default_factory=dict)
+    hard_negative_ratio: float = 0.0
+    coordinate_contract: str = ""
+    evaluator_ready: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -144,7 +148,10 @@ class QAReport:
 
     def quality_report(self) -> dict:
         findings = [f for gate in self.gates for f in gate.findings]
+        gate2 = next((g for g in self.gates if g.gate == 2), None)
+        gate4 = next((g for g in self.gates if g.gate == 4), None)
         return {
+            "schema_version": "2.0",
             "slug": self.slug,
             "profile": self.profile,
             "rows": self.rows,
@@ -152,6 +159,15 @@ class QAReport:
             "generated_at": self.generated_at,
             "license_summary": self.license_summary,
             "gates": {g.name: {"ok": g.ok, "findings": g.findings} for g in self.gates},
+            "gates_summary": {f"gate_{g.gate}_{g.name}": g.ok for g in self.gates},
+            "split_distribution": self.split_distribution,
+            "hard_negative_ratio": self.hard_negative_ratio,
+            "coordinate_contract": {
+                "system": "0-1000",
+                "status": "N/A" if self.profile == "digital_cli_trace_v1" else ("VERIFIED" if gate2 and gate2.ok else "FAILED"),
+            },
+            "license_audit_status": "COMMERCIAL_ALLOWLIST_VERIFIED" if gate4 and gate4.ok else "FAILED",
+            "evaluator_ready": self.evaluator_ready,
             "stats": {g.name: g.stats for g in self.gates},
             "findings": findings,
         }
@@ -516,7 +532,7 @@ def gate_license(src: _Source, profile: str, batch_size: int = 1000) -> GateResu
     )
 
 
-def write_artifacts(report: QAReport, artifacts_dir: str | Path) -> dict[str, str]:
+def write_artifacts(report: QAReport, artifacts_dir: str | Path, src: Any | None = None) -> dict[str, str]:
     out = Path(artifacts_dir)
     out.mkdir(parents=True, exist_ok=True)
     quality_path = out / "QUALITY_REPORT.json"
@@ -526,14 +542,71 @@ def write_artifacts(report: QAReport, artifacts_dir: str | Path) -> dict[str, st
     audit_path = out / "LICENSE_AUDIT.csv"
     with audit_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["license", "source_host", "items", "attribution_sample"])
-        if license_gate:
-            for key, items in sorted(license_gate.stats.get("by_source", {}).items()):
-                lic, _, host = key.partition("|")
-                writer.writerow([lic, host, items, license_gate.stats.get("attribution_sample", {}).get(lic, "")])
+        if src is not None:
+            # Per-row provenance is mandatory for physical packs: source_url,
+            # license, capture licence and attribution travel with every sample.
+            writer.writerow(["sample_id", "source_url", "license", "capture_source_license", "attribution"])
+            cols = [c for c in ("sample_id", "source_url", "license", "capture_source_license", "attribution") if c in set(src.names())]
+            if cols:
+                for batch in src.batches(1000, cols):
+                    data = batch.to_pydict()
+                    n = batch.num_rows
+                    for i in range(n):
+                        writer.writerow([data.get(c, [""] * n)[i] or "" for c in cols])
         else:
-            writer.writerow(["", "", 0, ""])
+            writer.writerow(["license", "source_host", "items", "attribution_sample"])
+            if license_gate:
+                for key, items in sorted(license_gate.stats.get("by_source", {}).items()):
+                    lic, _, host = key.partition("|")
+                    writer.writerow([lic, host, items, license_gate.stats.get("attribution_sample", {}).get(lic, "")])
+            else:
+                writer.writerow(["", "", 0, ""])
     return {"quality_report": str(quality_path), "license_audit": str(audit_path)}
+
+
+def _profile_stats(src: _Source, profile: str) -> dict:
+    names = set(src.names())
+    cols = [c for c in ("split", "is_negative", "ui_state", "meta_json") if c in names]
+    splits = {"train": 0, "val": 0, "test": 0}
+    negative = 0
+    rows = 0
+    if cols:
+        for batch in src.batches(1000, cols):
+            data = batch.to_pydict()
+            n = batch.num_rows
+            rows += n
+            for i in range(n):
+                split = str(data.get("split", [""] * n)[i] or "")
+                if split in splits:
+                    splits[split] += 1
+                neg = bool(data.get("is_negative", [False] * n)[i])
+                state = str(data.get("ui_state", [""] * n)[i] or "").lower()
+                if state in ("error", "disabled", "modal-open"):
+                    neg = True
+                raw = data.get("meta_json", [""] * n)[i]
+                if raw and not neg:
+                    try:
+                        meta = json.loads(raw)
+                        neg = bool(
+                            meta.get("is_negative") is True
+                            or meta.get("clean_board") is True
+                            or meta.get("has_active_reading") is False
+                            or str(meta.get("reading_status") or "").lower() in ("glare", "off")
+                        )
+                    except Exception:
+                        pass
+                negative += int(neg)
+    evaluator = {
+        "digital_gui_v2": ["tools/eval/eval_grounding.py"],
+        "physical_vision_v1": ["tools/eval/eval_grounding.py"],
+        "document_table_v1": ["tools/eval/eval_document_table.py"],
+        "digital_cli_trace_v1": ["tools/eval/eval_cli_traces.py"],
+    }.get(profile, ["tools/eval/eval_grounding.py"])
+    return {
+        "split_distribution": splits if rows else {},
+        "hard_negative_ratio": round(negative / rows, 4) if rows else 0.0,
+        "evaluator_ready": evaluator,
+    }
 
 
 def run_qa_gate(
@@ -561,12 +634,16 @@ def run_qa_gate(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         license_summary=license_summary or (gates[3].stats.get("license_summary") or ""),
     )
+    extra = _profile_stats(src, profile)
+    report.split_distribution = extra["split_distribution"]
+    report.hard_negative_ratio = extra["hard_negative_ratio"]
+    report.evaluator_ready = extra["evaluator_ready"]
     gate5 = GateResult(5, "artifact_generation", True, [], {})
     gates.append(gate5)
     artifacts: dict[str, str] = {}
     if artifacts_dir:
         try:
-            artifacts = write_artifacts(report, artifacts_dir)
+            artifacts = write_artifacts(report, artifacts_dir, src=src)
         except Exception as exc:
             gate5.ok = False
             gate5.findings = [f"could not write artifacts: {type(exc).__name__}"]
@@ -574,7 +651,7 @@ def run_qa_gate(
             gate5.stats = {"files": list(artifacts.values())}
             # Rewrite once with gate 5 included, so the artifact matches the report.
             try:
-                write_artifacts(report, artifacts_dir)
+                write_artifacts(report, artifacts_dir, src=src)
             except Exception:
                 pass
     else:

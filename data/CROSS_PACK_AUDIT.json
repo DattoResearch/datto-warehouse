@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11T11:35:33+00:00",
+  "status": "PASS",
+  "packs_audited": 26,
+  "preview_rows_scanned": 520,
+  "coverage_note": "20 real preview rows per pack; exact row-level hashes remain in each manifest/LICENSE_AUDIT.csv",
+  "overlaps": {
+    "identical_packs": [],
+    "duplicate_sample_ids": [],
+    "duplicate_preview_images": [],
+    "shared_source_urls": [],
+    "cross_split_source_urls": []
+  },
+  "counts": {
+    "identical_packs": 0,
+    "duplicate_sample_ids": 0,
+    "duplicate_preview_images": 0,
+    "shared_source_urls": 0,
+    "cross_split_source_urls": 0
+  },
+  "findings": [],
+  "packs": [
+    {
+      "slug": "020-modal-obstruction-recovery",
+      "rows": 900,
+      "splits": {
+        "train": 714,
+        "val": 108,
+        "test": 78
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "021-form-validation-error-states",
+      "rows": 1102,
+      "splits": {
+        "train": 912,
+        "val": 89,
+        "test": 101
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "022-cli-error-fix-traces",
+      "rows": 1560,
+      "splits": {
+        "train": 1231,
+        "val": 156,
+        "test": 173
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "023-gui-element-attributes",
+      "rows": 1200,
+      "splits": {
+        "train": 960,
+        "val": 120,
+        "test": 120
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "024-table-to-json-exact",
+      "rows": 1000,
+      "splits": {
+        "train": 800,
+        "val": 100,
+        "test": 100
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "025-industrial-panel-gauge-reading",
+      "rows": 1464,
+      "splits": {
+        "train": 1213,
+        "val": 110,
+        "test": 141
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "026-pcb-hardware-defect-grounding",
+      "rows": 1200,
+      "splits": {
+        "train": 723,
+        "val": 186,
+        "test": 291
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "027-egocentric-affordance-keyframes",
+      "rows": 1200,
+      "splits": {
+        "train": 960,
+        "val": 130,
+        "test": 110
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "028-retail-shelf-logistics-dense",
+      "rows": 1200,
+      "splits": {
+        "train": 997,
+        "val": 98,
+        "test": 105
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "architectural-floorplan-blueprint-cv",
+      "rows": 257,
+      "splits": {
+        "train": 207,
+        "val": 25,
+        "test": 25
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "botanical-agricultural-leaf-vision",
+      "rows": 738,
+      "splits": {
+        "train": 590,
+        "val": 74,
+        "test": 74
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "chart-plot-visual-qa-core",
+      "rows": 10000,
+      "splits": {
+        "train": 7960,
+        "val": 1020,
+        "test": 1020
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "code-diff-syntax-highlighting-vision",
+      "rows": 4500,
+      "splits": {
+        "train": 3600,
+        "val": 450,
+        "test": 450
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "cookie-consent-modal-traps",
+      "rows": 576,
+      "splits": {
+        "train": 448,
+        "val": 64,
+        "test": 64
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "devtools-terminal-ide-grounding",
+      "rows": 1503,
+      "splits": {
+        "train": 1201,
+        "val": 152,
+        "test": 150
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "enterprise-saas-form-flows",
+      "rows": 1502,
+      "splits": {
+        "train": 1202,
+        "val": 150,
+        "test": 150
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "industrial-gauge-meter-telemetry-cv",
+      "rows": 2369,
+      "splits": {
+        "train": 1895,
+        "val": 237,
+        "test": 237
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "invoice-receipt-document-parsing",
+      "rows": 6000,
+      "splits": {
+        "train": 4800,
+        "test": 600,
+        "val": 600
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "medical-lab-prescription-document-ocr",
+      "rows": 4020,
+      "splits": {
+        "train": 3216,
+        "val": 402,
+        "test": 402
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "mobile-app-screen-icon-grounding",
+      "rows": 1503,
+      "splits": {
+        "train": 1199,
+        "val": 152,
+        "test": 152
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "open-document-layout-tables",
+      "rows": 6038,
+      "splits": {
+        "train": 4428,
+        "val": 805,
+        "test": 805
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "retail-shelf-packaging-ocr",
+      "rows": 299,
+      "splits": {
+        "train": 241,
+        "val": 29,
+        "test": 29
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "satellite-aerial-landuse-urban-grid",
+      "rows": 1897,
+      "splits": {
+        "train": 1484,
+        "val": 199,
+        "test": 214
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "scientific-diagram-flowchart-parsing",
+      "rows": 5040,
+      "splits": {
+        "train": 4032,
+        "val": 504,
+        "test": 504
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "traffic-road-sign-urban-vision",
+      "rows": 330,
+      "splits": {
+        "train": 268,
+        "val": 31,
+        "test": 31
+      },
+      "preview_rows": 20
+    },
+    {
+      "slug": "web-ui-grounding-core",
+      "rows": 1203,
+      "splits": {
+        "train": 959,
+        "val": 122,
+        "test": 122
+      },
+      "preview_rows": 20
+    }
+  ]
+}

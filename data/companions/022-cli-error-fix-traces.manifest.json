@@ -2,7 +2,7 @@
   "slug": "022-cli-error-fix-traces",
   "title": "CLI Error \u2192 Fix Traces (Verified Exit Codes)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T08:13:05+00:00",
+  "generated_at": "2026-12-11T11:23:03+00:00",
   "schema_version": "2.0",
   "task_type": "cli_trace_fix",
   "rows": 1560,

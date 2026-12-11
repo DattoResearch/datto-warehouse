@@ -91,6 +91,29 @@ python tools/factory_v2/stream_packer.py --input merged.parquet --slug <slug> --
 The merge step is intentionally explicit: QA is re-run on the **whole** pack, so
 leakage between shards cannot slip through.
 
+## Physical AI packs (025–028)
+
+`physical_offload.py` is the ready Colab/Kaggle runner for the four Physical AI
+generators. It streams one source image at a time; no source archive is saved.
+
+```python
+!pip install -q pyarrow pillow boto3 huggingface_hub ijson remotezip
+# 027 only:
+!pip install -q mediapipe numpy
+
+!python tools/cloud_workers/physical_offload.py --pack 025 --upload
+!python tools/cloud_workers/physical_offload.py --pack 026 --upload
+!python tools/cloud_workers/physical_offload.py --pack 027 --upload
+!python tools/cloud_workers/physical_offload.py --pack 028 --upload
+```
+
+Set `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
+and `HF_TOKEN` as Colab/Kaggle Secrets. The script prints only row counts, SHA,
+QA status and upload status. Run `--pack 025 --limit 50` first to verify the
+session; omit `--upload` for a dry-run.
+
+Source and licence audit: `tools/generators/physical/SOURCES_AUDIT.md`.
+
 ## Notes
 
 * Free Colab disconnects after idle periods; run a shard per session and keep

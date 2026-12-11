@@ -64,6 +64,10 @@ DOMAIN_BY_SLUG = {
     "industrial-gauge-meter-telemetry-cv": "physical",
     "scientific-diagram-flowchart-parsing": "digital",
     "satellite-aerial-landuse-urban-grid": "physical",
+    "025-industrial-panel-gauge-reading": "physical",
+    "026-pcb-hardware-defect-grounding": "physical",
+    "027-egocentric-affordance-keyframes": "physical",
+    "028-retail-shelf-logistics-dense": "physical",
 }
 
 _PHYSICAL_HINTS = (

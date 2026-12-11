@@ -17,6 +17,10 @@ Added buyer-facing companions to every shipped pack, next to the Parquet in R2:
 | `022-cli-error-fix-traces` | 1,560 | 0 | 36.5 MB | `1466f24ec740ca6e…` |
 | `023-gui-element-attributes` | 1,200 | 4,800 | 40.8 MB | `e651dd7b4286ff56…` |
 | `024-table-to-json-exact` | 1,000 | 29,200 | 42.7 MB | `7dd62891f071f299…` |
+| `025-industrial-panel-gauge-reading` | 1,464 | 4,259 | 151.1 MB | `3aba7fe8aea52f1c…` |
+| `026-pcb-hardware-defect-grounding` | 1,200 | 5,300 | 108.9 MB | `5fa4cb47132a75f3…` |
+| `027-egocentric-affordance-keyframes` | 1,200 | 1,788 | 82.4 MB | `79849901d7db45fd…` |
+| `028-retail-shelf-logistics-dense` | 1,200 | 72,000 | 208.2 MB | `961c2efd7ae58806…` |
 | `architectural-floorplan-blueprint-cv` | 257 | 0 | 19.0 MB | `591c308d9cc19766…` |
 | `botanical-agricultural-leaf-vision` | 738 | 0 | 33.5 MB | `d7f189fa23886dfe…` |
 | `chart-plot-visual-qa-core` | 10,000 | 33,335 | 133.8 MB | `38721f82c0bde137…` |

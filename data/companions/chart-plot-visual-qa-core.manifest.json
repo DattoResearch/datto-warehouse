@@ -2,7 +2,7 @@
   "slug": "chart-plot-visual-qa-core",
   "title": "Chart & Plot Visual QA Core (Grounded Tables)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T08:12:16+00:00",
+  "generated_at": "2026-12-11T11:22:15+00:00",
   "schema_version": "1.0",
   "task_type": "chart_qa",
   "rows": 10000,

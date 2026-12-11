@@ -1,0 +1,14 @@
+{
+  "slug": "025-industrial-panel-gauge-reading",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T11:23:13+00:00",
+  "files": [
+    {
+      "name": "025-industrial-panel-gauge-reading.parquet",
+      "bytes": 151086363,
+      "sha256": "3aba7fe8aea52f1c7b03a93160f81a5e5c108aa812aba0cf2a7104f9c92d3bd1"
+    }
+  ],
+  "how_to_verify": "sha256sum 025-industrial-panel-gauge-reading.parquet  # must equal files[0].sha256"
+}

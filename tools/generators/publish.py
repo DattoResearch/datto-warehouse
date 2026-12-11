@@ -31,14 +31,15 @@ from factory_v2.stream_packer import R2Uploader, hash_file, pack  # noqa: E402
 
 
 def load_factory_env() -> dict:
-    env = {}
+    keys = ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "HF_TOKEN", "GITHUB_TOKEN", "R2_BUCKET_NAME")
+    env = {key: os.environ.get(key, "") for key in keys}
     path = FACTORY / ".env"
     if path.exists():
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             if "=" in line and not line.strip().startswith("#"):
                 key, value = line.split("=", 1)
                 env[key.strip()] = value.strip().strip('"').strip("'")
-    for key in ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "HF_TOKEN", "GITHUB_TOKEN"):
+    for key in keys:
         if env.get(key):
             os.environ.setdefault(key, env[key])
     return env
@@ -46,14 +47,15 @@ def load_factory_env() -> dict:
 
 def s3_uploader() -> R2Uploader:
     env = load_factory_env()
-    missing = [k for k in ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY") if not env.get(k)]
+    missing = [k for k in ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY") if not (env.get(k) or os.environ.get(k))]
     if missing:
-        raise RuntimeError("missing factory R2 credentials: " + ", ".join(missing))
+        raise RuntimeError("missing R2 credentials: " + ", ".join(missing))
+    bucket = env.get("R2_BUCKET_NAME") or os.environ.get("R2_BUCKET_NAME") or BUCKET
     return R2Uploader(
-        bucket=BUCKET,
-        endpoint=env["R2_ENDPOINT"],
-        access_key=env["R2_ACCESS_KEY_ID"],
-        secret_key=env["R2_SECRET_ACCESS_KEY"],
+        bucket=bucket,
+        endpoint=env.get("R2_ENDPOINT") or os.environ["R2_ENDPOINT"],
+        access_key=env.get("R2_ACCESS_KEY_ID") or os.environ["R2_ACCESS_KEY_ID"],
+        secret_key=env.get("R2_SECRET_ACCESS_KEY") or os.environ["R2_SECRET_ACCESS_KEY"],
     )
 
 
@@ -76,10 +78,20 @@ def sample_parquet(parquet: Path, target: Path, rows: int = 100) -> int:
 
 def hf_card(spec: dict, rows: int, splits: dict) -> str:
     cols = columns_for_profile(spec.get("profile", "core"))
+    lic = str(spec.get("license", "Datto-Original-Capture"))
+    if lic.upper().startswith("APACHE"):
+        license_block = ["license: apache-2.0"]
+    elif "CC-BY-4.0" in lic.upper() and "+" not in lic:
+        license_block = ["license: cc-by-4.0"]
+    elif lic.upper() == "MIT":
+        license_block = ["license: mit"]
+    else:
+        safe_name = "".join(ch if (ch.isalnum() or ch in ".-") else "-" for ch in lic.lower())
+        safe_name = "-".join(part for part in safe_name.split("-") if part) or "other"
+        license_block = ["license: other", "license_name: " + safe_name]
     lines = [
         "---",
-        "license: other",
-        "license_name: datto-original-capture",
+        *license_block,
         "pretty_name: " + spec["title"],
         "task_categories:",
         "  - image-to-text",
@@ -90,8 +102,8 @@ def hf_card(spec: dict, rows: int, splits: dict) -> str:
         f"- slug: `{spec['slug']}`",
         f"- rows: **{rows:,}**",
         f"- splits: {', '.join(f'{k}={v:,}' for k, v in sorted(splits.items()))}",
-        f"- license: `{spec.get('license', 'Datto-Original-Capture')}`",
-        "- source: deterministic Datto HTML fixtures, rendered locally; no third-party content",
+        f"- license: `{lic}`",
+        f"- source: {spec.get('source_note') or spec.get('source_url') or 'see pack metadata'}",
         "",
         "## Sample",
         "`sample-train.parquet` contains up to 100 real rows. The full pack is available at",
@@ -251,6 +263,7 @@ def register_product(spec: dict, result: dict, qa_artifacts: dict) -> str:
         "slug": slug,
         "title": spec["title"],
         "pillar": spec.get("pillar", "Digital AI"),
+        "sub_pillar": spec.get("sub_pillar", "DIGITAL AI"),
         "price_usd": int(spec["price_usd"]),
         "license": spec.get("license", "Datto-Original-Capture"),
         "hf_repo_suffix": f"{slug}-sample",
@@ -260,6 +273,14 @@ def register_product(spec: dict, result: dict, qa_artifacts: dict) -> str:
         "task_type": spec.get("task_type", "gui_grounding"),
         "coordinate_system": spec.get("coordinate_system", "0-1000 normalized, origin top-left"),
         "region_annotations": spec.get("region_annotations", "bbox_1000 + point_1000"),
+        "description": spec.get("description", spec["title"]),
+        "benefits": spec.get("benefits") or [],
+        "source_url": spec.get("source_url", "https://datto-warehouse.pages.dev"),
+        "source_note": spec.get("source_note", ""),
+        "annotations_note": spec.get("annotations_note", "Verified annotations with group-safe splits."),
+        "domains": spec.get("domains", "Datto original captures"),
+        "thumbnail_type": spec.get("thumbnail_type", "physical-scene"),
+        "preview_type": spec.get("preview_type", "physical"),
         "target_rows": result["rows"],
     }
     (product / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
@@ -365,7 +386,7 @@ def upsert_catalog(spec: dict, result: dict, preview_rel: str, hf_url: str) -> N
         "price_usd": int(spec["price_usd"]),
         "rows_count": int(result["rows"]),
         "annotated_count": int(result["annotations"]),
-        "thumbnail_type": "dashboard-ui",
+        "thumbnail_type": spec.get("thumbnail_type", "dashboard-ui"),
         "summary": f"{result['rows']:,} rows • {result['annotations']:,} annotations",
         "short_metrics": [
             {"icon": "image", "label": "Rows", "value": f"{result['rows']:,}"},
@@ -385,17 +406,22 @@ def upsert_catalog(spec: dict, result: dict, preview_rel: str, hf_url: str) -> N
         "hf_sample_url": hf_url,
         "preview_image": preview_rel,
         "quality_pass": True,
-        "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+        "annotations": spec.get("annotations_note", "Datto-original DOM ground truth (no OCR, no invented boxes)"),
         "benefits": spec.get("benefits") or ["Commercially safe original capture", "Group-safe train/val/test", "Verified SHA-256 + QA report"],
         "columns": [
             {"name": c["name"], "type": c["type"], "desc": c["description"]}
             for c in columns_for_profile(spec.get("profile", "core"))
         ],
         "distribution": ", ".join(f"{k} {v:,}" for k, v in sorted(result.get("splits", {}).items())),
-        "domains": "Datto original captures",
+        "domains": spec.get("domains", "Datto original captures"),
         "faqs": [],
         "sample_schema": {"sample_id": "string", "source_url": "string", "split": "train|val|test"},
-        "preview_screen": {"url": spec.get("source_url", "https://datto.local"), "tab_title": spec["title"], "callout_count": 1, "type": "digital"},
+        "preview_screen": {
+            "url": spec.get("source_url", "https://datto.local"),
+            "tab_title": spec["title"],
+            "callout_count": 1,
+            "type": spec.get("preview_type", "digital"),
+        },
         "preview_boxes": [],
     }
     existing = {d["slug"]: i for i, d in enumerate(data["datasets"])}

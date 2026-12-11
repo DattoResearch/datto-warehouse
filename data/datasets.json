@@ -1,24 +1,24 @@
 {
   "stats": {
-    "verified_datasets": "22",
-    "annotated_objects": "550,473",
+    "verified_datasets": "26",
+    "annotated_objects": "633,820",
     "coordinate_system": "0\u20131000",
     "license_summary": "Datto-Original-Capture / Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
   "all_access_pass": {
     "slug": "all-access-pass",
-    "title": "All-Access Warehouse Pass (All 22 Datasets)",
+    "title": "All-Access Warehouse Pass (All 26 Datasets)",
     "pillar": "Bundle",
     "badge": "ALL-ACCESS BUNDLE \u2022 EVERY CV DATASET",
     "price_usd": 199,
-    "summary": "Unlock all 22 live dataset packs (550,473 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto dataset \u2014 22 packs, 550,473 annotations, unified index Parquet.",
+    "summary": "Unlock all 26 live dataset packs (633,820 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto dataset \u2014 26 packs, 633,820 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle \u2022 53,537 rows across 22 packs",
+    "size_label": "ML-Ready Parquet Bundle \u2022 58,601 rows across 26 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
@@ -920,6 +920,730 @@
         "tab_title": "Table to JSON Exact (Cells, Text & Coordinates)",
         "callout_count": 1,
         "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "025-industrial-panel-gauge-reading",
+      "title": "Industrial Panel & Gauge Reading",
+      "pillar": "Physical AI",
+      "sub_pillar": "PHYSICAL AI",
+      "badge": "LIVE \u2022 PHYSICAL AI",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 1464,
+      "annotated_count": 4259,
+      "thumbnail_type": "physical-scene",
+      "summary": "1,464 rows \u2022 4,259 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,464"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "4,259"
+        }
+      ],
+      "description": "Industrial Panel & Gauge Reading \u2014 verified Datto pack.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,464",
+        "elements_label": "4,259",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Apache-2.0",
+        "size_label": "151.1 MB"
+      },
+      "size_short": "151.1 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/025-industrial-panel-gauge-reading-sample",
+      "preview_image": "assets/previews/025-industrial-panel-gauge-reading-preview.webp",
+      "quality_pass": true,
+      "annotations": "Verified annotations with group-safe splits.",
+      "benefits": [
+        "Commercially licensed source with per-row provenance",
+        "Group-safe train/val/test split",
+        "Five-gate QA report + SHA-256 checksum"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "physical_domain",
+          "type": "string",
+          "desc": "industrial | robotics | logistics | iot"
+        },
+        {
+          "name": "sensor_reading_value",
+          "type": "float",
+          "desc": "numeric sensor / gauge value"
+        },
+        {
+          "name": "sensor_unit",
+          "type": "string",
+          "desc": "unit for the reading (bar, \u00b0C, mm, \u2026)"
+        },
+        {
+          "name": "tolerance_pct",
+          "type": "float",
+          "desc": "acceptable tolerance in percent"
+        },
+        {
+          "name": "affordance_points_1000",
+          "type": "string",
+          "desc": "JSON list of [x,y] interaction points (0-1000)"
+        },
+        {
+          "name": "capture_source_license",
+          "type": "string",
+          "desc": "license of the capture, when different from the image"
+        }
+      ],
+      "distribution": "test 141, train 1,213, val 110",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://huggingface.co/datasets/goodcoffee/Meter_Reading",
+        "tab_title": "Industrial Panel & Gauge Reading",
+        "callout_count": 1,
+        "type": "physical"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "026-pcb-hardware-defect-grounding",
+      "title": "PCB Hardware Defect Grounding",
+      "pillar": "Physical AI",
+      "sub_pillar": "PHYSICAL AI",
+      "badge": "LIVE \u2022 PHYSICAL AI",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 1200,
+      "annotated_count": 5300,
+      "thumbnail_type": "physical-scene",
+      "summary": "1,200 rows \u2022 5,300 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,200"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "5,300"
+        }
+      ],
+      "description": "PCB inspection rows across eight defect classes with tight boxes, plus clean-board hard negatives to measure false positives.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,200",
+        "elements_label": "5,300",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "CC-BY-4.0 + Datto-Original-Capture",
+        "size_label": "108.9 MB"
+      },
+      "size_short": "108.9 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/026-pcb-hardware-defect-grounding-sample",
+      "preview_image": "assets/previews/026-pcb-hardware-defect-grounding-preview.webp",
+      "quality_pass": true,
+      "annotations": "YOLO defect boxes and class names; clean boards are deterministic Datto renders.",
+      "benefits": [
+        "Eight YOLO defect classes with real boxes, not model guesses",
+        "15% clean-board hard negatives, clearly marked is_negative",
+        "Perceptual clustering prevents near-duplicate tile leakage"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "physical_domain",
+          "type": "string",
+          "desc": "industrial | robotics | logistics | iot"
+        },
+        {
+          "name": "sensor_reading_value",
+          "type": "float",
+          "desc": "numeric sensor / gauge value"
+        },
+        {
+          "name": "sensor_unit",
+          "type": "string",
+          "desc": "unit for the reading (bar, \u00b0C, mm, \u2026)"
+        },
+        {
+          "name": "tolerance_pct",
+          "type": "float",
+          "desc": "acceptable tolerance in percent"
+        },
+        {
+          "name": "affordance_points_1000",
+          "type": "string",
+          "desc": "JSON list of [x,y] interaction points (0-1000)"
+        },
+        {
+          "name": "capture_source_license",
+          "type": "string",
+          "desc": "license of the capture, when different from the image"
+        }
+      ],
+      "distribution": "test 291, train 723, val 186",
+      "domains": "Industrial Inspection",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://huggingface.co/datasets/rltjr/pcb-defect-v2",
+        "tab_title": "PCB Hardware Defect Grounding",
+        "callout_count": 1,
+        "type": "physical"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "027-egocentric-affordance-keyframes",
+      "title": "Egocentric Affordance Keyframes",
+      "pillar": "Physical AI",
+      "sub_pillar": "PHYSICAL AI",
+      "badge": "LIVE \u2022 PHYSICAL AI",
+      "featured": false,
+      "price_usd": 79,
+      "rows_count": 1200,
+      "annotated_count": 1788,
+      "thumbnail_type": "physical-scene",
+      "summary": "1,200 rows \u2022 1,788 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,200"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "1,788"
+        }
+      ],
+      "description": "Real egocentric factory keyframes with hand boxes and index-fingertip interaction points for VLA and manipulation models.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,200",
+        "elements_label": "1,788",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Apache-2.0",
+        "size_label": "82.4 MB"
+      },
+      "size_short": "82.4 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/027-egocentric-affordance-keyframes-sample",
+      "preview_image": "assets/previews/027-egocentric-affordance-keyframes-preview.webp",
+      "quality_pass": true,
+      "annotations": "MediaPipe hand boxes and index-fingertip points; source hand-count labels retained in meta.",
+      "benefits": [
+        "Real head-mounted factory footage, not staged studio scenes",
+        "Hand boxes and interaction points for grasp/approach targets",
+        "MediaPipe pre-labels declared per row; no human-ground-truth claim"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "physical_domain",
+          "type": "string",
+          "desc": "industrial | robotics | logistics | iot"
+        },
+        {
+          "name": "sensor_reading_value",
+          "type": "float",
+          "desc": "numeric sensor / gauge value"
+        },
+        {
+          "name": "sensor_unit",
+          "type": "string",
+          "desc": "unit for the reading (bar, \u00b0C, mm, \u2026)"
+        },
+        {
+          "name": "tolerance_pct",
+          "type": "float",
+          "desc": "acceptable tolerance in percent"
+        },
+        {
+          "name": "affordance_points_1000",
+          "type": "string",
+          "desc": "JSON list of [x,y] interaction points (0-1000)"
+        },
+        {
+          "name": "capture_source_license",
+          "type": "string",
+          "desc": "license of the capture, when different from the image"
+        }
+      ],
+      "distribution": "test 110, train 960, val 130",
+      "domains": "Robotics / VLA",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://huggingface.co/datasets/builddotai/Egocentric-10K-Evaluation",
+        "tab_title": "Egocentric Affordance Keyframes",
+        "callout_count": 1,
+        "type": "physical"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "028-retail-shelf-logistics-dense",
+      "title": "Retail Shelf & Logistics Dense Detection",
+      "pillar": "Physical AI",
+      "sub_pillar": "PHYSICAL AI",
+      "badge": "LIVE \u2022 PHYSICAL AI",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 1200,
+      "annotated_count": 72000,
+      "thumbnail_type": "physical-scene",
+      "summary": "1,200 rows \u2022 72,000 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,200"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "72,000"
+        }
+      ],
+      "description": "Dense retail shelf detection with product boxes and SKU/category labels for inventory and planogram agents.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,200",
+        "elements_label": "72,000",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "CC-BY-4.0",
+        "size_label": "208.2 MB"
+      },
+      "size_short": "208.2 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/028-retail-shelf-logistics-dense-sample",
+      "preview_image": "assets/previews/028-retail-shelf-logistics-dense-preview.webp",
+      "quality_pass": true,
+      "annotations": "COCO product boxes with source category/SKU names; no OCR guesses.",
+      "benefits": [
+        "Real store shelves with dense COCO product boxes",
+        "SKU/category labels from the source annotation set",
+        "Group-safe split and per-row CC-BY-4.0 provenance"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "physical_domain",
+          "type": "string",
+          "desc": "industrial | robotics | logistics | iot"
+        },
+        {
+          "name": "sensor_reading_value",
+          "type": "float",
+          "desc": "numeric sensor / gauge value"
+        },
+        {
+          "name": "sensor_unit",
+          "type": "string",
+          "desc": "unit for the reading (bar, \u00b0C, mm, \u2026)"
+        },
+        {
+          "name": "tolerance_pct",
+          "type": "float",
+          "desc": "acceptable tolerance in percent"
+        },
+        {
+          "name": "affordance_points_1000",
+          "type": "string",
+          "desc": "JSON list of [x,y] interaction points (0-1000)"
+        },
+        {
+          "name": "capture_source_license",
+          "type": "string",
+          "desc": "license of the capture, when different from the image"
+        }
+      ],
+      "distribution": "test 105, train 997, val 98",
+      "domains": "Retail / Logistics",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://huggingface.co/datasets/shelfwise-by-form/SKUs_on_shelves_PL",
+        "tab_title": "Retail Shelf & Logistics Dense Detection",
+        "callout_count": 1,
+        "type": "physical"
       },
       "preview_boxes": []
     },

@@ -1,0 +1,14 @@
+{
+  "slug": "026-pcb-hardware-defect-grounding",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T11:23:18+00:00",
+  "files": [
+    {
+      "name": "026-pcb-hardware-defect-grounding.parquet",
+      "bytes": 108876422,
+      "sha256": "5fa4cb47132a75f332e13c39a811477a35a6eec58fb553645dfc972e840e8ee0"
+    }
+  ],
+  "how_to_verify": "sha256sum 026-pcb-hardware-defect-grounding.parquet  # must equal files[0].sha256"
+}
