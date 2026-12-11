@@ -191,9 +191,9 @@ legacy HTML/CSS were **not** modified.
 ## Verification snapshot
 
 <!-- VERIFICATION_SNAPSHOT_START -->
-### Latest verification snapshot — 2026-12-11T11:39:06+00:00
+### Latest verification snapshot — 2026-12-11T11:39:29+00:00
 
-Commit: `b97a44f`
+Commit: `f443c42`
 
 | suite | passed | failed | status |
 |---|---:|---:|---|
