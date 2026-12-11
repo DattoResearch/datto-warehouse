@@ -1,6 +1,11 @@
 # Secrets & environment variables
 .env
 .env.*
+*.env
+*.env.*
+important.env
+Important.env
+IMPORTANT.txt
 *important*
 *IMPORTANT*
 

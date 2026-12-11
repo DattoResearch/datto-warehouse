@@ -5,11 +5,12 @@
  * money or entitlement is read back from PayPal's own capture response — never from the client.
  */
 import { ALL_ACCESS_SLUG, allDatasetSlugs, getProduct, jsonResponse } from '../../_lib/catalog.js';
+import { fireAndForget, sendOrderReceipt } from '../../_lib/email_brevo.js';
 import { createGrant, kvAvailable } from '../../_lib/grants.js';
 import { amountMatches, paypalAccessToken, paypalBase, paypalConfigured } from '../../_lib/paypal.js';
 import { ORDER_ID_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, ctx }) {
   if (!paypalConfigured(env)) return errorResponse('paypal_not_configured', 503);
   if (!kvAvailable(env)) return errorResponse('service_unavailable', 503);
 
@@ -80,6 +81,19 @@ export async function onRequestPost({ request, env }) {
     replayKey,
     JSON.stringify({ grant_id: grant.grantId, slug: product.slug, at: new Date().toISOString() }),
     { expirationTtl: 60 * 60 * 24 * 30 }
+  );
+
+  // Receipt is best-effort: a Brevo outage must never delay or fail the unlock.
+  fireAndForget(
+    ctx,
+    sendOrderReceipt(env, {
+      to: payload?.payer?.email_address || '',
+      toName: [payload?.payer?.name?.given_name, payload?.payer?.name?.surname].filter(Boolean).join(' '),
+      product,
+      grantId: grant.grantId,
+      origin: new URL(request.url).origin,
+      method: 'paypal',
+    })
   );
 
   return jsonResponse({

@@ -3,10 +3,11 @@
  * Verifies the Stripe session server-side (paid + exact amount + slug) then issues a download grant.
  */
 import { getProduct, jsonResponse, priceCents, ALL_ACCESS_SLUG, allDatasetSlugs } from '../../_lib/catalog.js';
+import { fireAndForget, sendOrderReceipt } from '../../_lib/email_brevo.js';
 import { createGrant, kvAvailable } from '../../_lib/grants.js';
 import { SESSION_ID_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, ctx }) {
   if (!env.STRIPE_SECRET_KEY) return jsonResponse({ error: 'stripe_not_configured' }, 503);
   if (!kvAvailable(env)) return jsonResponse({ error: 'grant_store_unavailable' }, 503);
 
@@ -62,6 +63,18 @@ export async function onRequestPost({ request, env }) {
   await env.USED_TX_KV.put(replayKey, JSON.stringify({ grant_id: grant.grantId, slug: product.slug, at: new Date().toISOString() }), {
     expirationTtl: 60 * 60 * 24 * 30,
   });
+
+  fireAndForget(
+    ctx,
+    sendOrderReceipt(env, {
+      to: session?.customer_details?.email || session?.customer_email || '',
+      toName: session?.customer_details?.name || '',
+      product,
+      grantId: grant.grantId,
+      origin: new URL(request.url).origin,
+      method: 'stripe',
+    })
+  );
 
   return jsonResponse({
     ok: true,

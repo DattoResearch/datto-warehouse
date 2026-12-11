@@ -1,11 +1,11 @@
 """End-to-end tests for the `datto` CLI against a local mock of datto-warehouse.
 
-Run:
+Run (factory venv has pyarrow):
     .venv/bin/python -m unittest discover -s tests -p "test_cli_datto_data.py" -v
 
-No network, no production, no real grant:
-the mock server serves the same JSON shapes the live site serves
-(`/data/companions_index.json`, `/data/companions/<slug>.manifest.json`, `POST /api/download`).
+No network, no production, no real grant: the mock server serves the same JSON
+shapes the live site serves (`/data/datasets.json`, `/data/companions_index.json`,
+`/data/companions/<slug>.manifest.json`, `POST /api/download`).
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ from datto_data.client import DattoClient  # noqa: E402
 
 SLUG = "web-ui-grounding-core"
 SLUG2 = "chart-plot-visual-qa-core"
+SLUG3 = "botanical-agricultural-leaf-vision"
 GOOD_GRANT = "g" * 64
 REVISION = "2026-W50"
 COLUMNS = [
@@ -61,18 +62,33 @@ COLUMNS = [
 ]
 
 
-def make_rows(n: int = 5, bad_bbox: bool = False, drop: str | None = None) -> dict:
+def make_rows(
+    n: int = 5,
+    bad_bbox: bool = False,
+    drop: str | None = None,
+    splits: tuple[str, ...] = ("train",),
+    unique_sha: bool = True,
+) -> dict:
     rows = {c: [] for c in COLUMNS}
     for i in range(n):
         bbox = [2000, 10, 30, 40] if bad_bbox else [10 + i, 20, 100 + i, 200]
-        ann = [{"label": f"Button {i}", "category": "button", "bbox_1000": bbox, "point_1000": [50, 60], "element_modality": "text", "instruction": "Click it"}]
+        ann = [
+            {
+                "label": f"Button {i}",
+                "category": "button",
+                "bbox_1000": bbox,
+                "point_1000": [50, 60],
+                "element_modality": "text",
+                "instruction": "Click it",
+            }
+        ]
         for c in COLUMNS:
             if c == "sample_id":
                 rows[c].append(f"s{i:04d}")
             elif c == "dataset_slug":
                 rows[c].append(SLUG)
             elif c == "image_webp":
-                rows[c].append(b"\x00\x01\x02")
+                rows[c].append(b"\x00\x01\x02" + bytes([i]))
             elif c in ("width", "height"):
                 rows[c].append(1024)
             elif c == "annotation_count":
@@ -80,7 +96,7 @@ def make_rows(n: int = 5, bad_bbox: bool = False, drop: str | None = None) -> di
             elif c == "annotations_json":
                 rows[c].append(json.dumps(ann))
             elif c == "split":
-                rows[c].append("train")
+                rows[c].append(splits[i % len(splits)])
             elif c == "task":
                 rows[c].append("Click the element")
             elif c == "meta_json":
@@ -88,7 +104,7 @@ def make_rows(n: int = 5, bad_bbox: bool = False, drop: str | None = None) -> di
             elif c == "vlm_messages_json":
                 rows[c].append("[]")
             elif c == "image_sha256":
-                rows[c].append("a" * 64)
+                rows[c].append(hashlib.sha256(str(i).encode()).hexdigest() if unique_sha else "a" * 64)
             else:
                 rows[c].append(f"{c}-{i}")
     if drop:
@@ -97,7 +113,13 @@ def make_rows(n: int = 5, bad_bbox: bool = False, drop: str | None = None) -> di
 
 
 def to_parquet(rows: dict) -> bytes:
-    table = pa.table({k: pa.array(v) for k, v in rows.items()})
+    arrays = {}
+    for key, values in rows.items():
+        if key in ("width", "height", "annotation_count"):
+            arrays[key] = pa.array(values, type=pa.int32())
+        else:
+            arrays[key] = pa.array(values)
+    table = pa.table(arrays)
     buf = io.BytesIO()
     pq.write_table(table, buf, compression="snappy")
     return buf.getvalue()
@@ -108,6 +130,7 @@ class MockDatto(BaseHTTPRequestHandler):
     tampered = b""
     manifest: dict = {}
     index: list = []
+    catalog: dict = {}
     logged: list = []
 
     def log_message(self, format, *args):  # noqa: A002 - silence server logging
@@ -121,12 +144,19 @@ class MockDatto(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):  # noqa: N802
-        if self.path == "/data/companions_index.json":
+        if self.path == "/data/datasets.json":
+            self._send(200, json.dumps(self.catalog).encode())
+        elif self.path == "/data/companions_index.json":
             self._send(200, json.dumps(self.index).encode())
         elif self.path == f"/data/companions/{SLUG}.manifest.json":
             self._send(200, json.dumps(self.manifest).encode())
         elif self.path == f"/data/companions/{SLUG}.checksums.json":
-            self._send(200, json.dumps({"files": [{"sha256": self.manifest["sha256"], "bytes": len(self.parquet_bytes)}]}).encode())
+            self._send(
+                200,
+                json.dumps(
+                    {"files": [{"sha256": self.manifest["sha256"], "bytes": len(self.parquet_bytes)}]}
+                ).encode(),
+            )
         elif self.path.endswith(".README_SCHEMA.md"):
             self._send(200, b"# schema card\n", "text/markdown")
         elif self.path.endswith(".load_sample.py"):
@@ -193,7 +223,15 @@ class Base(unittest.TestCase):
         MockDatto.index = [
             {"slug": SLUG, "title": "Web UI Grounding Core", "rows": 5, "annotations": 5, "price_usd": 79, "revision": REVISION, "task_type": "gui_grounding"},
             {"slug": SLUG2, "title": "Chart QA", "rows": 10, "annotations": 40, "price_usd": 59, "revision": REVISION, "task_type": "chart_qa"},
+            {"slug": SLUG3, "title": "Botanical Leaf Vision", "rows": 7, "annotations": 0, "price_usd": 49, "revision": REVISION, "task_type": "image_classification + vlm_captioning"},
         ]
+        MockDatto.catalog = {
+            "datasets": [
+                {"slug": SLUG, "title": "Web UI Grounding Core (Desktop & Mobile)", "pillar": "UI Grounding", "price_usd": 79, "rows_count": 5, "annotated_count": 5},
+                {"slug": SLUG2, "title": "Chart Plot QA", "pillar": "Computer Vision", "price_usd": 59, "rows_count": 10, "annotated_count": 40},
+                {"slug": SLUG3, "title": "Botanical & Agricultural Leaf Vision", "pillar": "Computer Vision", "price_usd": 49, "rows_count": 7, "annotated_count": 0},
+            ]
+        }
         os.environ["DATTO_BASE_URL"] = cls.base
 
     @classmethod
@@ -216,20 +254,32 @@ class TestListInfo(Base):
         code, out, _ = run_cli("list", "--json")
         self.assertEqual(code, 0)
         data = json.loads(out)
-        self.assertEqual([d["slug"] for d in data], sorted([SLUG, SLUG2]))
-        self.assertEqual(data[0]["revision"], REVISION)
+        self.assertEqual([d["slug"] for d in data], sorted([SLUG, SLUG2, SLUG3]))
+        by_slug = {d["slug"]: d for d in data}
+        self.assertEqual(by_slug[SLUG]["revision"], REVISION)
+        self.assertTrue(by_slug[SLUG]["title"].endswith("(Desktop & Mobile)"))
+        self.assertEqual(by_slug[SLUG]["domain"], "digital")
 
     def test_list_table(self):
         code, out, _ = run_cli("list")
         self.assertEqual(code, 0)
         self.assertIn(SLUG, out)
         self.assertIn("REVISION", out)
+        self.assertIn("TASK_TYPE", out)
         self.assertIn(REVISION, out)
 
     def test_list_task_filter(self):
         code, out, _ = run_cli("list", "--json", "--task", "chart")
         self.assertEqual(code, 0)
         self.assertEqual([d["slug"] for d in json.loads(out)], [SLUG2])
+
+    def test_list_domain_filter(self):
+        code, out, _ = run_cli("list", "--json", "--domain", "physical")
+        self.assertEqual(code, 0)
+        self.assertEqual([d["slug"] for d in json.loads(out)], [SLUG3])
+        code, out, _ = run_cli("list", "--json", "--domain", "digital")
+        self.assertEqual(code, 0)
+        self.assertEqual([d["slug"] for d in json.loads(out)], sorted([SLUG, SLUG2]))
 
     def test_info_known(self):
         code, out, _ = run_cli("info", SLUG)
@@ -238,10 +288,18 @@ class TestListInfo(Base):
         self.assertIn(MockDatto.manifest["sha256"], out)
         self.assertIn("0-1000", out)
 
+    def test_info_json(self):
+        code, out, _ = run_cli("info", SLUG, "--json")
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        self.assertEqual(payload["slug"], SLUG)
+        self.assertEqual(payload["sha256"], MockDatto.manifest["sha256"])
+
     def test_info_unknown_suggests(self):
         code, out, err = run_cli("info", "web-ui-grounding")
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 2)
         self.assertIn("Did you mean", err)
+        self.assertIn(SLUG, err)
         self.assertNotIn("Traceback", err)
 
 
@@ -253,14 +311,18 @@ class TestPull(Base):
         self.assertTrue(target.exists())
         self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), MockDatto.manifest["sha256"])
         self.assertIn("VERIFIED", out)
+        self.assertIn("MB (100%)", out)
         self.assertEqual(list(self.dir.glob("*.part")), [], "partial file must not survive")
         self.assertEqual(MockDatto.logged[-1]["dataset_slug"], SLUG)
 
     def test_pull_detects_tampering(self):
         code, out, err = run_cli("pull", SLUG, "--grant", "tampered", "--out", str(self.dir))
-        self.assertEqual(code, 2)
+        self.assertEqual(code, 1)
         self.assertIn("INTEGRITY ERROR", err)
+        self.assertIn("expected:", err)
+        self.assertIn("actual", err)
         self.assertFalse((self.dir / f"{SLUG}.parquet").exists())
+        self.assertFalse((self.dir / f"{SLUG}.parquet.part").exists())
         self.assertEqual(list(self.dir.glob("*.part")), [])
 
     def test_pull_bad_grant_is_clean(self):
@@ -268,6 +330,13 @@ class TestPull(Base):
         self.assertEqual(code, 2)
         self.assertNotIn("Traceback", err)
         self.assertIn("grant", err.lower())
+
+    def test_pull_missing_grant_is_clean(self):
+        os.environ.pop("DATTO_GRANT_ID", None)
+        code, _, err = run_cli("pull", SLUG, "--out", str(self.dir))
+        self.assertEqual(code, 2)
+        self.assertIn("grant", err.lower())
+        self.assertNotIn("Traceback", err)
 
     def test_pull_grant_from_env(self):
         os.environ["DATTO_GRANT_ID"] = GOOD_GRANT
@@ -315,6 +384,14 @@ class TestValidate(Base):
         self.assertEqual(code, 1)
         self.assertIn("bbox_1000_range", out)
 
+    def test_validate_degenerate_bbox(self):
+        rows = make_rows()
+        rows["annotations_json"][0] = json.dumps([{"bbox_1000": [500, 500, 100, 600]}])
+        p = self._write(rows)
+        code, out, _ = run_cli("validate", str(p), "--manifest", self._manifest_file())
+        self.assertEqual(code, 1)
+        self.assertIn("inverted", out)
+
     def test_validate_json_mode(self):
         p = self._write(make_rows())
         code, out, _ = run_cli("validate", str(p), "--manifest", self._manifest_file(), "--json")
@@ -323,10 +400,55 @@ class TestValidate(Base):
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["rows"], 5)
 
+    def test_validate_strict_duplicate_id(self):
+        rows = make_rows()
+        rows["sample_id"][1] = rows["sample_id"][0]
+        p = self._write(rows)
+        code, out, _ = run_cli("validate", str(p), "--manifest", self._manifest_file(), "--strict")
+        self.assertEqual(code, 1)
+        self.assertIn("unique_sample_id", out)
+
+    def test_validate_strict_pass(self):
+        p = self._write(make_rows(n=120, splits=("train", "val", "test")))
+        code, out, _ = run_cli("validate", str(p), "--manifest", self._manifest_file(), "--strict")
+        self.assertEqual(code, 0, out)
+        self.assertIn("split_coverage", out)
+
     def _manifest_file(self) -> str:
         path = self.dir / "manifest.json"
         path.write_text(json.dumps(MockDatto.manifest))
         return str(path)
+
+
+class TestVerifyHash(Base):
+    def test_verify_hash_expected(self):
+        p = self.dir / "pack.parquet"
+        p.write_bytes(to_parquet(make_rows()))
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        code, out, _ = run_cli("verify-hash", str(p), "--expected", digest)
+        self.assertEqual(code, 0)
+        self.assertIn("MATCH", out)
+
+    def test_verify_hash_mismatch(self):
+        p = self.dir / "pack.parquet"
+        p.write_bytes(b"not the real bytes")
+        code, out, _ = run_cli("verify-hash", str(p), "--expected", "0" * 64)
+        self.assertEqual(code, 1)
+        self.assertIn("MISMATCH", out)
+
+    def test_verify_hash_by_slug(self):
+        p = self.dir / "pack.parquet"
+        p.write_bytes(MockDatto.parquet_bytes)
+        code, out, _ = run_cli("verify-hash", str(p), "--slug", SLUG)
+        self.assertEqual(code, 0)
+        self.assertIn("MATCH", out)
+
+    def test_verify_hash_rejects_bad_expected(self):
+        p = self.dir / "pack.parquet"
+        p.write_bytes(b"x")
+        code, _, err = run_cli("verify-hash", str(p), "--expected", "not-a-hash")
+        self.assertEqual(code, 2)
+        self.assertIn("64 hexadecimal", err)
 
 
 class TestClientSurface(Base):
@@ -338,6 +460,14 @@ class TestClientSurface(Base):
         c = DattoClient()
         with self.assertRaises(Exception):
             c.manifest("../../etc/passwd")
+
+    def test_stream_sha256_large_chunks(self):
+        p = self.dir / "blob.bin"
+        payload = os.urandom(9 * 1024 * 1024)
+        p.write_bytes(payload)
+        digest, size = DattoClient.stream_sha256(p)
+        self.assertEqual(size, len(payload))
+        self.assertEqual(digest, hashlib.sha256(payload).hexdigest())
 
 
 if __name__ == "__main__":

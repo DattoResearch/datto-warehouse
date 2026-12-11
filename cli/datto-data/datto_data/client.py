@@ -1,23 +1,27 @@
-"""HTTP client for datto-warehouse: public index, manifests, and verified downloads.
+"""HTTP client for datto-warehouse: public index, manifests, verified downloads.
 
 Only the Python standard library is required here — no requests, no pyarrow.
+Every byte that touches disk is streamed in 8 MB chunks and hashed on the fly.
 """
 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
-import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-DEFAULT_BASE_URL = "https://datto-warehouse.pages.dev"
-CHUNK = 8 * 1024 * 1024
-UA = "datto-data/0.1 (+https://datto-warehouse.pages.dev)"
+from . import config
+
+DEFAULT_BASE_URL = config.DEFAULT_BASE_URL
+CHUNK = config.CHUNK_SIZE
+UA = config.USER_AGENT
 
 
 class DattoError(RuntimeError):
@@ -34,12 +38,14 @@ class IntegrityError(DattoError):
 
 
 def _slug_ok(slug: str) -> bool:
-    return bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", slug or ""))
+    return bool(re.fullmatch(config.SLUG_PATTERN, slug or ""))
 
 
 class DattoClient:
-    def __init__(self, base_url: str | None = None, timeout: int = 60):
-        self.base_url = (base_url or os.environ.get("DATTO_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+    def __init__(self, base_url: str | None = None, timeout: int = config.HTTP_TIMEOUT):
+        self.base_url = (
+            base_url or os.environ.get(config.ENV_BASE_URL) or DEFAULT_BASE_URL
+        ).rstrip("/")
         self.timeout = timeout
 
     # ------------------------------------------------------------------ HTTP
@@ -49,17 +55,44 @@ class DattoClient:
         if headers:
             hdrs.update(headers)
         req = urllib.request.Request(url, data=data, headers=hdrs, method="POST" if data else "GET")
-        try:
-            return urllib.request.urlopen(req, timeout=self.timeout)
-        except urllib.error.HTTPError as exc:
-            code = None
+        last_error: Exception | None = None
+        for attempt in range(config.MAX_RETRIES + 1):
             try:
-                code = json.loads(exc.read() or b"{}").get("error")
-            except Exception:
+                return urllib.request.urlopen(req, timeout=self.timeout)
+            except urllib.error.HTTPError as exc:
                 code = None
-            raise DattoError(self._explain(exc.code, code), status=exc.code, code=code) from None
-        except urllib.error.URLError as exc:
-            raise DattoError(f"Network error while contacting {self.base_url}: {exc.reason}") from None
+                try:
+                    payload = json.loads(exc.read() or b"{}")
+                    code = payload.get("error") if isinstance(payload, dict) else None
+                except Exception:
+                    code = None
+                if exc.code in config.RETRY_STATUS and attempt < config.MAX_RETRIES:
+                    time.sleep(self._retry_delay(attempt, exc.headers.get("Retry-After")))
+                    last_error = exc
+                    continue
+                raise DattoError(self._explain(exc.code, code), status=exc.code, code=code) from None
+            except urllib.error.URLError as exc:
+                last_error = exc
+                if attempt < config.MAX_RETRIES:
+                    time.sleep(self._retry_delay(attempt, None))
+                    continue
+                raise DattoError(f"Network error while contacting {self.base_url}: {exc.reason}") from None
+            except (TimeoutError, ConnectionError) as exc:
+                last_error = exc
+                if attempt < config.MAX_RETRIES:
+                    time.sleep(self._retry_delay(attempt, None))
+                    continue
+                raise DattoError(f"Network error while contacting {self.base_url}: {type(exc).__name__}") from None
+        raise DattoError(f"Request failed after retries: {last_error}")
+
+    @staticmethod
+    def _retry_delay(attempt: int, retry_after: str | None) -> float:
+        if retry_after:
+            try:
+                return max(0.0, min(30.0, float(retry_after)))
+            except ValueError:
+                pass
+        return config.BACKOFF_BASE * (2 ** attempt)
 
     @staticmethod
     def _explain(status: int, code: str | None) -> str:
@@ -77,7 +110,10 @@ class DattoClient:
 
     def _json(self, path: str) -> Any:
         with self._request(path) as res:
-            return json.loads(res.read().decode("utf-8"))
+            raw = res.read(config.MAX_JSON_BYTES + 1)
+            if len(raw) > config.MAX_JSON_BYTES:
+                raise DattoError("Response too large for a metadata document.")
+            return json.loads(raw.decode("utf-8"))
 
     def _text(self, path: str) -> str:
         with self._request(path) as res:
@@ -85,11 +121,16 @@ class DattoClient:
 
     # ---------------------------------------------------------------- public
     def index(self) -> list[dict]:
-        """All 17 packs with rows / annotations / price / revision / task_type."""
+        """Companion index: rows / annotations / price / revision / task_type."""
         data = self._json("/data/companions_index.json")
         if isinstance(data, dict):
             data = data.get("datasets") or data.get("packs") or []
         return sorted(data, key=lambda d: d.get("slug", ""))
+
+    def catalog(self) -> dict:
+        """Public catalog (titles, pillars, prices, row counts). Optional."""
+        data = self._json("/data/datasets.json")
+        return data if isinstance(data, dict) else {"datasets": data or []}
 
     def manifest(self, slug: str) -> dict:
         if not _slug_ok(slug):
@@ -97,7 +138,14 @@ class DattoClient:
         return self._json(f"/data/companions/{slug}.manifest.json")
 
     def checksums(self, slug: str) -> dict:
+        if not _slug_ok(slug):
+            raise DattoError(f"'{slug}' is not a valid dataset slug.")
         return self._json(f"/data/companions/{slug}.checksums.json")
+
+    def schema_card(self, slug: str) -> str:
+        if not _slug_ok(slug):
+            raise DattoError(f"'{slug}' is not a valid dataset slug.")
+        return self._text(f"/data/companions/{slug}.README_SCHEMA.md")
 
     def expected_sha256(self, slug: str) -> str | None:
         try:
@@ -108,6 +156,21 @@ class DattoClient:
                 return files[0].get("sha256") if files else None
             except DattoError:
                 return None
+
+    # ------------------------------------------------------------------ hash
+    @staticmethod
+    def stream_sha256(path: str | Path, chunk_size: int = CHUNK) -> tuple[str, int]:
+        """SHA-256 of a local file without ever holding it in memory."""
+        digest = hashlib.sha256()
+        size = 0
+        with open(path, "rb") as fh:
+            while True:
+                chunk = fh.read(chunk_size)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                size += len(chunk)
+        return digest.hexdigest(), size
 
     # --------------------------------------------------------------- download
     def download(
@@ -124,24 +187,40 @@ class DattoClient:
         if not grant:
             raise DattoError("No grant supplied. Use --grant <GRANT_ID> or set DATTO_GRANT_ID.")
 
-        expected = None if skip_verify else self.expected_sha256(slug)
-        if not skip_verify and not expected:
-            raise DattoError("No published SHA-256 found for this pack; rerun with --skip-verify if you accept that.")
+        manifest = None
+        expected = None
+        expected_bytes = 0
+        if not skip_verify:
+            try:
+                manifest = self.manifest(slug)
+            except DattoError:
+                manifest = None
+            expected = (manifest or {}).get("sha256")
+            expected_bytes = int((manifest or {}).get("bytes") or 0)
+            if not expected:
+                raise DattoError(
+                    "No published SHA-256 found for this pack; rerun with --skip-verify if you accept that."
+                )
 
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         target = out_dir / f"{slug}.parquet"
-        tmp_fd, tmp_name = tempfile.mkstemp(prefix=f".{slug}.", suffix=".part", dir=out_dir)
-        tmp_path = Path(tmp_name)
-        os.close(tmp_fd)
+        part = out_dir / f"{slug}.parquet.part"
+        part.unlink(missing_ok=True)
 
         body = json.dumps({"dataset_slug": slug, "grant_id": grant}).encode()
         digest = hashlib.sha256()
         written = 0
         try:
             with self._request(
-                "/api/download", data=body, headers={"Content-Type": "application/json", "Accept": "application/octet-stream"}
-            ) as res, open(tmp_path, "wb") as fh:
+                "/api/download",
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/octet-stream",
+                },
+            ) as res, open(part, "wb") as fh:
+                total = expected_bytes or int(res.headers.get("Content-Length") or 0)
                 while True:
                     chunk = res.read(CHUNK)
                     if not chunk:
@@ -149,16 +228,24 @@ class DattoClient:
                     digest.update(chunk)
                     fh.write(chunk)
                     written += len(chunk)
-                    progress(f"  · {written / 1e6:,.1f} MB", end="\r")
+                    if total:
+                        pct = min(100.0, written * 100.0 / total)
+                        progress(f"  · {written / 1e6:,.1f} / {total / 1e6:,.1f} MB ({pct:.0f}%)", end="\r")
+                    else:
+                        progress(f"  · {written / 1e6:,.1f} MB", end="\r")
+            progress("", end="\n")
 
             actual = digest.hexdigest()
             if expected and actual != expected:
+                part.unlink(missing_ok=True)
                 raise IntegrityError(
-                    f"SHA-256 mismatch for {slug}: the file does not match the published checksum. "
-                    f"Downloaded bytes were discarded — retry, and report it with the revision "
-                    f"({self.manifest(slug).get('revision', 'unknown')}) if it repeats."
+                    f"SHA-256 mismatch for {slug}.\n"
+                    f"  expected: {expected}\n"
+                    f"  actual  : {actual}\n"
+                    "The corrupt .part file was deleted. Retry, and report the revision "
+                    f"({(manifest or {}).get('revision', 'unknown')}) if it repeats."
                 )
-            os.replace(tmp_path, target)
+            os.replace(part, target)
             if with_companions:
                 for suffix in ("README_SCHEMA.md", "load_sample.py", "checksums.json"):
                     try:
@@ -167,6 +254,9 @@ class DattoClient:
                     except DattoError:
                         pass
             return target
+        except (http.client.IncompleteRead, OSError) as exc:
+            part.unlink(missing_ok=True)
+            raise DattoError(f"Download interrupted ({type(exc).__name__}). Nothing was kept; retry.") from None
         finally:
-            if tmp_path.exists():
-                tmp_path.unlink(missing_ok=True)
+            if part.exists() and part.stat().st_size == 0:
+                part.unlink(missing_ok=True)

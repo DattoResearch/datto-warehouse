@@ -2,9 +2,21 @@
  * PayPal Orders v2 helpers (REST, server-side only).
  */
 
+/**
+ * Environment guard: `PAYPAL_ENV` is authoritative, `PAYPAL_MODE` is the
+ * legacy fallback. Only an explicit sandbox/test value selects sandbox;
+ * anything else fails closed to the live host so a typo cannot silently
+ * route production money to the sandbox (or vice versa).
+ */
+export function paypalMode(env) {
+  const raw = String(env?.PAYPAL_ENV ?? env?.PAYPAL_MODE ?? 'live').trim().toLowerCase();
+  if (raw === 'sandbox' || raw === 'test') return 'sandbox';
+  if (raw === 'live' || raw === 'production') return 'live';
+  return 'live';
+}
+
 export function paypalBase(env) {
-  const mode = String(env.PAYPAL_MODE || 'live').toLowerCase();
-  return mode === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
+  return paypalMode(env) === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
 }
 
 export function paypalConfigured(env) {

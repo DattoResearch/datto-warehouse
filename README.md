@@ -43,9 +43,12 @@ A **grant** is a 7-day KV token (`grant:<id>`) issued only after money is verifi
 - `STRIPE_SECRET_KEY` (optional — Stripe tab shows a clear message when absent)
 
 **Vars**
-- `PAYPAL_MODE` — currently `live` (set `sandbox` + the sandbox secrets to test)
+- `PAYPAL_ENV` — `sandbox` | `live` (authoritative); `PAYPAL_MODE` remains a legacy fallback.
+  `sandbox` → `api-m.sandbox.paypal.com`, `live` → `api-m.paypal.com`.
 - `SOLANA_MERCHANT_WALLET`, `SOLANA_RPC_URL` (`https://solana-rpc.publicnode.com` primary, one 429 retry + mainnet-beta fallback)
 - `DISCORD_OR_TELEGRAM_WEBHOOK_URL` (optional)
+- `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME` (optional — when unset, receipts are
+  skipped and checkout still succeeds). The email module is `functions/_lib/email_brevo.js`.
 
 ## Companion files (every pack, next to the Parquet in R2)
 
@@ -67,21 +70,42 @@ the weekly `revision` is mirrored in
 
 ```bash
 pip install -e "cli/datto-data[validate]"
-datto list                                   # 17 packs with rows, price, revision
+datto list [--json] [--task gui_grounding] [--domain digital|physical|all]
 datto info web-ui-grounding-core             # manifest + SHA-256 + coordinate contract
-datto pull <slug> --grant <GRANT_ID>         # streams, verifies SHA-256, then saves
-datto validate <file.parquet> --slug <slug>  # schema + bbox/point contract
+datto pull <slug> --grant <GRANT_ID>         # streams 8 MB, verifies SHA-256, atomic rename
+datto validate <file.parquet> --slug <slug> [--strict]
+datto verify-hash <file.parquet> --slug <slug>
 ```
 
-`datto pull` writes `*.part`, hashes every 8 MB chunk, and only renames to `<slug>.parquet`
-when the hash matches the manifest. Exit codes: 0 ok · 1 validation/not-found · 2 download/integrity · 3 missing `pyarrow`.
+`datto pull` writes `<slug>.parquet.part`, hashes every 8 MB chunk, and only renames to
+`<slug>.parquet` when the hash matches the manifest. Exit codes: 0 ok · 1 validation/integrity ·
+2 not-found/HTTP · 3 missing `pyarrow`.
 
 ## Tests
 
 ```bash
 node tests/test_v5_payments.mjs     # payment rails + grants + download
 node tests/test_v4_suite.mjs        # site/API surface
+node tests/test_security_redteam.mjs
+node tests/test_brevo_email.mjs     # Brevo payloads, non-blocking fallback, PayPal env guard
+python3 -m unittest tests.test_cli_datto_data -v          # needs pyarrow
+python3 -m unittest tests.test_factory_v2 -v              # needs pyarrow + Pillow
 ```
+
+## Phase 1 foundation (scale-ready)
+
+| component | path | purpose |
+|---|---|---|
+| infra sync | `tools/infra_sync.py` | read credentials without printing them; `--check` Cloudflare/Brevo/PayPal; `--sync-secrets` to Pages |
+| order email | `functions/_lib/email_brevo.js` | receipt with grant/size/SHA-256/`datto pull`, best-effort and non-blocking |
+| Brevo probe | `tools/test_brevo_email.py` | manual send only with `--send-to` |
+| factory v2 | `tools/factory_v2/` | core 17 columns + 3 additive profiles + 5 QA gates + 8 MB streaming packer |
+| cloud offload | `tools/cloud_workers/` | Colab/Kaggle worker: licensed images → shard Parquet → QA → R2 |
+| progress | `MASTER_PROGRESS.md` | phase status, test table, commit hash |
+
+`tools/factory_v2/stream_packer.py` is dry-run by default. It refuses zero-row packs, refuses
+to overwrite an existing R2 object without `--allow-overwrite`, and verifies `ContentLength`
+after upload. See `tools/factory_v2/README.md` and `tools/cloud_workers/README.md`.
 
 ## Deploy
 

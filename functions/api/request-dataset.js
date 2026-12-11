@@ -2,6 +2,7 @@
  * Cloudflare Pages Function: POST /api/request-dataset
  * Validates custom dataset requests, applies basic IP rate-limiting, persists to KV, and optionally notifies webhook.
  */
+import { fireAndForget, sendTicketConfirmation } from '../_lib/email_brevo.js';
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -14,7 +15,7 @@ function jsonResponse(data, status = 200) {
 }
 
 export async function onRequestPost(context) {
-  const { request, env } = context;
+  const { request, env, ctx } = context;
 
   let body;
   try {
@@ -58,6 +59,11 @@ export async function onRequestPost(context) {
 
   if (env.USED_TX_KV) {
     await env.USED_TX_KV.put(requestId, JSON.stringify(record));
+  }
+
+  // Confirm receipt for email contacts; skip silently for other contact strings.
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) {
+    fireAndForget(ctx, sendTicketConfirmation(env, { to: contact, ticketId: requestId, domain, formats }));
   }
 
   if (env.DISCORD_OR_TELEGRAM_WEBHOOK_URL) {
