@@ -2,7 +2,7 @@
   "slug": "retail-shelf-packaging-ocr",
   "title": "Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T06:23:14+00:00",
+  "generated_at": "2026-12-11T08:12:20+00:00",
   "schema_version": "1.0",
   "task_type": "image_classification + vlm_captioning",
   "rows": 299,

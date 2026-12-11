@@ -105,6 +105,8 @@ def _json_field(value: Any) -> str:
 
 
 def _read_image(rec: dict, base_dir: Path) -> bytes | None:
+    if isinstance(rec.get("image_bytes"), (bytes, bytearray)):
+        return bytes(rec["image_bytes"])
     if rec.get("image_b64"):
         try:
             return base64.b64decode(str(rec["image_b64"]))
@@ -163,7 +165,7 @@ def normalize_record(rec: dict, *, slug: str, profile: str, ordinal: int, base_d
             value = rec.get(name)
             if value is None and isinstance(rec.get("meta"), dict):
                 value = rec["meta"].get(name)
-            if name in ("bbox_px", "affordance_points_1000"):
+            if name in ("bbox_px", "affordance_points_1000", "table_cells_json"):
                 row[name] = _json_field(value)
             elif _kind == "bool":
                 row[name] = bool(value) if value is not None else False
@@ -363,7 +365,7 @@ def _manifest(
 
 
 def pack(
-    input_path: str | Path,
+    input_source: Any,
     *,
     slug: str,
     title: str = "",
@@ -380,8 +382,9 @@ def pack(
     license_summary: str = "",
 ) -> dict:
     profile = resolve_profile(profile)
-    input_path = Path(input_path)
-    if not input_path.exists():
+    is_path = isinstance(input_source, (str, Path))
+    input_path = Path(input_source) if is_path else None
+    if input_path is not None and not input_path.exists():
         raise FileNotFoundError(str(input_path))
     out_path = Path(out_dir) if out_dir else Path(tempfile.gettempdir()) / "datto_qa" / slug
     out_path.mkdir(parents=True, exist_ok=True)
@@ -390,19 +393,20 @@ def pack(
     temp_dir = None
     source_parquet: Path
     try:
-        if input_path.suffix.lower() == ".parquet":
+        if input_path is not None and input_path.suffix.lower() == ".parquet":
             source_parquet = input_path
             build_stats = {}
         else:
             temp_dir = tempfile.mkdtemp(prefix=f"datto_v2_{slug}_pack_")
             source_parquet = Path(temp_dir) / "full.parquet"
+            records = iter_jsonl(input_path) if input_path is not None else input_source
             build_stats = build_parquet(
-                iter_jsonl(input_path),
+                records,
                 source_parquet,
                 slug=slug,
                 profile=profile,
                 limit=limit,
-                base_dir=input_path.parent,
+                base_dir=input_path.parent if input_path is not None else Path("."),
             )
             if build_stats["rows"] < min_rows:
                 raise RuntimeError(

@@ -1,283 +1,1104 @@
 {
   "stats": {
-    "verified_datasets": "17",
-    "annotated_objects": "509,806",
-    "coordinate_system": "0–1000",
-    "license_summary": "Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
+    "verified_datasets": "22",
+    "annotated_objects": "550,473",
+    "coordinate_system": "0\u20131000",
+    "license_summary": "Datto-Original-Capture / Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain"
   },
   "all_access_pass": {
     "slug": "all-access-pass",
-    "title": "All-Access Warehouse Pass (All 12 CV Datasets)",
+    "title": "All-Access Warehouse Pass (All 22 Datasets)",
     "pillar": "Bundle",
-    "badge": "ALL-ACCESS BUNDLE • EVERY CV DATASET",
+    "badge": "ALL-ACCESS BUNDLE \u2022 EVERY CV DATASET",
     "price_usd": 199,
-    "summary": "Unlock all 17 live dataset packs (509,806 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
-    "description": "One license covering every Datto computer-vision and visual-grounding dataset — 17 packs, 509,806 annotations, unified index Parquet.",
+    "summary": "Unlock all 22 live dataset packs (550,473 annotations) with lifetime R2 mirror updates and LICENSE_AUDIT.csv.",
+    "description": "One license covering every Datto dataset \u2014 22 packs, 550,473 annotations, unified index Parquet.",
     "formats": [
       ".parquet",
       ".json",
       ".webp"
     ],
-    "size_label": "ML-Ready Parquet Bundle • 47,775 rows across 17 packs",
+    "size_label": "ML-Ready Parquet Bundle \u2022 53,537 rows across 22 packs",
     "license": "Commercial-Safe (CC0 / CC-BY / MIT / Public Domain)",
     "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/all-access-pass-sample"
   },
   "datasets": [
     {
-      "slug": "web-ui-grounding-core",
-      "title": "Web UI Grounding Core (Desktop & Mobile)",
-      "pillar": "UI Grounding",
-      "sub_pillar": "UI GROUNDING",
-      "badge": "LIVE FLAGSHIP • UI GROUNDING & COMPUTER USE",
-      "featured": true,
-      "price_usd": 79,
-      "rows_count": 1203,
-      "annotated_count": 33946,
+      "slug": "020-modal-obstruction-recovery",
+      "title": "Modal Obstruction & Recovery (Cookie / Dialog / Popup)",
+      "pillar": "Digital AI",
+      "sub_pillar": "DIGITAL AI",
+      "badge": "LIVE \u2022 DIGITAL AI",
+      "featured": false,
+      "price_usd": 39,
+      "rows_count": 900,
+      "annotated_count": 2259,
       "thumbnail_type": "dashboard-ui",
-      "summary": "1,203 screens • 33,946 bbox",
+      "summary": "900 rows \u2022 2,259 annotations",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "1,203 screens"
+          "label": "Rows",
+          "value": "900"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "2,259"
+        }
+      ],
+      "description": "Modal Obstruction & Recovery (Cookie / Dialog / Popup) \u2014 Datto original capture with verified QA.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "900",
+        "elements_label": "2,259",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Datto-Original-Capture",
+        "size_label": "25.9 MB"
+      },
+      "size_short": "25.9 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/020-modal-obstruction-recovery-sample",
+      "preview_image": "assets/previews/020-modal-obstruction-recovery-preview.webp",
+      "quality_pass": true,
+      "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+      "benefits": [
+        "Commercially safe original capture",
+        "Group-safe train/val/test",
+        "Verified SHA-256 + QA report"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "bbox_px",
+          "type": "string",
+          "desc": "JSON list [x1,y1,x2,y2] in native pixels"
+        },
+        {
+          "name": "viewport_w",
+          "type": "int32",
+          "desc": "viewport width used for the capture"
+        },
+        {
+          "name": "viewport_h",
+          "type": "int32",
+          "desc": "viewport height used for the capture"
+        },
+        {
+          "name": "element_role",
+          "type": "string",
+          "desc": "ARIA/UI role of the target element"
+        },
+        {
+          "name": "is_negative",
+          "type": "bool",
+          "desc": "true when the row shows a state with no valid target"
+        },
+        {
+          "name": "ui_state",
+          "type": "string",
+          "desc": "default | modal-open | error | disabled"
+        },
+        {
+          "name": "recovery_action",
+          "type": "string",
+          "desc": "natural-language recovery step for error/disabled states"
+        }
+      ],
+      "distribution": "test 78, train 714, val 108",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://datto.local",
+        "tab_title": "Modal Obstruction & Recovery (Cookie / Dialog / Popup)",
+        "callout_count": 1,
+        "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "021-form-validation-error-states",
+      "title": "Form Validation Error States (Inline Errors & Disabled Submit)",
+      "pillar": "Digital AI",
+      "sub_pillar": "DIGITAL AI",
+      "badge": "LIVE \u2022 DIGITAL AI",
+      "featured": false,
+      "price_usd": 49,
+      "rows_count": 1102,
+      "annotated_count": 4408,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "1,102 rows \u2022 4,408 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,102"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "4,408"
+        }
+      ],
+      "description": "Form Validation Error States (Inline Errors & Disabled Submit) \u2014 Datto original capture with verified QA.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,102",
+        "elements_label": "4,408",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Datto-Original-Capture",
+        "size_label": "39.2 MB"
+      },
+      "size_short": "39.2 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/021-form-validation-error-states-sample",
+      "preview_image": "assets/previews/021-form-validation-error-states-preview.webp",
+      "quality_pass": true,
+      "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+      "benefits": [
+        "Commercially safe original capture",
+        "Group-safe train/val/test",
+        "Verified SHA-256 + QA report"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "bbox_px",
+          "type": "string",
+          "desc": "JSON list [x1,y1,x2,y2] in native pixels"
+        },
+        {
+          "name": "viewport_w",
+          "type": "int32",
+          "desc": "viewport width used for the capture"
+        },
+        {
+          "name": "viewport_h",
+          "type": "int32",
+          "desc": "viewport height used for the capture"
+        },
+        {
+          "name": "element_role",
+          "type": "string",
+          "desc": "ARIA/UI role of the target element"
+        },
+        {
+          "name": "is_negative",
+          "type": "bool",
+          "desc": "true when the row shows a state with no valid target"
+        },
+        {
+          "name": "ui_state",
+          "type": "string",
+          "desc": "default | modal-open | error | disabled"
+        },
+        {
+          "name": "recovery_action",
+          "type": "string",
+          "desc": "natural-language recovery step for error/disabled states"
+        }
+      ],
+      "distribution": "test 101, train 912, val 89",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://datto.local",
+        "tab_title": "Form Validation Error States (Inline Errors & Disabled Submit)",
+        "callout_count": 1,
+        "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "022-cli-error-fix-traces",
+      "title": "CLI Error \u2192 Fix Traces (Verified Exit Codes)",
+      "pillar": "Digital AI",
+      "sub_pillar": "DIGITAL AI",
+      "badge": "LIVE \u2022 DIGITAL AI",
+      "featured": false,
+      "price_usd": 49,
+      "rows_count": 1560,
+      "annotated_count": 0,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "1,560 rows \u2022 0 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,560"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "0"
+        }
+      ],
+      "description": "CLI Error \u2192 Fix Traces (Verified Exit Codes) \u2014 Datto original capture with verified QA.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,560",
+        "elements_label": "0",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Datto-Original-Capture",
+        "size_label": "36.5 MB"
+      },
+      "size_short": "36.5 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/022-cli-error-fix-traces-sample",
+      "preview_image": "assets/previews/022-cli-error-fix-traces-preview.webp",
+      "quality_pass": true,
+      "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+      "benefits": [
+        "Commercially safe original capture",
+        "Group-safe train/val/test",
+        "Verified SHA-256 + QA report"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "shell_type",
+          "type": "string",
+          "desc": "bash | zsh | powershell | cmd"
+        },
+        {
+          "name": "error_stderr",
+          "type": "string",
+          "desc": "captured stderr for the failing command"
+        },
+        {
+          "name": "fix_command",
+          "type": "string",
+          "desc": "command that resolves the failure"
+        },
+        {
+          "name": "exit_code_before",
+          "type": "int32",
+          "desc": "exit code before the fix"
+        },
+        {
+          "name": "exit_code_after",
+          "type": "int32",
+          "desc": "exit code after the fix"
+        }
+      ],
+      "distribution": "test 173, train 1,231, val 156",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://datto.local",
+        "tab_title": "CLI Error \u2192 Fix Traces (Verified Exit Codes)",
+        "callout_count": 1,
+        "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "023-gui-element-attributes",
+      "title": "GUI Element Attributes (Role, ARIA, Text & Coordinates)",
+      "pillar": "Digital AI",
+      "sub_pillar": "DIGITAL AI",
+      "badge": "LIVE \u2022 DIGITAL AI",
+      "featured": false,
+      "price_usd": 59,
+      "rows_count": 1200,
+      "annotated_count": 4800,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "1,200 rows \u2022 4,800 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,200"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "4,800"
+        }
+      ],
+      "description": "GUI Element Attributes (Role, ARIA, Text & Coordinates) \u2014 Datto original capture with verified QA.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,200",
+        "elements_label": "4,800",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Datto-Original-Capture",
+        "size_label": "40.8 MB"
+      },
+      "size_short": "40.8 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/023-gui-element-attributes-sample",
+      "preview_image": "assets/previews/023-gui-element-attributes-preview.webp",
+      "quality_pass": true,
+      "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+      "benefits": [
+        "Commercially safe original capture",
+        "Group-safe train/val/test",
+        "Verified SHA-256 + QA report"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "bbox_px",
+          "type": "string",
+          "desc": "JSON list [x1,y1,x2,y2] in native pixels"
+        },
+        {
+          "name": "viewport_w",
+          "type": "int32",
+          "desc": "viewport width used for the capture"
+        },
+        {
+          "name": "viewport_h",
+          "type": "int32",
+          "desc": "viewport height used for the capture"
+        },
+        {
+          "name": "element_role",
+          "type": "string",
+          "desc": "ARIA/UI role of the target element"
+        },
+        {
+          "name": "is_negative",
+          "type": "bool",
+          "desc": "true when the row shows a state with no valid target"
+        },
+        {
+          "name": "ui_state",
+          "type": "string",
+          "desc": "default | modal-open | error | disabled"
+        },
+        {
+          "name": "recovery_action",
+          "type": "string",
+          "desc": "natural-language recovery step for error/disabled states"
+        }
+      ],
+      "distribution": "test 120, train 960, val 120",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://datto.local",
+        "tab_title": "GUI Element Attributes (Role, ARIA, Text & Coordinates)",
+        "callout_count": 1,
+        "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "024-table-to-json-exact",
+      "title": "Table to JSON Exact (Cells, Text & Coordinates)",
+      "pillar": "Digital AI",
+      "sub_pillar": "DIGITAL AI",
+      "badge": "LIVE \u2022 DIGITAL AI",
+      "featured": false,
+      "price_usd": 59,
+      "rows_count": 1000,
+      "annotated_count": 29200,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "1,000 rows \u2022 29,200 annotations",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "label": "Rows",
+          "value": "1,000"
+        },
+        {
+          "icon": "crosshair",
+          "label": "Annotations",
+          "value": "29,200"
+        }
+      ],
+      "description": "Table to JSON Exact (Cells, Text & Coordinates) \u2014 Datto original capture with verified QA.",
+      "formats": [
+        ".parquet",
+        ".json",
+        ".webp"
+      ],
+      "metrics": {
+        "rows_label": "1,000",
+        "elements_label": "29,200",
+        "coords_label": "0\u20131000",
+        "format_label": "Parquet",
+        "license_label": "Datto-Original-Capture",
+        "size_label": "42.7 MB"
+      },
+      "size_short": "42.7 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/024-table-to-json-exact-sample",
+      "preview_image": "assets/previews/024-table-to-json-exact-preview.webp",
+      "quality_pass": true,
+      "annotations": "Datto-original DOM ground truth (no OCR, no invented boxes)",
+      "benefits": [
+        "Commercially safe original capture",
+        "Group-safe train/val/test",
+        "Verified SHA-256 + QA report"
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "stable unique row id"
+        },
+        {
+          "name": "dataset_slug",
+          "type": "string",
+          "desc": "pack slug this row belongs to"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "public origin of the page / image / render"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "desc": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "desc": "attribution text kept from the source"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "desc": "`ui` | `image` | `doc` | `text`"
+        },
+        {
+          "name": "image_webp",
+          "type": "binary",
+          "desc": "WebP image bytes (longest edge <= 1024 px)"
+        },
+        {
+          "name": "width",
+          "type": "int32",
+          "desc": "image width in pixels"
+        },
+        {
+          "name": "height",
+          "type": "int32",
+          "desc": "image height in pixels"
+        },
+        {
+          "name": "image_sha256",
+          "type": "string",
+          "desc": "sha256 of image_webp (dedupe key)"
+        },
+        {
+          "name": "annotation_count",
+          "type": "int32",
+          "desc": "number of annotations in this row"
+        },
+        {
+          "name": "annotations_json",
+          "type": "string",
+          "desc": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "desc": "short factual caption in natural language"
+        },
+        {
+          "name": "task",
+          "type": "string",
+          "desc": "natural-language task instruction for the row"
+        },
+        {
+          "name": "meta_json",
+          "type": "string",
+          "desc": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+        },
+        {
+          "name": "split",
+          "type": "string",
+          "desc": "train / val / test (group-safe)"
+        },
+        {
+          "name": "vlm_messages_json",
+          "type": "string",
+          "desc": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+        },
+        {
+          "name": "table_cells_json",
+          "type": "string",
+          "desc": "JSON list of {r,c,text,bbox_1000} for each cell"
+        },
+        {
+          "name": "row_count",
+          "type": "int32",
+          "desc": "number of table rows"
+        },
+        {
+          "name": "col_count",
+          "type": "int32",
+          "desc": "number of table columns"
+        }
+      ],
+      "distribution": "test 100, train 800, val 100",
+      "domains": "Datto original captures",
+      "faqs": [],
+      "sample_schema": {
+        "sample_id": "string",
+        "source_url": "string",
+        "split": "train|val|test"
+      },
+      "preview_screen": {
+        "url": "https://datto.local",
+        "tab_title": "Table to JSON Exact (Cells, Text & Coordinates)",
+        "callout_count": 1,
+        "type": "digital"
+      },
+      "preview_boxes": []
+    },
+    {
+      "slug": "architectural-floorplan-blueprint-cv",
+      "title": "Architectural Floorplans & Blueprints (CC0/CC-BY)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "ARCHITECTURE \u2022 FLOORPLANS & BLUEPRINTS",
+      "featured": false,
+      "price_usd": 79,
+      "rows_count": 257,
+      "annotated_count": 0,
+      "thumbnail_type": "floorplan",
+      "summary": "257 plans \u2022 0 labels",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "257 plans"
         },
         {
           "icon": "box",
-          "text": "33,946 bbox"
+          "text": "0 labels"
         }
       ],
-      "description": "Web UI Grounding Core (Desktop & Mobile) — commercially safe computer-vision dataset.",
+      "description": "Floorplans, site plans and blueprint drawings from Wikimedia Commons (CC0/PD/CC-BY) with category metadata. No bbox ground truth is claimed.",
       "formats": [
         ".parquet",
         ".webp",
         ".json"
       ],
       "metrics": {
-        "rows_label": "1,203 Screens",
-        "elements_label": "33,946 Bbox",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "CC-BY-4.0",
-        "size_label": "51.4 MB compressed"
+        "rows_label": "257 Plans",
+        "elements_label": "0 Labels",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "CC0 / Public Domain / CC-BY",
+        "size_label": "18.2 MB compressed"
       },
-      "size_short": "51.4 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample",
-      "preview_image": "assets/previews/web-ui-grounding-core-preview.webp",
-      "quality_pass": true,
-      "annotations": "elementFromPoint() verified bounding boxes, labels, synthetic instructions, DOM tags",
-      "benefits": [
+      "size_short": "18.2 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/architectural-floorplan-blueprint-cv-sample",
+      "preview_image": "assets/previews/architectural-floorplan-blueprint-cv-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "botanical-agricultural-leaf-vision",
+      "title": "Botanical & Agricultural Leaf Vision (CC0/CC-BY)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "LEAF VISION \u2022 TAXONOMY-LABELLED CC0/CC-BY",
+      "featured": false,
+      "price_usd": 49,
+      "rows_count": 738,
+      "annotated_count": 0,
+      "thumbnail_type": "botanical",
+      "summary": "738 images \u2022 0 labels",
+      "short_metrics": [
         {
-          "title": "Train VLA & Computer-Use Models",
-          "desc": "Ready for Claude Computer Use, Qwen-VL, OpenAI Operator, and OSWorld agents."
+          "icon": "image",
+          "text": "738 images"
         },
         {
-          "title": "Zero Occlusion Errors",
-          "desc": "Every bounding box passes Playwright document.elementFromPoint() hit-testing."
-        },
-        {
-          "title": "Commercial & Safety Audited",
-          "desc": "Zero PII, 100% open-source MIT / Apache-2.0 / CC-BY-4.0 sources in LICENSE_AUDIT.csv."
+          "icon": "box",
+          "text": "0 labels"
         }
       ],
-      "columns": [
+      "description": "Taxonomy-labelled botanical photographs (iNaturalist Open Data + Wikimedia Commons) filtered to CC0/CC-BY, deduplicated by SHA-256 and normalized to WebP. Image-classification labels only \u2014 no invented bounding boxes.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "738 Images",
+        "elements_label": "0 Labels",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "CC0-1.0 / CC-BY-4.0",
+        "size_label": "31.9 MB compressed"
+      },
+      "size_short": "31.9 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/botanical-agricultural-leaf-vision-sample",
+      "preview_image": "assets/previews/botanical-agricultural-leaf-vision-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "chart-plot-visual-qa-core",
+      "title": "Chart & Plot Visual QA Core (Grounded Tables)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "CHART QA \u2022 GROUNDED TABLES & EXTREMA",
+      "featured": false,
+      "price_usd": 59,
+      "rows_count": 10000,
+      "annotated_count": 33335,
+      "thumbnail_type": "chart",
+      "summary": "10,000 charts \u2022 33,335 annotations",
+      "short_metrics": [
         {
-          "name": "sample_id",
-          "type": "string",
-          "desc": "Unique identifier for viewport capture (e.g. ui-desktop-00001)"
+          "icon": "image",
+          "text": "10,000 charts"
         },
         {
-          "name": "source_url",
-          "type": "string",
-          "desc": "Audited permissive open-source documentation or UI URL"
-        },
-        {
-          "name": "viewport",
-          "type": "string",
-          "desc": "Browser resolution string (1366x768 Desktop or 390x844 Mobile)"
-        },
-        {
-          "name": "elements_count",
-          "type": "int64",
-          "desc": "Count of visible, non-occluded interactive elements"
-        },
-        {
-          "name": "interactive_elements",
-          "type": "string (JSON)",
-          "desc": "DOM hit-tested elements with 0–1000 boxes & synthetic instructions"
-        },
-        {
-          "name": "image_bytes",
-          "type": "binary (webp)",
-          "desc": "Compressed WebP screenshot bytes embedded in Parquet"
+          "icon": "box",
+          "text": "33,335 annotations"
         }
       ],
-      "distribution": "351 Desktop (1366x768), 352 Mobile (390x844)",
-      "domains": "Tailwind CSS, Shadcn UI, FastAPI, Bootstrap, Vite, Astro, React, Vue, Cloudflare, DaisyUI",
-      "faqs": [
+      "description": "Charts rendered from real public data (vega-datasets) across six chart types and two themes, paired with the exact plotted table, axis bounds, extrema and VQA pairs.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "10,000 Charts",
+        "elements_label": "33,335 Annotations",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "BSD-3-Clause repo / public data",
+        "size_label": "127.6 MB compressed"
+      },
+      "size_short": "127.6 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/chart-plot-visual-qa-core-sample",
+      "preview_image": "assets/previews/chart-plot-visual-qa-core-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "code-diff-syntax-highlighting-vision",
+      "title": "Code Diff & Syntax Highlighting Vision",
+      "pillar": "UI Grounding",
+      "sub_pillar": "UI GROUNDING",
+      "badge": "CODE VISION \u2022 DIFF, HIGHLIGHT & LOG PANELS",
+      "featured": false,
+      "price_usd": 79,
+      "rows_count": 4500,
+      "annotated_count": 141030,
+      "thumbnail_type": "code",
+      "summary": "4,500 screens \u2022 141,030 code controls",
+      "short_metrics": [
         {
-          "q": "License Audit",
-          "a": "CC-BY-4.0 commercial training & redistribution audited per row in LICENSE_AUDIT.csv."
+          "icon": "image",
+          "text": "4,500 screens"
         },
         {
-          "q": "Format & Loading",
-          "a": "Snappy-compressed Parquet with embedded WebP bytes + 100-row Hugging Face sample."
+          "icon": "box",
+          "text": "141,030 code controls"
         }
       ],
-      "sample_schema": {
-        "sample_id": "ui-desktop-00001",
-        "source_url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
-        "viewport": "1366x768",
-        "domain_category": "Bootstrap 5 UI Docs",
-        "elements_count": 45,
-        "interactive_elements": [
-          {
-            "element_id": "el_01",
-            "tag": "a",
-            "label": "Bootstrap",
-            "bbox_pixel": [
-              24,
-              12,
-              64,
-              52
-            ],
-            "bbox_normalized_1000": [
-              18,
-              16,
-              47,
-              68
-            ],
-            "center_point_1000": [
-              33,
-              42
-            ],
-            "synthetic_instructions": [
-              "Navigate to \"Bootstrap\"",
-              "Click the \"Bootstrap\" link"
-            ]
-          },
-          {
-            "element_id": "el_02",
-            "tag": "button",
-            "label": "Search docs…",
-            "bbox_pixel": [
-              543,
-              14,
-              823,
-              49
-            ],
-            "bbox_normalized_1000": [
-              398,
-              18,
-              602,
-              64
-            ],
-            "center_point_1000": [
-              500,
-              41
-            ],
-            "synthetic_instructions": [
-              "Click the \"Search docs…\" button",
-              "Activate the Search docs… action control on screen"
-            ]
-          }
-        ]
+      "description": "Code-review screens rendered from MIT templates: unified and split diffs, syntax-highlighted code, hunk headers and error/log panels across dark and light themes. Annotations ship point_1000, element_modality, instruction and VLM turns.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "4,500 Screens",
+        "elements_label": "141,030 Code Controls",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT (self-authored snippets)",
+        "size_label": "83.1 MB compressed"
       },
-      "preview_screen": {
-        "url": "https://app.datto.cloud/dashboard",
-        "tab_title": "Dashboard — SaaS CRM",
-        "callout_count": 24,
-        "type": "crm-dashboard"
-      },
-      "preview_boxes": [
-        {
-          "id": "el_04",
-          "label": "Link \"Dashboard\"",
-          "tag": "a",
-          "color": "purple",
-          "style": {
-            "top": "15%",
-            "left": "2%",
-            "width": "21%",
-            "height": "9%"
-          },
-          "bbox_normalized_1000": [
-            20,
-            150,
-            230,
-            240
-          ],
-          "prompt": "Navigate back to the primary CRM overview dashboard"
-        },
-        {
-          "id": "el_02",
-          "label": "Input \"Search\"",
-          "tag": "input",
-          "color": "cyan",
-          "style": {
-            "top": "4.5%",
-            "left": "27%",
-            "width": "41%",
-            "height": "9.5%"
-          },
-          "bbox_normalized_1000": [
-            270,
-            45,
-            680,
-            140
-          ],
-          "prompt": "Focus the global workspace search bar and type customer name"
-        },
-        {
-          "id": "el_01",
-          "label": "Button \"Checkout\"",
-          "tag": "button",
-          "color": "purple",
-          "style": {
-            "top": "4.5%",
-            "left": "84%",
-            "width": "13.5%",
-            "height": "9.5%"
-          },
-          "bbox_normalized_1000": [
-            864,
-            185,
-            959,
-            232
-          ],
-          "prompt": "Click the blue checkout button in the upper right card"
-        },
-        {
-          "id": "el_03",
-          "label": "Link \"Export CSV Report\"",
-          "tag": "button",
-          "color": "cyan",
-          "style": {
-            "top": "52%",
-            "left": "74%",
-            "width": "22.5%",
-            "height": "9.5%"
-          },
-          "bbox_normalized_1000": [
-            740,
-            520,
-            965,
-            615
-          ],
-          "prompt": "Download the filtered revenue report in CSV format"
-        }
-      ]
+      "size_short": "83.1 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/015-code-diff-syntax-highlighting-vision-sample",
+      "preview_image": "assets/previews/code-diff-syntax-highlighting-vision-preview.webp",
+      "quality_pass": true
     },
     {
       "slug": "cookie-consent-modal-traps",
       "title": "Cookie Consent & Modal Dismissal Traps",
       "pillar": "UI Grounding",
       "sub_pillar": "UI GROUNDING",
-      "badge": "ADVERSARIAL UI • CONSENT & MODAL TRAPS",
+      "badge": "ADVERSARIAL UI \u2022 CONSENT & MODAL TRAPS",
       "featured": false,
       "price_usd": 39,
       "rows_count": 576,
       "annotated_count": 2304,
       "thumbnail_type": "cookie-modal",
-      "summary": "576 screens • 2,304 controls",
+      "summary": "576 screens \u2022 2,304 controls",
       "short_metrics": [
         {
           "icon": "image",
@@ -288,7 +1109,7 @@
           "text": "2,304 controls"
         }
       ],
-      "description": "Cookie Consent & Modal Dismissal Traps — commercially safe computer-vision dataset.",
+      "description": "Cookie Consent & Modal Dismissal Traps \u2014 commercially safe computer-vision dataset.",
       "formats": [
         ".parquet",
         ".webp",
@@ -297,8 +1118,8 @@
       "metrics": {
         "rows_label": "576 Screens",
         "elements_label": "2,304 Controls",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
         "license_label": "MIT",
         "size_label": "4.6 MB compressed"
       },
@@ -306,7 +1127,7 @@
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/cookie-consent-modal-traps-sample",
       "preview_image": "assets/previews/cookie-consent-modal-traps-preview.webp",
       "quality_pass": true,
-      "annotations": "dismiss targets, trap roles, normalized 0–1000 boxes, synthetic instructions",
+      "annotations": "dismiss targets, trap roles, normalized 0\u20131000 boxes, synthetic instructions",
       "benefits": [
         {
           "title": "Prevent Agent Deadlocks",
@@ -419,7 +1240,7 @@
         },
         {
           "id": "el_02",
-          "label": "Icon \"Close Modal (×)\"",
+          "label": "Icon \"Close Modal (\u00d7)\"",
           "tag": "button",
           "color": "purple",
           "style": {
@@ -439,58 +1260,17 @@
       ]
     },
     {
-      "slug": "enterprise-saas-form-flows",
-      "title": "Enterprise SaaS Form Flows (Multi-Viewport)",
-      "pillar": "UI Grounding",
-      "sub_pillar": "UI GROUNDING",
-      "badge": "FORM GROUNDING • DESKTOP + MOBILE",
-      "featured": false,
-      "price_usd": 89,
-      "rows_count": 1502,
-      "annotated_count": 12598,
-      "thumbnail_type": "forms",
-      "summary": "1,502 screens • 12,598 form controls",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "1,502 screens"
-        },
-        {
-          "icon": "box",
-          "text": "12,598 form controls"
-        }
-      ],
-      "description": "Enterprise SaaS Form Flows (Multi-Viewport) — commercially safe computer-vision dataset.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "1,502 Screens",
-        "elements_label": "12,598 Form Controls",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
-        "size_label": "54.8 MB compressed"
-      },
-      "size_short": "54.8 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/enterprise-saas-form-flows-sample",
-      "preview_image": "assets/previews/enterprise-saas-form-flows-preview.webp",
-      "quality_pass": true
-    },
-    {
       "slug": "devtools-terminal-ide-grounding",
       "title": "DevTools, Terminal & IDE Grounding (Multi-Viewport)",
       "pillar": "UI Grounding",
       "sub_pillar": "UI GROUNDING",
-      "badge": "DEVELOPER TOOLS • TERMINAL, IDE & API CONSOLE",
+      "badge": "DEVELOPER TOOLS \u2022 TERMINAL, IDE & API CONSOLE",
       "featured": false,
       "price_usd": 79,
       "rows_count": 1503,
       "annotated_count": 41888,
       "thumbnail_type": "devtools",
-      "summary": "1,503 screens • 41,888 controls",
+      "summary": "1,503 screens \u2022 41,888 controls",
       "short_metrics": [
         {
           "icon": "image",
@@ -501,7 +1281,7 @@
           "text": "41,888 controls"
         }
       ],
-      "description": "DevTools, Terminal & IDE Grounding (Multi-Viewport) — commercially safe computer-vision dataset.",
+      "description": "DevTools, Terminal & IDE Grounding (Multi-Viewport) \u2014 commercially safe computer-vision dataset.",
       "formats": [
         ".parquet",
         ".webp",
@@ -510,8 +1290,8 @@
       "metrics": {
         "rows_label": "1,503 Screens",
         "elements_label": "41,888 Controls",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
         "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
         "size_label": "73.4 MB compressed"
       },
@@ -521,413 +1301,44 @@
       "quality_pass": true
     },
     {
-      "slug": "open-document-layout-tables",
-      "title": "Open Document Layout & Tables (Public Domain)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "DOCUMENT LAYOUT • PUBLIC-DOMAIN PAGES",
-      "featured": false,
-      "price_usd": 69,
-      "rows_count": 6038,
-      "annotated_count": 72164,
-      "thumbnail_type": "document",
-      "summary": "6,038 pages • 72,164 layout blocks",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "6,038 pages"
-        },
-        {
-          "icon": "box",
-          "text": "72,164 layout blocks"
-        }
-      ],
-      "description": "Report-style pages rendered from public-domain literature (Project Gutenberg) with real World Bank indicator tables; boxes cover title, section headers, paragraphs, table, figure and caption.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "6,038 Pages",
-        "elements_label": "72,164 Layout Blocks",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "Public Domain / CC-BY-4.0",
-        "size_label": "536.5 MB compressed"
-      },
-      "size_short": "536.5 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/open-document-layout-tables-sample",
-      "preview_image": "assets/previews/open-document-layout-tables-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "botanical-agricultural-leaf-vision",
-      "title": "Botanical & Agricultural Leaf Vision (CC0/CC-BY)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "LEAF VISION • TAXONOMY-LABELLED CC0/CC-BY",
-      "featured": false,
-      "price_usd": 49,
-      "rows_count": 738,
-      "annotated_count": 0,
-      "thumbnail_type": "botanical",
-      "summary": "738 images • 0 labels",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "738 images"
-        },
-        {
-          "icon": "box",
-          "text": "0 labels"
-        }
-      ],
-      "description": "Taxonomy-labelled botanical photographs (iNaturalist Open Data + Wikimedia Commons) filtered to CC0/CC-BY, deduplicated by SHA-256 and normalized to WebP. Image-classification labels only — no invented bounding boxes.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "738 Images",
-        "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "CC0-1.0 / CC-BY-4.0",
-        "size_label": "31.9 MB compressed"
-      },
-      "size_short": "31.9 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/botanical-agricultural-leaf-vision-sample",
-      "preview_image": "assets/previews/botanical-agricultural-leaf-vision-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "chart-plot-visual-qa-core",
-      "title": "Chart & Plot Visual QA Core (Grounded Tables)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "CHART QA • GROUNDED TABLES & EXTREMA",
-      "featured": false,
-      "price_usd": 59,
-      "rows_count": 10000,
-      "annotated_count": 33335,
-      "thumbnail_type": "chart",
-      "summary": "10,000 charts • 33,335 annotations",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "10,000 charts"
-        },
-        {
-          "icon": "box",
-          "text": "33,335 annotations"
-        }
-      ],
-      "description": "Charts rendered from real public data (vega-datasets) across six chart types and two themes, paired with the exact plotted table, axis bounds, extrema and VQA pairs.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "10,000 Charts",
-        "elements_label": "33,335 Annotations",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "BSD-3-Clause repo / public data",
-        "size_label": "127.6 MB compressed"
-      },
-      "size_short": "127.6 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/chart-plot-visual-qa-core-sample",
-      "preview_image": "assets/previews/chart-plot-visual-qa-core-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "retail-shelf-packaging-ocr",
-      "title": "Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "RETAIL IMAGERY • PACKAGING & SHELF SCENES",
-      "featured": false,
-      "price_usd": 69,
-      "rows_count": 299,
-      "annotated_count": 0,
-      "thumbnail_type": "retail",
-      "summary": "299 images • 0 labels",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "299 images"
-        },
-        {
-          "icon": "box",
-          "text": "0 labels"
-        }
-      ],
-      "description": "Retail packaging and shelf-scene photography from Wikimedia Commons (CC0/PD/CC-BY) with category and caption metadata for OCR/retrieval work. No bbox ground truth is claimed.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "299 Images",
-        "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "30.1 MB compressed"
-      },
-      "size_short": "30.1 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/retail-shelf-packaging-ocr-sample",
-      "preview_image": "assets/previews/retail-shelf-packaging-ocr-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "mobile-app-screen-icon-grounding",
-      "title": "Mobile App Screen & Icon Grounding (390x844)",
+      "slug": "enterprise-saas-form-flows",
+      "title": "Enterprise SaaS Form Flows (Multi-Viewport)",
       "pillar": "UI Grounding",
       "sub_pillar": "UI GROUNDING",
-      "badge": "MOBILE GROUNDING • 390x844 SCREENS",
-      "featured": false,
-      "price_usd": 59,
-      "rows_count": 1503,
-      "annotated_count": 15651,
-      "thumbnail_type": "mobile",
-      "summary": "1,503 screens • 15,651 icons",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "1,503 screens"
-        },
-        {
-          "icon": "box",
-          "text": "15,651 icons"
-        }
-      ],
-      "description": "Mobile App Screen & Icon Grounding (390x844) — commercially safe computer-vision dataset.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "1,503 Screens",
-        "elements_label": "15,651 Icons",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT / Apache-2.0 / ISC",
-        "size_label": "52.7 MB compressed"
-      },
-      "size_short": "52.7 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/mobile-app-screen-icon-grounding-sample",
-      "preview_image": "assets/previews/mobile-app-screen-icon-grounding-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "invoice-receipt-document-parsing",
-      "title": "Invoice & Receipt Document Parsing (Grounded JSON)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "DOCUMENT PARSING • GROUNDED JSON FIELDS",
-      "featured": false,
-      "price_usd": 69,
-      "rows_count": 6000,
-      "annotated_count": 42000,
-      "thumbnail_type": "invoice",
-      "summary": "6,000 documents • 42,000 fields",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "6,000 documents"
-        },
-        {
-          "icon": "box",
-          "text": "42,000 fields"
-        }
-      ],
-      "description": "Invoice, receipt and billing-statement documents rendered from MIT templates with exact ground-truth JSON: vendor, buyer, line items, tax and totals, plus layout boxes.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "6,000 Documents",
-        "elements_label": "42,000 Fields",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT (template)",
-        "size_label": "196.7 MB compressed"
-      },
-      "size_short": "196.7 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
-      "preview_image": "assets/previews/invoice-receipt-document-parsing-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "architectural-floorplan-blueprint-cv",
-      "title": "Architectural Floorplans & Blueprints (CC0/CC-BY)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "ARCHITECTURE • FLOORPLANS & BLUEPRINTS",
-      "featured": false,
-      "price_usd": 79,
-      "rows_count": 257,
-      "annotated_count": 0,
-      "thumbnail_type": "floorplan",
-      "summary": "257 plans • 0 labels",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "257 plans"
-        },
-        {
-          "icon": "box",
-          "text": "0 labels"
-        }
-      ],
-      "description": "Floorplans, site plans and blueprint drawings from Wikimedia Commons (CC0/PD/CC-BY) with category metadata. No bbox ground truth is claimed.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "257 Plans",
-        "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "18.2 MB compressed"
-      },
-      "size_short": "18.2 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/architectural-floorplan-blueprint-cv-sample",
-      "preview_image": "assets/previews/architectural-floorplan-blueprint-cv-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "traffic-road-sign-urban-vision",
-      "title": "Traffic Signs & Urban Street Scenes (CC0/CC-BY)",
-      "pillar": "Computer Vision",
-      "sub_pillar": "COMPUTER VISION",
-      "badge": "URBAN VISION • ROAD SIGNS & STREET SCENES",
-      "featured": false,
-      "price_usd": 69,
-      "rows_count": 330,
-      "annotated_count": 0,
-      "thumbnail_type": "traffic",
-      "summary": "330 images • 0 labels",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "330 images"
-        },
-        {
-          "icon": "box",
-          "text": "0 labels"
-        }
-      ],
-      "description": "Road signs, signage and urban street scenes from Wikimedia Commons (CC0/PD/CC-BY) with category metadata. No bbox ground truth is claimed.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "330 Images",
-        "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "CC0 / Public Domain / CC-BY",
-        "size_label": "41.1 MB compressed"
-      },
-      "size_short": "41.1 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/traffic-road-sign-urban-vision-sample",
-      "preview_image": "assets/previews/traffic-road-sign-urban-vision-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "code-diff-syntax-highlighting-vision",
-      "title": "Code Diff & Syntax Highlighting Vision",
-      "pillar": "UI Grounding",
-      "sub_pillar": "UI GROUNDING",
-      "badge": "CODE VISION • DIFF, HIGHLIGHT & LOG PANELS",
-      "featured": false,
-      "price_usd": 79,
-      "rows_count": 4500,
-      "annotated_count": 141030,
-      "thumbnail_type": "code",
-      "summary": "4,500 screens • 141,030 code controls",
-      "short_metrics": [
-        {
-          "icon": "image",
-          "text": "4,500 screens"
-        },
-        {
-          "icon": "box",
-          "text": "141,030 code controls"
-        }
-      ],
-      "description": "Code-review screens rendered from MIT templates: unified and split diffs, syntax-highlighted code, hunk headers and error/log panels across dark and light themes. Annotations ship point_1000, element_modality, instruction and VLM turns.",
-      "formats": [
-        ".parquet",
-        ".webp",
-        ".json"
-      ],
-      "metrics": {
-        "rows_label": "4,500 Screens",
-        "elements_label": "141,030 Code Controls",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT (self-authored snippets)",
-        "size_label": "83.1 MB compressed"
-      },
-      "size_short": "83.1 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/015-code-diff-syntax-highlighting-vision-sample",
-      "preview_image": "assets/previews/code-diff-syntax-highlighting-vision-preview.webp",
-      "quality_pass": true
-    },
-    {
-      "slug": "medical-lab-prescription-document-ocr",
-      "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
-      "pillar": "Document CV",
-      "sub_pillar": "DOCUMENT CV",
-      "badge": "CLINICAL OCR • SYNTHETIC, NON-PII",
+      "badge": "FORM GROUNDING \u2022 DESKTOP + MOBILE",
       "featured": false,
       "price_usd": 89,
-      "rows_count": 4020,
-      "annotated_count": 67850,
-      "thumbnail_type": "medical",
-      "summary": "4,020 documents • 67,850 fields",
+      "rows_count": 1502,
+      "annotated_count": 12598,
+      "thumbnail_type": "forms",
+      "summary": "1,502 screens \u2022 12,598 form controls",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "4,020 documents"
+          "text": "1,502 screens"
         },
         {
           "icon": "box",
-          "text": "67,850 fields"
+          "text": "12,598 form controls"
         }
       ],
-      "description": "Synthetic clinical lab reports and prescriptions rendered from MIT templates — no real people, no PII. Ships structured_extraction (document_type, report_id, date, facility, panels_count, abnormal_flags_count), reading_order and splits.",
+      "description": "Enterprise SaaS Form Flows (Multi-Viewport) \u2014 commercially safe computer-vision dataset.",
       "formats": [
         ".parquet",
         ".webp",
         ".json"
       ],
       "metrics": {
-        "rows_label": "4,020 Documents",
-        "elements_label": "67,850 Fields",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT (synthetic templates)",
-        "size_label": "84.9 MB compressed"
+        "rows_label": "1,502 Screens",
+        "elements_label": "12,598 Form Controls",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT / Apache-2.0 / CC-BY-4.0",
+        "size_label": "54.8 MB compressed"
       },
-      "size_short": "84.9 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
-      "preview_image": "assets/previews/medical-lab-prescription-document-ocr-preview.webp",
+      "size_short": "54.8 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/enterprise-saas-form-flows-sample",
+      "preview_image": "assets/previews/enterprise-saas-form-flows-preview.webp",
       "quality_pass": true
     },
     {
@@ -935,13 +1346,13 @@
       "title": "Industrial Gauges & Meter Telemetry (CC0/CC-BY)",
       "pillar": "Image CV",
       "sub_pillar": "IMAGE CV",
-      "badge": "INDUSTRIAL • GAUGES, METERS & PANELS",
+      "badge": "INDUSTRIAL \u2022 GAUGES, METERS & PANELS",
       "featured": false,
       "price_usd": 69,
       "rows_count": 2369,
       "annotated_count": 0,
       "thumbnail_type": "gauge",
-      "summary": "2,369 images • 0 labels",
+      "summary": "2,369 images \u2022 0 labels",
       "short_metrics": [
         {
           "icon": "image",
@@ -961,8 +1372,8 @@
       "metrics": {
         "rows_label": "2,369 Images",
         "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
         "license_label": "CC0 / Public Domain / CC-BY",
         "size_label": "253.0 MB compressed"
       },
@@ -972,44 +1383,208 @@
       "quality_pass": true
     },
     {
-      "slug": "scientific-diagram-flowchart-parsing",
-      "title": "Scientific Diagrams & Flowchart Parsing",
-      "pillar": "Document CV",
-      "sub_pillar": "DOCUMENT CV",
-      "badge": "DIAGRAMS • FLOWCHARTS & BLOCK GRAPHS",
+      "slug": "invoice-receipt-document-parsing",
+      "title": "Invoice & Receipt Document Parsing (Grounded JSON)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "DOCUMENT PARSING \u2022 GROUNDED JSON FIELDS",
       "featured": false,
-      "price_usd": 79,
-      "rows_count": 5040,
-      "annotated_count": 47040,
-      "thumbnail_type": "diagram",
-      "summary": "5,040 diagrams • 47,040 nodes",
+      "price_usd": 69,
+      "rows_count": 6000,
+      "annotated_count": 42000,
+      "thumbnail_type": "invoice",
+      "summary": "6,000 documents \u2022 42,000 fields",
       "short_metrics": [
         {
           "icon": "image",
-          "text": "5,040 diagrams"
+          "text": "6,000 documents"
         },
         {
           "icon": "box",
-          "text": "47,040 nodes"
+          "text": "42,000 fields"
         }
       ],
-      "description": "Workflow flowcharts, pipeline and block diagrams rendered from MIT templates with exact node boxes, connectors and graph JSON (nodes/edges) per diagram.",
+      "description": "Invoice, receipt and billing-statement documents rendered from MIT templates with exact ground-truth JSON: vendor, buyer, line items, tax and totals, plus layout boxes.",
       "formats": [
         ".parquet",
         ".webp",
         ".json"
       ],
       "metrics": {
-        "rows_label": "5,040 Diagrams",
-        "elements_label": "47,040 Nodes",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
-        "license_label": "MIT (synthetic diagrams)",
-        "size_label": "73.8 MB compressed"
+        "rows_label": "6,000 Documents",
+        "elements_label": "42,000 Fields",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT (template)",
+        "size_label": "196.7 MB compressed"
       },
-      "size_short": "73.8 MB",
-      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/018-scientific-diagram-flowchart-parsing-sample",
-      "preview_image": "assets/previews/scientific-diagram-flowchart-parsing-preview.webp",
+      "size_short": "196.7 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
+      "preview_image": "assets/previews/invoice-receipt-document-parsing-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "medical-lab-prescription-document-ocr",
+      "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
+      "pillar": "Document CV",
+      "sub_pillar": "DOCUMENT CV",
+      "badge": "CLINICAL OCR \u2022 SYNTHETIC, NON-PII",
+      "featured": false,
+      "price_usd": 89,
+      "rows_count": 4020,
+      "annotated_count": 67850,
+      "thumbnail_type": "medical",
+      "summary": "4,020 documents \u2022 67,850 fields",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "4,020 documents"
+        },
+        {
+          "icon": "box",
+          "text": "67,850 fields"
+        }
+      ],
+      "description": "Synthetic clinical lab reports and prescriptions rendered from MIT templates \u2014 no real people, no PII. Ships structured_extraction (document_type, report_id, date, facility, panels_count, abnormal_flags_count), reading_order and splits.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "4,020 Documents",
+        "elements_label": "67,850 Fields",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT (synthetic templates)",
+        "size_label": "84.9 MB compressed"
+      },
+      "size_short": "84.9 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
+      "preview_image": "assets/previews/medical-lab-prescription-document-ocr-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "mobile-app-screen-icon-grounding",
+      "title": "Mobile App Screen & Icon Grounding (390x844)",
+      "pillar": "UI Grounding",
+      "sub_pillar": "UI GROUNDING",
+      "badge": "MOBILE GROUNDING \u2022 390x844 SCREENS",
+      "featured": false,
+      "price_usd": 59,
+      "rows_count": 1503,
+      "annotated_count": 15651,
+      "thumbnail_type": "mobile",
+      "summary": "1,503 screens \u2022 15,651 icons",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "1,503 screens"
+        },
+        {
+          "icon": "box",
+          "text": "15,651 icons"
+        }
+      ],
+      "description": "Mobile App Screen & Icon Grounding (390x844) \u2014 commercially safe computer-vision dataset.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "1,503 Screens",
+        "elements_label": "15,651 Icons",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT / Apache-2.0 / ISC",
+        "size_label": "52.7 MB compressed"
+      },
+      "size_short": "52.7 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/mobile-app-screen-icon-grounding-sample",
+      "preview_image": "assets/previews/mobile-app-screen-icon-grounding-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "open-document-layout-tables",
+      "title": "Open Document Layout & Tables (Public Domain)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "DOCUMENT LAYOUT \u2022 PUBLIC-DOMAIN PAGES",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 6038,
+      "annotated_count": 72164,
+      "thumbnail_type": "document",
+      "summary": "6,038 pages \u2022 72,164 layout blocks",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "6,038 pages"
+        },
+        {
+          "icon": "box",
+          "text": "72,164 layout blocks"
+        }
+      ],
+      "description": "Report-style pages rendered from public-domain literature (Project Gutenberg) with real World Bank indicator tables; boxes cover title, section headers, paragraphs, table, figure and caption.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "6,038 Pages",
+        "elements_label": "72,164 Layout Blocks",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "Public Domain / CC-BY-4.0",
+        "size_label": "536.5 MB compressed"
+      },
+      "size_short": "536.5 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/open-document-layout-tables-sample",
+      "preview_image": "assets/previews/open-document-layout-tables-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "retail-shelf-packaging-ocr",
+      "title": "Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "RETAIL IMAGERY \u2022 PACKAGING & SHELF SCENES",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 299,
+      "annotated_count": 0,
+      "thumbnail_type": "retail",
+      "summary": "299 images \u2022 0 labels",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "299 images"
+        },
+        {
+          "icon": "box",
+          "text": "0 labels"
+        }
+      ],
+      "description": "Retail packaging and shelf-scene photography from Wikimedia Commons (CC0/PD/CC-BY) with category and caption metadata for OCR/retrieval work. No bbox ground truth is claimed.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "299 Images",
+        "elements_label": "0 Labels",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "CC0 / Public Domain / CC-BY",
+        "size_label": "30.1 MB compressed"
+      },
+      "size_short": "30.1 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/retail-shelf-packaging-ocr-sample",
+      "preview_image": "assets/previews/retail-shelf-packaging-ocr-preview.webp",
       "quality_pass": true
     },
     {
@@ -1017,13 +1592,13 @@
       "title": "Satellite & Aerial Land-Use Imagery (CC0/CC-BY)",
       "pillar": "Image CV",
       "sub_pillar": "IMAGE CV",
-      "badge": "GEO VISION • SATELLITE & AERIAL LAND-USE",
+      "badge": "GEO VISION \u2022 SATELLITE & AERIAL LAND-USE",
       "featured": false,
       "price_usd": 79,
       "rows_count": 1897,
       "annotated_count": 0,
       "thumbnail_type": "satellite",
-      "summary": "1,897 images • 0 labels",
+      "summary": "1,897 images \u2022 0 labels",
       "short_metrics": [
         {
           "icon": "image",
@@ -1043,8 +1618,8 @@
       "metrics": {
         "rows_label": "1,897 Images",
         "elements_label": "0 Labels",
-        "coords_label": "0–1000 Normalized Coords",
-        "format_label": "Parquet • WebP • JSON",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
         "license_label": "CC0 / Public Domain / CC-BY",
         "size_label": "265.3 MB compressed"
       },
@@ -1052,6 +1627,331 @@
       "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/019-satellite-aerial-landuse-urban-grid-sample",
       "preview_image": "assets/previews/satellite-aerial-landuse-urban-grid-preview.webp",
       "quality_pass": true
+    },
+    {
+      "slug": "scientific-diagram-flowchart-parsing",
+      "title": "Scientific Diagrams & Flowchart Parsing",
+      "pillar": "Document CV",
+      "sub_pillar": "DOCUMENT CV",
+      "badge": "DIAGRAMS \u2022 FLOWCHARTS & BLOCK GRAPHS",
+      "featured": false,
+      "price_usd": 79,
+      "rows_count": 5040,
+      "annotated_count": 47040,
+      "thumbnail_type": "diagram",
+      "summary": "5,040 diagrams \u2022 47,040 nodes",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "5,040 diagrams"
+        },
+        {
+          "icon": "box",
+          "text": "47,040 nodes"
+        }
+      ],
+      "description": "Workflow flowcharts, pipeline and block diagrams rendered from MIT templates with exact node boxes, connectors and graph JSON (nodes/edges) per diagram.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "5,040 Diagrams",
+        "elements_label": "47,040 Nodes",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "MIT (synthetic diagrams)",
+        "size_label": "73.8 MB compressed"
+      },
+      "size_short": "73.8 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/018-scientific-diagram-flowchart-parsing-sample",
+      "preview_image": "assets/previews/scientific-diagram-flowchart-parsing-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "traffic-road-sign-urban-vision",
+      "title": "Traffic Signs & Urban Street Scenes (CC0/CC-BY)",
+      "pillar": "Computer Vision",
+      "sub_pillar": "COMPUTER VISION",
+      "badge": "URBAN VISION \u2022 ROAD SIGNS & STREET SCENES",
+      "featured": false,
+      "price_usd": 69,
+      "rows_count": 330,
+      "annotated_count": 0,
+      "thumbnail_type": "traffic",
+      "summary": "330 images \u2022 0 labels",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "330 images"
+        },
+        {
+          "icon": "box",
+          "text": "0 labels"
+        }
+      ],
+      "description": "Road signs, signage and urban street scenes from Wikimedia Commons (CC0/PD/CC-BY) with category metadata. No bbox ground truth is claimed.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "330 Images",
+        "elements_label": "0 Labels",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "CC0 / Public Domain / CC-BY",
+        "size_label": "41.1 MB compressed"
+      },
+      "size_short": "41.1 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/traffic-road-sign-urban-vision-sample",
+      "preview_image": "assets/previews/traffic-road-sign-urban-vision-preview.webp",
+      "quality_pass": true
+    },
+    {
+      "slug": "web-ui-grounding-core",
+      "title": "Web UI Grounding Core (Desktop & Mobile)",
+      "pillar": "UI Grounding",
+      "sub_pillar": "UI GROUNDING",
+      "badge": "LIVE FLAGSHIP \u2022 UI GROUNDING & COMPUTER USE",
+      "featured": true,
+      "price_usd": 79,
+      "rows_count": 1203,
+      "annotated_count": 33946,
+      "thumbnail_type": "dashboard-ui",
+      "summary": "1,203 screens \u2022 33,946 bbox",
+      "short_metrics": [
+        {
+          "icon": "image",
+          "text": "1,203 screens"
+        },
+        {
+          "icon": "box",
+          "text": "33,946 bbox"
+        }
+      ],
+      "description": "Web UI Grounding Core (Desktop & Mobile) \u2014 commercially safe computer-vision dataset.",
+      "formats": [
+        ".parquet",
+        ".webp",
+        ".json"
+      ],
+      "metrics": {
+        "rows_label": "1,203 Screens",
+        "elements_label": "33,946 Bbox",
+        "coords_label": "0\u20131000 Normalized Coords",
+        "format_label": "Parquet \u2022 WebP \u2022 JSON",
+        "license_label": "CC-BY-4.0",
+        "size_label": "51.4 MB compressed"
+      },
+      "size_short": "51.4 MB",
+      "hf_sample_url": "https://huggingface.co/datasets/DattoResearch/web-ui-grounding-core-sample",
+      "preview_image": "assets/previews/web-ui-grounding-core-preview.webp",
+      "quality_pass": true,
+      "annotations": "elementFromPoint() verified bounding boxes, labels, synthetic instructions, DOM tags",
+      "benefits": [
+        {
+          "title": "Train VLA & Computer-Use Models",
+          "desc": "Ready for Claude Computer Use, Qwen-VL, OpenAI Operator, and OSWorld agents."
+        },
+        {
+          "title": "Zero Occlusion Errors",
+          "desc": "Every bounding box passes Playwright document.elementFromPoint() hit-testing."
+        },
+        {
+          "title": "Commercial & Safety Audited",
+          "desc": "Zero PII, 100% open-source MIT / Apache-2.0 / CC-BY-4.0 sources in LICENSE_AUDIT.csv."
+        }
+      ],
+      "columns": [
+        {
+          "name": "sample_id",
+          "type": "string",
+          "desc": "Unique identifier for viewport capture (e.g. ui-desktop-00001)"
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "desc": "Audited permissive open-source documentation or UI URL"
+        },
+        {
+          "name": "viewport",
+          "type": "string",
+          "desc": "Browser resolution string (1366x768 Desktop or 390x844 Mobile)"
+        },
+        {
+          "name": "elements_count",
+          "type": "int64",
+          "desc": "Count of visible, non-occluded interactive elements"
+        },
+        {
+          "name": "interactive_elements",
+          "type": "string (JSON)",
+          "desc": "DOM hit-tested elements with 0\u20131000 boxes & synthetic instructions"
+        },
+        {
+          "name": "image_bytes",
+          "type": "binary (webp)",
+          "desc": "Compressed WebP screenshot bytes embedded in Parquet"
+        }
+      ],
+      "distribution": "351 Desktop (1366x768), 352 Mobile (390x844)",
+      "domains": "Tailwind CSS, Shadcn UI, FastAPI, Bootstrap, Vite, Astro, React, Vue, Cloudflare, DaisyUI",
+      "faqs": [
+        {
+          "q": "License Audit",
+          "a": "CC-BY-4.0 commercial training & redistribution audited per row in LICENSE_AUDIT.csv."
+        },
+        {
+          "q": "Format & Loading",
+          "a": "Snappy-compressed Parquet with embedded WebP bytes + 100-row Hugging Face sample."
+        }
+      ],
+      "sample_schema": {
+        "sample_id": "ui-desktop-00001",
+        "source_url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+        "viewport": "1366x768",
+        "domain_category": "Bootstrap 5 UI Docs",
+        "elements_count": 45,
+        "interactive_elements": [
+          {
+            "element_id": "el_01",
+            "tag": "a",
+            "label": "Bootstrap",
+            "bbox_pixel": [
+              24,
+              12,
+              64,
+              52
+            ],
+            "bbox_normalized_1000": [
+              18,
+              16,
+              47,
+              68
+            ],
+            "center_point_1000": [
+              33,
+              42
+            ],
+            "synthetic_instructions": [
+              "Navigate to \"Bootstrap\"",
+              "Click the \"Bootstrap\" link"
+            ]
+          },
+          {
+            "element_id": "el_02",
+            "tag": "button",
+            "label": "Search docs\u2026",
+            "bbox_pixel": [
+              543,
+              14,
+              823,
+              49
+            ],
+            "bbox_normalized_1000": [
+              398,
+              18,
+              602,
+              64
+            ],
+            "center_point_1000": [
+              500,
+              41
+            ],
+            "synthetic_instructions": [
+              "Click the \"Search docs\u2026\" button",
+              "Activate the Search docs\u2026 action control on screen"
+            ]
+          }
+        ]
+      },
+      "preview_screen": {
+        "url": "https://app.datto.cloud/dashboard",
+        "tab_title": "Dashboard \u2014 SaaS CRM",
+        "callout_count": 24,
+        "type": "crm-dashboard"
+      },
+      "preview_boxes": [
+        {
+          "id": "el_04",
+          "label": "Link \"Dashboard\"",
+          "tag": "a",
+          "color": "purple",
+          "style": {
+            "top": "15%",
+            "left": "2%",
+            "width": "21%",
+            "height": "9%"
+          },
+          "bbox_normalized_1000": [
+            20,
+            150,
+            230,
+            240
+          ],
+          "prompt": "Navigate back to the primary CRM overview dashboard"
+        },
+        {
+          "id": "el_02",
+          "label": "Input \"Search\"",
+          "tag": "input",
+          "color": "cyan",
+          "style": {
+            "top": "4.5%",
+            "left": "27%",
+            "width": "41%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            270,
+            45,
+            680,
+            140
+          ],
+          "prompt": "Focus the global workspace search bar and type customer name"
+        },
+        {
+          "id": "el_01",
+          "label": "Button \"Checkout\"",
+          "tag": "button",
+          "color": "purple",
+          "style": {
+            "top": "4.5%",
+            "left": "84%",
+            "width": "13.5%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            864,
+            185,
+            959,
+            232
+          ],
+          "prompt": "Click the blue checkout button in the upper right card"
+        },
+        {
+          "id": "el_03",
+          "label": "Link \"Export CSV Report\"",
+          "tag": "button",
+          "color": "cyan",
+          "style": {
+            "top": "52%",
+            "left": "74%",
+            "width": "22.5%",
+            "height": "9.5%"
+          },
+          "bbox_normalized_1000": [
+            740,
+            520,
+            965,
+            615
+          ],
+          "prompt": "Download the filtered revenue report in CSV format"
+        }
+      ]
     }
   ]
 }

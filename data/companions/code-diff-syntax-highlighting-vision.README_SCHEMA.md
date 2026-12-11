@@ -7,7 +7,7 @@
 | Rows | **4,500** |
 | Annotations | **141,030** |
 | Size | 87.2 MB |
-| Task | `gui_grounding` |
+| Task | `GUI grounding on code diff / editor / log panels` |
 | Coordinate system | 0-1000 normalized, origin top-left |
 | License | MIT (self-authored snippets) |
 | SHA-256 | `95e0bbf9c562a4b4fa69529b0aed27f6de05ff4e15b9176918768b7ab3d653ab` |

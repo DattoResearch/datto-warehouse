@@ -169,32 +169,46 @@ def product_meta(folder: pathlib.Path) -> dict | None:
         "license": cfg.get("license", "CC-BY-4.0"),
         "hf_repo": cfg.get("hf_repo_suffix", f"{slug}-sample"),
         "quality_pass": bool(metrics.get("quality_pass")),
+        "profile": cfg.get("profile", "core"),
+        "columns": cfg.get("columns"),
+        "schema_version": cfg.get("schema_version", SCHEMA_VERSION),
+        "task_type": cfg.get("task_type"),
+        "coordinate_system": cfg.get("coordinate_system"),
+        "region_annotations": cfg.get("region_annotations"),
+        "pillar": cfg.get("pillar"),
     }
 
 
-# --------------------------------------------------------------------------- renderers
+def _manifest_columns(meta: dict) -> list[tuple[str, str, str]]:
+    cols = meta.get("columns")
+    if cols and isinstance(cols[0], dict):
+        return [(c["name"], c.get("type", "string"), c.get("description", "")) for c in cols]
+    return cols or COLUMNS
+
+
 def build_manifest(meta: dict, sha256: str, revision: str, r2_size: int) -> dict:
     slug = meta["slug"]
     photo = slug in PHOTO_SLUGS
+    columns = _manifest_columns(meta)
     return {
         "slug": slug,
         "title": meta["title"],
         "revision": revision,
         "generated_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
-        "schema_version": SCHEMA_VERSION,
-        "task_type": TASK_TYPES.get(slug, "image_classification + vlm_captioning" if photo else "computer_vision"),
+        "schema_version": meta.get("schema_version") or SCHEMA_VERSION,
+        "task_type": meta.get("task_type") or TASK_TYPES.get(slug, "image_classification + vlm_captioning" if photo else "computer_vision"),
         "rows": meta["rows"],
         "annotations": meta["annotations"],
         "splits": meta["splits"],
         "bytes": r2_size,
         "sha256": sha256,
         "r2_key": f"{slug}.parquet",
-        "coordinate_system": "0-1000 normalized, origin top-left",
-        "region_annotations": "none" if photo else "bbox_1000 + point_1000",
+        "coordinate_system": meta.get("coordinate_system") or "0-1000 normalized, origin top-left",
+        "region_annotations": meta.get("region_annotations") or ("none" if photo else "bbox_1000 + point_1000"),
         "price_usd": meta["price_usd"],
         "license_summary": meta["license"],
         "quality": {"pass": meta["quality_pass"], "checks": ["non-empty", "unique sample_id", "bbox in range", "split coverage"]},
-        "columns": [{"name": n, "type": t, "description": d} for n, t, d in COLUMNS],
+        "columns": [{"name": n, "type": t, "description": d} for n, t, d in columns],
         "hf_repo_id": meta["hf_repo"],
         "sample": {
             "hf_repo": f"https://huggingface.co/datasets/DattoResearch/{meta['hf_repo']}",

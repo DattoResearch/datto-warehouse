@@ -1,0 +1,14 @@
+{
+  "slug": "020-modal-obstruction-recovery",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T08:12:58+00:00",
+  "files": [
+    {
+      "name": "020-modal-obstruction-recovery.parquet",
+      "bytes": 25907865,
+      "sha256": "55790d5a77b9aff7ab164d030ef50ddc955dead21f26478e248df511bbe27c73"
+    }
+  ],
+  "how_to_verify": "sha256sum 020-modal-obstruction-recovery.parquet  # must equal files[0].sha256"
+}

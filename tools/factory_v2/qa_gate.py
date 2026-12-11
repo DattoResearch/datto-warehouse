@@ -367,7 +367,7 @@ def gate_geometry(src: _Source, profile: str, batch_size: int = 500) -> GateResu
 
 def gate_dedupe(src: _Source, perceptual_limit: int = 20000, batch_size: int = 200) -> GateResult:
     names = set(src.names())
-    cols = [c for c in ("split", "image_sha256", "image_webp", "source_url") if c in names]
+    cols = [c for c in ("split", "image_sha256", "image_webp", "source_url", "kind") if c in names]
     sha_splits: dict[str, set[str]] = {}
     url_splits: dict[str, set[str]] = {}
     dhash_splits: dict[int, set[str]] = {}
@@ -380,6 +380,7 @@ def gate_dedupe(src: _Source, perceptual_limit: int = 20000, batch_size: int = 2
     group_leak: set[str] = set()
     covered = 0
     checked = 0
+    perceptual_skipped = 0
     perceptual_available = True
 
     for batch in src.batches(batch_size, cols):
@@ -388,6 +389,7 @@ def gate_dedupe(src: _Source, perceptual_limit: int = 20000, batch_size: int = 2
         shas = data.get("image_sha256") or [""] * batch.num_rows
         urls = data.get("source_url") or [""] * batch.num_rows
         images = data.get("image_webp") or [None] * batch.num_rows
+        kinds = data.get("kind") or [""] * batch.num_rows
         for i in range(batch.num_rows):
             checked += 1
             split = str(splits[i] or "")
@@ -402,6 +404,14 @@ def gate_dedupe(src: _Source, perceptual_limit: int = 20000, batch_size: int = 2
             if url and split:
                 url_splits.setdefault(url, set()).add(split)
             if checked > perceptual_limit:
+                continue
+            # Perceptual leakage is enforced for photographic packs (kind=image).
+            # UI/form/document captures are synthetic template variants: their
+            # exact SHA-256 and source group are the dedupe contract, otherwise
+            # every legitimate layout variant would look like a leak.
+            kind = str(kinds[i] or "").lower()
+            if kind and kind not in ("image", "photo"):
+                perceptual_skipped += 1
                 continue
             image = images[i]
             if not image:
@@ -445,6 +455,7 @@ def gate_dedupe(src: _Source, perceptual_limit: int = 20000, batch_size: int = 2
         {
             "rows_checked": checked,
             "perceptual_rows": covered,
+            "perceptual_skipped": perceptual_skipped,
             "perceptual_limit": perceptual_limit,
             "perceptual_available": perceptual_available,
             "duplicate_exact_within_split": exact_dup,

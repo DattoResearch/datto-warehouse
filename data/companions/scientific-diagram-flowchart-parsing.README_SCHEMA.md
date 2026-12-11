@@ -7,7 +7,7 @@
 | Rows | **5,040** |
 | Annotations | **47,040** |
 | Size | 77.4 MB |
-| Task | `diagram_parsing` |
+| Task | `diagram/flowchart structure parsing` |
 | Coordinate system | 0-1000 normalized, origin top-left |
 | License | MIT (synthetic diagrams) |
 | SHA-256 | `7f2b2f54ff8aa422b3bb3519f560fb47f8558415391fd1b77f39295f0897b2fb` |

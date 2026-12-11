@@ -1,0 +1,14 @@
+{
+  "slug": "023-gui-element-attributes",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T08:13:09+00:00",
+  "files": [
+    {
+      "name": "023-gui-element-attributes.parquet",
+      "bytes": 40839000,
+      "sha256": "e651dd7b4286ff564cb36017d58edb62d55282fd561da207f65b80809024e6da"
+    }
+  ],
+  "how_to_verify": "sha256sum 023-gui-element-attributes.parquet  # must equal files[0].sha256"
+}

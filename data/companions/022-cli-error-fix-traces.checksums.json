@@ -1,0 +1,14 @@
+{
+  "slug": "022-cli-error-fix-traces",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T08:13:05+00:00",
+  "files": [
+    {
+      "name": "022-cli-error-fix-traces.parquet",
+      "bytes": 36520718,
+      "sha256": "1466f24ec740ca6e98a8c4d2fec95b4ccb2b1402acac007cf04d016061e7316e"
+    }
+  ],
+  "how_to_verify": "sha256sum 022-cli-error-fix-traces.parquet  # must equal files[0].sha256"
+}

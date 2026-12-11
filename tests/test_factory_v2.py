@@ -186,6 +186,8 @@ class TestQAGate(Base):
         webp_a, _, _ = encode_webp(base)
         webp_b, _, _ = encode_webp(near)
         rows = [row_for(0, split="train", image=webp_a), row_for(1, split="test", image=webp_b)]
+        for row in rows:
+            row["kind"] = "image"  # perceptual leakage applies to photographic packs
         report = run_qa_gate(make_table(rows), slug="near-leak")
         self.assertFalse(report.gates[2].ok)
 

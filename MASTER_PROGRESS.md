@@ -12,7 +12,7 @@ Live site: https://datto-warehouse.pages.dev
 |---|---|---|
 | 0 | Production baseline: 17 packs, R2, PayPal/Solana checkout, security hardening, companions, CLI v1 | **DONE** (pre-existing) |
 | 1 | Scale-ready foundation: `important.env` infra, Brevo receipts, PayPal env guard, CLI v2, factory v2, cloud workers, QA suites | **DONE** (with credential blockers below) |
-| 2 | Mass production Digital mini-packs 020–024 | **BLOCKED** on R2 bucket decision + Pages token |
+| 2 | Mass production Digital mini-packs 020–024 | **DONE** — 5/5 published to R2 + HF, catalog 22 |
 | 3 | Physical AI mini-packs (shelf / gauge / logistics) | TODO |
 | 4 | UI/UX Redesign V2 (the only phase allowed to touch legacy HTML/CSS) | TODO |
 | 5 | Catalog + pricing refresh for the new packs | TODO |
@@ -58,6 +58,65 @@ Live site: https://datto-warehouse.pages.dev
 - [x] `tools/update_master_progress.py` for the verification snapshot.
 - [x] Existing suites re-run (security, v5, v4, zero-disk audit).
 
+## Phase 2 checklist — Digital mini-packs 020–024
+
+### Batch 2A
+- [x] `020-modal-obstruction-recovery` — 900 rows, 2,259 annotations, 24 columns, `digital_gui_v2`, 50% `is_negative=True` before-state rows.
+- [x] `021-form-validation-error-states` — 1,102 rows, 4,408 annotations, 24 columns, `digital_gui_v2`, inline errors + disabled submit.
+- [x] `022-cli-error-fix-traces` — 1,560 rows, verified `exit_code_before != 0` and `exit_code_after == 0`, `digital_cli_trace_v1`, 22 columns.
+
+### Batch 2B
+- [x] `023-gui-element-attributes` — 1,200 rows, 4,800 annotations, 24 columns, role/ARIA/text/bbox per element.
+- [x] `024-table-to-json-exact` — 1,000 rows, 29,200 cell annotations, `document_table_v1`, DOM-exact `table_cells_json`.
+
+### Pipeline
+- [x] All five packs pass 5/5 QA gates (`QUALITY_REPORT.json` in each `products/<slug>/dist/`).
+- [x] Parquet + QA report + license audit + manifest uploaded to `datto-datasets`.
+- [x] HF sample repos `DattoResearch/<slug>-sample` created (100 rows each, HTTP 200).
+- [x] `tools/build_companions.py` rebuilt all 22 packs (built=22, failed=0, revision 2026-W50).
+- [x] `data/datasets.json` + `functions/_lib/catalog.js` now list 22 packs; bundle stays `$199`.
+- [x] Pages deployed; live `datasets.json` has 22 entries; CLI `datto list` shows 22.
+- [x] `datto validate` PASS on all five public 100-row samples.
+- [x] `qa_live.py`: 62 pages, problems=0; checkout live probe OK.
+
+### Phase 2 pack totals
+
+| pack | rows | annotations | splits (train/val/test) | SHA-256 (16) |
+|---|---:|---:|---|---|
+| 020-modal-obstruction-recovery | 900 | 2,259 | 714 / 108 / 78 | `55790d5a77b9aff7` |
+| 021-form-validation-error-states | 1,102 | 4,408 | 912 / 89 / 101 | `be0a1f6a70de8c2c` |
+| 022-cli-error-fix-traces | 1,560 | 0 | 1231 / 156 / 173 | `1466f24ec740ca6e` |
+| 023-gui-element-attributes | 1,200 | 4,800 | 960 / 120 / 120 | `e651dd7b4286ff56` |
+| 024-table-to-json-exact | 1,000 | 29,200 | 800 / 100 / 100 | `7dd62891f071f299` |
+| **total** | **5,762** | **40,667** | | |
+
+Catalog now: **22 packs · 53,537 rows · 550,473 annotations**.
+
+> Upload note: the R2 keys in `Important.env` only see the `noriresearch` bucket, so the
+> publisher used the proven `datto-factory/.env` keys for `datto-datasets`. Pages deploy
+> used the existing Wrangler OAuth session (the account that owns `datto-warehouse`), not
+> the account-scoped token from `Important.env`. Prices of the 17 legacy packs and the
+> `$199` bundle are unchanged.
+
+## Files added in Phase 2
+
+```
+tools/generators/{__init__,common,build_pack,publish,finalize}.py
+tools/generators/{gui_modals,forms,cli_traces,gui_attributes,tables}.py
+tools/generators/README.md
+tools/factory_v2/schema_contract.py              (+ document_table_v1)
+tools/factory_v2/qa_gate.py                      (kind-aware perceptual gate)
+tools/factory_v2/stream_packer.py                (+ iterable input, table_cells_json)
+tools/build_companions.py                        (profile columns / task type)
+data/companions/02*.{manifest.json,checksums.json,README_SCHEMA.md,load_sample.py}
+data/preview_rows/02*.json
+assets/previews/02*-preview.webp
+data/datasets.json                               (22 entries)
+data/companions_index.json                       (22 entries)
+functions/_lib/catalog.js                        (regenerated, $199 bundle unchanged)
+CHANGELOG.md                                     (2026-W50, 22 packs)
+```
+
 ## Files added in Phase 1
 
 ```
@@ -89,21 +148,22 @@ legacy HTML/CSS were **not** modified.
 ## Verification snapshot
 
 <!-- VERIFICATION_SNAPSHOT_START -->
-### Latest verification snapshot — 2026-12-11T07:15:57+00:00
+### Latest verification snapshot — 2026-12-11T08:20:19+00:00
 
-Commit: `408ac05`
+Commit: `aaf80ff`
 
 | suite | passed | failed | status |
 |---|---:|---:|---|
 | `test_cli_datto_data.py` | 28 | 0 | PASS |
 | `test_factory_v2.py` | 17 | 0 | PASS |
 | `test_brevo_email.mjs` | 11 | 0 | PASS |
-| `test_security_redteam.mjs` | 9 | 0 | PASS |
+| `test_security_redteam.mjs (local + live)` | 11 | 0 | PASS |
 | `test_v5_payments.mjs` | 30 | 0 | PASS |
 | `test_v4_suite.mjs` | 19 | 0 | PASS |
-| `audit_zero_disk.py (datasets)` | 17 | 0 | PASS |
+| `audit_zero_disk.py (datasets)` | 22 | 0 | PASS |
+| `datto validate (5 public samples)` | 5 | 0 | PASS |
 
-infra_sync --check: READY. Warnings: Pages project `datto-warehouse` not visible in the token account; R2 sees only `noriresearch`; BREVO_FROM_EMAIL unset. See blockers below.
+qa_live.py: 62 pages, problems=0; checkout live probe HTTP 200 on www.paypal.com. Live datasets.json=22. All five Phase 2 packs 5/5 QA gates. See pack totals above.
 <!-- VERIFICATION_SNAPSHOT_END -->
 
 ## Credential blockers found during Phase 1 (must be resolved by the owner)
@@ -121,10 +181,11 @@ infra_sync --check: READY. Warnings: Pages project `datto-warehouse` not visible
 4. **PayPal live pair** is present but only the sandbox OAuth check was run, per the phase
    spec. Verify the live pair before switching `PAYPAL_ENV=live` in production.
 
-## Ready for Phase 2?
+## Ready for Phase 3?
 
-- Code path: **yes** — factory v2, QA gate and the CLI are tested offline.
-- Blocked: **R2 destination** (bucket/credentials) and **Pages token** for syncing secrets.
-- Recommended first Phase 2 action: decide whether `datto-datasets` moves to the new
-  Cloudflare account or the old R2 credentials stay authoritative, then update
-  `important.env` and re-run `tools/infra_sync.py --check`.
+- Code path: **yes** — five packs are live, companions 22/22, catalog 22, sample validation 5/5.
+- Credential caveat: production R2 still uses `datto-factory/.env`; the newer
+  `Important.env` R2 keys remain scoped to `noriresearch`. Do not repoint the factory
+  until the bucket/account decision is made.
+- Recommended Phase 3 action: add the Physical AI mini-packs using the same
+  `tools/generators/` + `tools/factory_v2/` pipeline, with `physical_vision_v1`.

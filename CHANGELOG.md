@@ -12,6 +12,11 @@ Added buyer-facing companions to every shipped pack, next to the Parquet in R2:
 
 | pack | rows | annotations | size | sha256 |
 |---|---|---|---|---|
+| `020-modal-obstruction-recovery` | 900 | 2,259 | 25.9 MB | `55790d5a77b9aff7…` |
+| `021-form-validation-error-states` | 1,102 | 4,408 | 39.2 MB | `be0a1f6a70de8c2c…` |
+| `022-cli-error-fix-traces` | 1,560 | 0 | 36.5 MB | `1466f24ec740ca6e…` |
+| `023-gui-element-attributes` | 1,200 | 4,800 | 40.8 MB | `e651dd7b4286ff56…` |
+| `024-table-to-json-exact` | 1,000 | 29,200 | 42.7 MB | `7dd62891f071f299…` |
 | `architectural-floorplan-blueprint-cv` | 257 | 0 | 19.0 MB | `591c308d9cc19766…` |
 | `botanical-agricultural-leaf-vision` | 738 | 0 | 33.5 MB | `d7f189fa23886dfe…` |
 | `chart-plot-visual-qa-core` | 10,000 | 33,335 | 133.8 MB | `38721f82c0bde137…` |

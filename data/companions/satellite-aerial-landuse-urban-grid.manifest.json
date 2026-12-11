@@ -2,9 +2,9 @@
   "slug": "satellite-aerial-landuse-urban-grid",
   "title": "Satellite & Aerial Land-Use Imagery (CC0/CC-BY)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T06:23:45+00:00",
+  "generated_at": "2026-12-11T08:12:54+00:00",
   "schema_version": "1.0",
-  "task_type": "image_classification + vlm_captioning",
+  "task_type": "image classification + VLM captioning",
   "rows": 1897,
   "annotations": 0,
   "splits": {

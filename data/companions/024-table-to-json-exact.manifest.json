@@ -1,0 +1,146 @@
+{
+  "slug": "024-table-to-json-exact",
+  "title": "Table to JSON Exact (Cells, Text & Coordinates)",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T08:13:16+00:00",
+  "schema_version": "2.0",
+  "task_type": "table_to_json",
+  "rows": 1000,
+  "annotations": 29200,
+  "splits": {
+    "train": 800,
+    "val": 100,
+    "test": 100
+  },
+  "bytes": 42746796,
+  "sha256": "7dd62891f071f299f20f93a3507a4f8134472e944d27c412f9e825d5d006ef97",
+  "r2_key": "024-table-to-json-exact.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "table_cells_json",
+  "price_usd": 59,
+  "license_summary": "Datto-Original-Capture",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0 / PD / CC-BY / MIT / \u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc` | `text`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    },
+    {
+      "name": "table_cells_json",
+      "type": "string",
+      "description": "JSON list of {r,c,text,bbox_1000} for each cell"
+    },
+    {
+      "name": "row_count",
+      "type": "int32",
+      "description": "number of table rows"
+    },
+    {
+      "name": "col_count",
+      "type": "int32",
+      "description": "number of table columns"
+    }
+  ],
+  "hf_repo_id": "024-table-to-json-exact-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/024-table-to-json-exact-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "024-table-to-json-exact.manifest.json",
+    "checksums": "024-table-to-json-exact.checksums.json",
+    "schema_card": "024-table-to-json-exact.README_SCHEMA.md",
+    "loader": "024-table-to-json-exact.load_sample.py",
+    "preview_rows": "024-table-to-json-exact.preview_rows.json"
+  }
+}

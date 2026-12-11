@@ -2,9 +2,9 @@
   "slug": "medical-lab-prescription-document-ocr",
   "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T06:23:33+00:00",
+  "generated_at": "2026-12-11T08:12:42+00:00",
   "schema_version": "1.0",
-  "task_type": "document_parsing",
+  "task_type": "document parsing / key-information extraction (synthetic, non-PII)",
   "rows": 4020,
   "annotations": 67850,
   "splits": {

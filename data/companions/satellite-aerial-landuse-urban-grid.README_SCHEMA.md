@@ -7,7 +7,7 @@
 | Rows | **1,897** |
 | Annotations | **0** |
 | Size | 278.2 MB |
-| Task | `image_classification + vlm_captioning` |
+| Task | `image classification + VLM captioning` |
 | Coordinate system | 0-1000 normalized, origin top-left |
 | License | CC0 / Public Domain / CC-BY |
 | SHA-256 | `c3fd55d7d32e7569fcd158f32dac252bdecccae5ba035ca1dfc93f8c866881b8` |

@@ -58,6 +58,11 @@ PROFILES: dict[str, list[tuple[str, str, str]]] = {
         ("affordance_points_1000", "string", "JSON list of [x,y] interaction points (0-1000)"),
         ("capture_source_license", "string", "license of the capture, when different from the image"),
     ],
+    "document_table_v1": [
+        ("table_cells_json", "string", "JSON list of {r,c,text,bbox_1000} for each cell"),
+        ("row_count", "int32", "number of table rows"),
+        ("col_count", "int32", "number of table columns"),
+    ],
 }
 
 PROFILE_ALIASES = {
@@ -68,6 +73,8 @@ PROFILE_ALIASES = {
     "digital_gui": "digital_gui_v2",
     "cli": "digital_cli_trace_v1",
     "physical": "physical_vision_v1",
+    "table": "document_table_v1",
+    "document_table": "document_table_v1",
 }
 
 CONTENT_COLUMNS = (

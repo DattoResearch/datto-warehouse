@@ -2,7 +2,7 @@
   "slug": "invoice-receipt-document-parsing",
   "revision": "2026-W50",
   "algorithm": "sha256",
-  "verified_at": "2026-12-11T06:23:19+00:00",
+  "verified_at": "2026-12-11T08:12:28+00:00",
   "files": [
     {
       "name": "invoice-receipt-document-parsing.parquet",

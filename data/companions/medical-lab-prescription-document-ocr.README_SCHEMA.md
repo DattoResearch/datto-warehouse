@@ -7,7 +7,7 @@
 | Rows | **4,020** |
 | Annotations | **67,850** |
 | Size | 89.0 MB |
-| Task | `document_parsing` |
+| Task | `document parsing / key-information extraction (synthetic, non-PII)` |
 | Coordinate system | 0-1000 normalized, origin top-left |
 | License | MIT (synthetic templates) |
 | SHA-256 | `62eb1f84e1cd1ae6dc910cb2d4d751b4938759d44b487227a262dd19bab8ef9b` |

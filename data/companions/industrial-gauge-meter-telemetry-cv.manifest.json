@@ -2,9 +2,9 @@
   "slug": "industrial-gauge-meter-telemetry-cv",
   "title": "Industrial Gauges & Meter Telemetry (CC0/CC-BY)",
   "revision": "2026-W50",
-  "generated_at": "2026-12-11T06:23:36+00:00",
+  "generated_at": "2026-12-11T08:12:46+00:00",
   "schema_version": "1.0",
-  "task_type": "image_classification + vlm_captioning",
+  "task_type": "image classification + VLM captioning",
   "rows": 2369,
   "annotations": 0,
   "splits": {

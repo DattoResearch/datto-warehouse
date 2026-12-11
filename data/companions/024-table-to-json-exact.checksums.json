@@ -1,0 +1,14 @@
+{
+  "slug": "024-table-to-json-exact",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T08:13:16+00:00",
+  "files": [
+    {
+      "name": "024-table-to-json-exact.parquet",
+      "bytes": 42746796,
+      "sha256": "7dd62891f071f299f20f93a3507a4f8134472e944d27c412f9e825d5d006ef97"
+    }
+  ],
+  "how_to_verify": "sha256sum 024-table-to-json-exact.parquet  # must equal files[0].sha256"
+}
