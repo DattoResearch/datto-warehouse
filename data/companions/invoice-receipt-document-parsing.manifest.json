@@ -1,0 +1,131 @@
+{
+  "slug": "invoice-receipt-document-parsing",
+  "title": "Invoice & Receipt Document Parsing (Grounded JSON)",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T06:23:19+00:00",
+  "schema_version": "1.0",
+  "task_type": "document_parsing",
+  "rows": 6000,
+  "annotations": 42000,
+  "splits": {
+    "train": 4800,
+    "test": 600,
+    "val": 600
+  },
+  "bytes": 206283956,
+  "sha256": "91736a8e87c7a6b6f9a89dfad44c3b4082cac77ea621dfc32c69b39fa7ff2121",
+  "r2_key": "invoice-receipt-document-parsing.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "bbox_1000 + point_1000",
+  "price_usd": 69,
+  "license_summary": "MIT (template)",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0/PD/CC-BY/MIT/\u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    }
+  ],
+  "hf_repo_id": "invoice-receipt-document-parsing-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/invoice-receipt-document-parsing-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "invoice-receipt-document-parsing.manifest.json",
+    "checksums": "invoice-receipt-document-parsing.checksums.json",
+    "schema_card": "invoice-receipt-document-parsing.README_SCHEMA.md",
+    "loader": "invoice-receipt-document-parsing.load_sample.py",
+    "preview_rows": "invoice-receipt-document-parsing.preview_rows.json"
+  }
+}

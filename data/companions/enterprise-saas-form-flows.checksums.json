@@ -1,0 +1,14 @@
+{
+  "slug": "enterprise-saas-form-flows",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:22:59+00:00",
+  "files": [
+    {
+      "name": "enterprise-saas-form-flows.parquet",
+      "bytes": 57505301,
+      "sha256": "b8fe67092db8432291d5962b7bce46cca4e762bd0f27761b1b84bfcd0432c976"
+    }
+  ],
+  "how_to_verify": "sha256sum enterprise-saas-form-flows.parquet  # must equal files[0].sha256"
+}

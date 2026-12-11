@@ -1,0 +1,131 @@
+{
+  "slug": "retail-shelf-packaging-ocr",
+  "title": "Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T06:23:14+00:00",
+  "schema_version": "1.0",
+  "task_type": "image_classification + vlm_captioning",
+  "rows": 299,
+  "annotations": 0,
+  "splits": {
+    "train": 241,
+    "val": 29,
+    "test": 29
+  },
+  "bytes": 31557236,
+  "sha256": "c0381f3a3a458b2cb05d46c12ffcb3f6144850578d499daa686a07751731dabf",
+  "r2_key": "retail-shelf-packaging-ocr.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "none",
+  "price_usd": 69,
+  "license_summary": "CC0 / Public Domain / CC-BY",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0/PD/CC-BY/MIT/\u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    }
+  ],
+  "hf_repo_id": "retail-shelf-packaging-ocr-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/retail-shelf-packaging-ocr-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "retail-shelf-packaging-ocr.manifest.json",
+    "checksums": "retail-shelf-packaging-ocr.checksums.json",
+    "schema_card": "retail-shelf-packaging-ocr.README_SCHEMA.md",
+    "loader": "retail-shelf-packaging-ocr.load_sample.py",
+    "preview_rows": "retail-shelf-packaging-ocr.preview_rows.json"
+  }
+}

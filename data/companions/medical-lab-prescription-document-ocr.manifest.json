@@ -1,0 +1,131 @@
+{
+  "slug": "medical-lab-prescription-document-ocr",
+  "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T06:23:33+00:00",
+  "schema_version": "1.0",
+  "task_type": "document_parsing",
+  "rows": 4020,
+  "annotations": 67850,
+  "splits": {
+    "train": 3216,
+    "val": 402,
+    "test": 402
+  },
+  "bytes": 88973241,
+  "sha256": "62eb1f84e1cd1ae6dc910cb2d4d751b4938759d44b487227a262dd19bab8ef9b",
+  "r2_key": "medical-lab-prescription-document-ocr.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "bbox_1000 + point_1000",
+  "price_usd": 89,
+  "license_summary": "MIT (synthetic templates)",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0/PD/CC-BY/MIT/\u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    }
+  ],
+  "hf_repo_id": "016-medical-lab-prescription-document-ocr-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/016-medical-lab-prescription-document-ocr-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "medical-lab-prescription-document-ocr.manifest.json",
+    "checksums": "medical-lab-prescription-document-ocr.checksums.json",
+    "schema_card": "medical-lab-prescription-document-ocr.README_SCHEMA.md",
+    "loader": "medical-lab-prescription-document-ocr.load_sample.py",
+    "preview_rows": "medical-lab-prescription-document-ocr.preview_rows.json"
+  }
+}

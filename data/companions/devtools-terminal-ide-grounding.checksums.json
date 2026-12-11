@@ -1,0 +1,14 @@
+{
+  "slug": "devtools-terminal-ide-grounding",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:03+00:00",
+  "files": [
+    {
+      "name": "devtools-terminal-ide-grounding.parquet",
+      "bytes": 76929701,
+      "sha256": "79a72a6919f3d2423e6c35ab329b67d5aecb1700be3b9de6d9aa8aa17cc2aad1"
+    }
+  ],
+  "how_to_verify": "sha256sum devtools-terminal-ide-grounding.parquet  # must equal files[0].sha256"
+}

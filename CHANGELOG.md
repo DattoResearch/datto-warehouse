@@ -4,7 +4,7 @@ Every pack carries a `revision` (`YYYY-Www`) that matches `<slug>.manifest.json`
 `datto-datasets` R2 bucket. A defect fix re-issues the pack with a **new SHA-256** and a new
 revision line here — that is what _Full Remediation_ means in practice.
 
-## 2026-W50 — companion files + preview rows (2026-12-10)
+## 2026-W50 — companion files + preview rows (2026-12-11)
 
 Added buyer-facing companions to every shipped pack, next to the Parquet in R2:
 `manifest.json` (rows, splits, SHA-256, revision, schema), `checksums.json`, `README_SCHEMA.md`,

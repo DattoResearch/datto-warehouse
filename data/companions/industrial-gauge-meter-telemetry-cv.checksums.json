@@ -1,0 +1,14 @@
+{
+  "slug": "industrial-gauge-meter-telemetry-cv",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:36+00:00",
+  "files": [
+    {
+      "name": "industrial-gauge-meter-telemetry-cv.parquet",
+      "bytes": 265258421,
+      "sha256": "c1c47e374ca5554e55149faed22ac55b3b34af5bd5526fe1c2650d133313c8ef"
+    }
+  ],
+  "how_to_verify": "sha256sum industrial-gauge-meter-telemetry-cv.parquet  # must equal files[0].sha256"
+}

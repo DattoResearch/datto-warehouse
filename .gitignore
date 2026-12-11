@@ -14,4 +14,8 @@ clean/
 .wrangler/
 __pycache__/
 *.pyc
+*.egg-info/
+.pytest_cache/
+cli/**/build/
+cli/**/dist/
 .DS_Store

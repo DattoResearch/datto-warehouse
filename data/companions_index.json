@@ -1,0 +1,274 @@
+[
+ {
+  "slug": "architectural-floorplan-blueprint-cv",
+  "title": "Architectural Floorplans & Blueprints (CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 257,
+  "annotations": 0,
+  "price_usd": 79,
+  "bytes": 19042011,
+  "sha256": "591c308d9cc1976650b7c3b8f309a6adb842dde10eb2baba18b42be7163aa149",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 207,
+   "val": 25,
+   "test": 25
+  }
+ },
+ {
+  "slug": "botanical-agricultural-leaf-vision",
+  "title": "Botanical & Agricultural Leaf Vision (CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 738,
+  "annotations": 0,
+  "price_usd": 49,
+  "bytes": 33494794,
+  "sha256": "d7f189fa23886dfe712cb053c217c3aa717f8e47cc1561cec832fe801df34a14",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 590,
+   "val": 74,
+   "test": 74
+  }
+ },
+ {
+  "slug": "chart-plot-visual-qa-core",
+  "title": "Chart & Plot Visual QA Core (Grounded Tables)",
+  "revision": "2026-W50",
+  "rows": 10000,
+  "annotations": 33335,
+  "price_usd": 59,
+  "bytes": 133772885,
+  "sha256": "38721f82c0bde13783088a3013005bd16faf01d29186f5287f1d11d8e03553c4",
+  "task_type": "chart_qa",
+  "splits": {
+   "train": 7960,
+   "val": 1020,
+   "test": 1020
+  }
+ },
+ {
+  "slug": "code-diff-syntax-highlighting-vision",
+  "title": "Code Diff & Syntax Highlighting Vision",
+  "revision": "2026-W50",
+  "rows": 4500,
+  "annotations": 141030,
+  "price_usd": 79,
+  "bytes": 87179258,
+  "sha256": "95e0bbf9c562a4b4fa69529b0aed27f6de05ff4e15b9176918768b7ab3d653ab",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 3600,
+   "val": 450,
+   "test": 450
+  }
+ },
+ {
+  "slug": "cookie-consent-modal-traps",
+  "title": "Cookie Consent & Modal Dismissal Traps",
+  "revision": "2026-W50",
+  "rows": 576,
+  "annotations": 2304,
+  "price_usd": 39,
+  "bytes": 4848248,
+  "sha256": "34e53e7ce1fa6e3359008ef89d90f057ac30d8c5c7b0673fe3e694c08db01f1d",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 448,
+   "val": 64,
+   "test": 64
+  }
+ },
+ {
+  "slug": "devtools-terminal-ide-grounding",
+  "title": "DevTools, Terminal & IDE Grounding (Multi-Viewport)",
+  "revision": "2026-W50",
+  "rows": 1503,
+  "annotations": 41888,
+  "price_usd": 79,
+  "bytes": 76929701,
+  "sha256": "79a72a6919f3d2423e6c35ab329b67d5aecb1700be3b9de6d9aa8aa17cc2aad1",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 1201,
+   "val": 152,
+   "test": 150
+  }
+ },
+ {
+  "slug": "enterprise-saas-form-flows",
+  "title": "Enterprise SaaS Form Flows (Multi-Viewport)",
+  "revision": "2026-W50",
+  "rows": 1502,
+  "annotations": 12598,
+  "price_usd": 89,
+  "bytes": 57505301,
+  "sha256": "b8fe67092db8432291d5962b7bce46cca4e762bd0f27761b1b84bfcd0432c976",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 1202,
+   "val": 150,
+   "test": 150
+  }
+ },
+ {
+  "slug": "industrial-gauge-meter-telemetry-cv",
+  "title": "Industrial Gauges & Meter Telemetry (CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 2369,
+  "annotations": 0,
+  "price_usd": 69,
+  "bytes": 265258421,
+  "sha256": "c1c47e374ca5554e55149faed22ac55b3b34af5bd5526fe1c2650d133313c8ef",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 1895,
+   "val": 237,
+   "test": 237
+  }
+ },
+ {
+  "slug": "invoice-receipt-document-parsing",
+  "title": "Invoice & Receipt Document Parsing (Grounded JSON)",
+  "revision": "2026-W50",
+  "rows": 6000,
+  "annotations": 42000,
+  "price_usd": 69,
+  "bytes": 206283956,
+  "sha256": "91736a8e87c7a6b6f9a89dfad44c3b4082cac77ea621dfc32c69b39fa7ff2121",
+  "task_type": "document_parsing",
+  "splits": {
+   "train": 4800,
+   "test": 600,
+   "val": 600
+  }
+ },
+ {
+  "slug": "medical-lab-prescription-document-ocr",
+  "title": "Medical Lab & Prescription Document OCR (Synthetic, Non-PII)",
+  "revision": "2026-W50",
+  "rows": 4020,
+  "annotations": 67850,
+  "price_usd": 89,
+  "bytes": 88973241,
+  "sha256": "62eb1f84e1cd1ae6dc910cb2d4d751b4938759d44b487227a262dd19bab8ef9b",
+  "task_type": "document_parsing",
+  "splits": {
+   "train": 3216,
+   "val": 402,
+   "test": 402
+  }
+ },
+ {
+  "slug": "mobile-app-screen-icon-grounding",
+  "title": "Mobile App Screen & Icon Grounding (390x844)",
+  "revision": "2026-W50",
+  "rows": 1503,
+  "annotations": 15651,
+  "price_usd": 59,
+  "bytes": 55293814,
+  "sha256": "cffe3a400e9889b770ae62281bf6912d2d05be4c8e27d8a454815554afbf29bd",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 1199,
+   "val": 152,
+   "test": 152
+  }
+ },
+ {
+  "slug": "open-document-layout-tables",
+  "title": "Open Document Layout & Tables (Public Domain)",
+  "revision": "2026-W50",
+  "rows": 6038,
+  "annotations": 72164,
+  "price_usd": 69,
+  "bytes": 562609942,
+  "sha256": "9b5a045de69e124b6a2cffe3f4ff5f5dab954836060934ac3730f93d5a1d76ac",
+  "task_type": "document_parsing",
+  "splits": {
+   "train": 4428,
+   "val": 805,
+   "test": 805
+  }
+ },
+ {
+  "slug": "retail-shelf-packaging-ocr",
+  "title": "Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 299,
+  "annotations": 0,
+  "price_usd": 69,
+  "bytes": 31557236,
+  "sha256": "c0381f3a3a458b2cb05d46c12ffcb3f6144850578d499daa686a07751731dabf",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 241,
+   "val": 29,
+   "test": 29
+  }
+ },
+ {
+  "slug": "satellite-aerial-landuse-urban-grid",
+  "title": "Satellite & Aerial Land-Use Imagery (CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 1897,
+  "annotations": 0,
+  "price_usd": 79,
+  "bytes": 278156869,
+  "sha256": "c3fd55d7d32e7569fcd158f32dac252bdecccae5ba035ca1dfc93f8c866881b8",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 1484,
+   "val": 199,
+   "test": 214
+  }
+ },
+ {
+  "slug": "scientific-diagram-flowchart-parsing",
+  "title": "Scientific Diagrams & Flowchart Parsing",
+  "revision": "2026-W50",
+  "rows": 5040,
+  "annotations": 47040,
+  "price_usd": 79,
+  "bytes": 77367928,
+  "sha256": "7f2b2f54ff8aa422b3bb3519f560fb47f8558415391fd1b77f39295f0897b2fb",
+  "task_type": "diagram_parsing",
+  "splits": {
+   "train": 4032,
+   "val": 504,
+   "test": 504
+  }
+ },
+ {
+  "slug": "traffic-road-sign-urban-vision",
+  "title": "Traffic Signs & Urban Street Scenes (CC0/CC-BY)",
+  "revision": "2026-W50",
+  "rows": 330,
+  "annotations": 0,
+  "price_usd": 69,
+  "bytes": 43076529,
+  "sha256": "f496545e1dff8a88b4550f38434d9ccd2386218d2b0c3c67d080e6412182e203",
+  "task_type": "image_classification + vlm_captioning",
+  "splits": {
+   "train": 268,
+   "val": 31,
+   "test": 31
+  }
+ },
+ {
+  "slug": "web-ui-grounding-core",
+  "title": "Web UI Grounding Core (Desktop & Mobile)",
+  "revision": "2026-W50",
+  "rows": 1203,
+  "annotations": 33946,
+  "price_usd": 79,
+  "bytes": 53846830,
+  "sha256": "d36b60356ca9a4718be4db08c7c55f4781cea35a9c18b05a23ac2e9a8a75e892",
+  "task_type": "gui_grounding",
+  "splits": {
+   "train": 959,
+   "val": 122,
+   "test": 122
+  }
+ }
+]

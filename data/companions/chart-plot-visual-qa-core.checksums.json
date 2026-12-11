@@ -1,0 +1,14 @@
+{
+  "slug": "chart-plot-visual-qa-core",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:12+00:00",
+  "files": [
+    {
+      "name": "chart-plot-visual-qa-core.parquet",
+      "bytes": 133772885,
+      "sha256": "38721f82c0bde13783088a3013005bd16faf01d29186f5287f1d11d8e03553c4"
+    }
+  ],
+  "how_to_verify": "sha256sum chart-plot-visual-qa-core.parquet  # must equal files[0].sha256"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "web-ui-grounding-core",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:22:53+00:00",
+  "files": [
+    {
+      "name": "web-ui-grounding-core.parquet",
+      "bytes": 53846830,
+      "sha256": "d36b60356ca9a4718be4db08c7c55f4781cea35a9c18b05a23ac2e9a8a75e892"
+    }
+  ],
+  "how_to_verify": "sha256sum web-ui-grounding-core.parquet  # must equal files[0].sha256"
+}

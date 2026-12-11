@@ -1,0 +1,14 @@
+{
+  "slug": "retail-shelf-packaging-ocr",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:14+00:00",
+  "files": [
+    {
+      "name": "retail-shelf-packaging-ocr.parquet",
+      "bytes": 31557236,
+      "sha256": "c0381f3a3a458b2cb05d46c12ffcb3f6144850578d499daa686a07751731dabf"
+    }
+  ],
+  "how_to_verify": "sha256sum retail-shelf-packaging-ocr.parquet  # must equal files[0].sha256"
+}

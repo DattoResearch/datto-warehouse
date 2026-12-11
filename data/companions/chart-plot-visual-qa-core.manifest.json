@@ -1,0 +1,131 @@
+{
+  "slug": "chart-plot-visual-qa-core",
+  "title": "Chart & Plot Visual QA Core (Grounded Tables)",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T06:23:12+00:00",
+  "schema_version": "1.0",
+  "task_type": "chart_qa",
+  "rows": 10000,
+  "annotations": 33335,
+  "splits": {
+    "train": 7960,
+    "val": 1020,
+    "test": 1020
+  },
+  "bytes": 133772885,
+  "sha256": "38721f82c0bde13783088a3013005bd16faf01d29186f5287f1d11d8e03553c4",
+  "r2_key": "chart-plot-visual-qa-core.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "bbox_1000 + point_1000",
+  "price_usd": 59,
+  "license_summary": "BSD-3-Clause repo / public data",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0/PD/CC-BY/MIT/\u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    }
+  ],
+  "hf_repo_id": "chart-plot-visual-qa-core-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/chart-plot-visual-qa-core-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "chart-plot-visual-qa-core.manifest.json",
+    "checksums": "chart-plot-visual-qa-core.checksums.json",
+    "schema_card": "chart-plot-visual-qa-core.README_SCHEMA.md",
+    "loader": "chart-plot-visual-qa-core.load_sample.py",
+    "preview_rows": "chart-plot-visual-qa-core.preview_rows.json"
+  }
+}

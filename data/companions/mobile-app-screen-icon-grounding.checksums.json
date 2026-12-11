@@ -1,0 +1,14 @@
+{
+  "slug": "mobile-app-screen-icon-grounding",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:17+00:00",
+  "files": [
+    {
+      "name": "mobile-app-screen-icon-grounding.parquet",
+      "bytes": 55293814,
+      "sha256": "cffe3a400e9889b770ae62281bf6912d2d05be4c8e27d8a454815554afbf29bd"
+    }
+  ],
+  "how_to_verify": "sha256sum mobile-app-screen-icon-grounding.parquet  # must equal files[0].sha256"
+}

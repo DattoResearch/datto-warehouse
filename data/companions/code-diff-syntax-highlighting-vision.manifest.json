@@ -1,0 +1,131 @@
+{
+  "slug": "code-diff-syntax-highlighting-vision",
+  "title": "Code Diff & Syntax Highlighting Vision",
+  "revision": "2026-W50",
+  "generated_at": "2026-12-11T06:23:31+00:00",
+  "schema_version": "1.0",
+  "task_type": "gui_grounding",
+  "rows": 4500,
+  "annotations": 141030,
+  "splits": {
+    "train": 3600,
+    "val": 450,
+    "test": 450
+  },
+  "bytes": 87179258,
+  "sha256": "95e0bbf9c562a4b4fa69529b0aed27f6de05ff4e15b9176918768b7ab3d653ab",
+  "r2_key": "code-diff-syntax-highlighting-vision.parquet",
+  "coordinate_system": "0-1000 normalized, origin top-left",
+  "region_annotations": "bbox_1000 + point_1000",
+  "price_usd": 79,
+  "license_summary": "MIT (self-authored snippets)",
+  "quality": {
+    "pass": true,
+    "checks": [
+      "non-empty",
+      "unique sample_id",
+      "bbox in range",
+      "split coverage"
+    ]
+  },
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "description": "stable unique row id"
+    },
+    {
+      "name": "dataset_slug",
+      "type": "string",
+      "description": "pack slug this row belongs to"
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "description": "public origin of the page / image / render"
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "description": "source license (CC0/PD/CC-BY/MIT/\u2026)"
+    },
+    {
+      "name": "attribution",
+      "type": "string",
+      "description": "attribution text kept from the source"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`ui` | `image` | `doc`"
+    },
+    {
+      "name": "image_webp",
+      "type": "binary",
+      "description": "WebP image bytes (longest edge <= 1024 px)"
+    },
+    {
+      "name": "width",
+      "type": "int32",
+      "description": "image width in pixels"
+    },
+    {
+      "name": "height",
+      "type": "int32",
+      "description": "image height in pixels"
+    },
+    {
+      "name": "image_sha256",
+      "type": "string",
+      "description": "sha256 of image_webp (dedupe key)"
+    },
+    {
+      "name": "annotation_count",
+      "type": "int32",
+      "description": "number of annotations in this row"
+    },
+    {
+      "name": "annotations_json",
+      "type": "string",
+      "description": "JSON list of annotations (bbox_1000, point_1000, instruction, \u2026)"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "description": "short factual caption in natural language"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "description": "natural-language task instruction for the row"
+    },
+    {
+      "name": "meta_json",
+      "type": "string",
+      "description": "task metadata (structured_extraction, qa_pairs, taxonomy, \u2026)"
+    },
+    {
+      "name": "split",
+      "type": "string",
+      "description": "train / val / test (group-safe)"
+    },
+    {
+      "name": "vlm_messages_json",
+      "type": "string",
+      "description": "ready-to-use VLM turns using <point>[[x,y]]</point> <box>[[x1,y1,x2,y2]]</box>"
+    }
+  ],
+  "hf_repo_id": "015-code-diff-syntax-highlighting-vision-sample",
+  "sample": {
+    "hf_repo": "https://huggingface.co/datasets/DattoResearch/015-code-diff-syntax-highlighting-vision-sample",
+    "rows": 100,
+    "file": "sample-train.parquet"
+  },
+  "companions": {
+    "manifest": "code-diff-syntax-highlighting-vision.manifest.json",
+    "checksums": "code-diff-syntax-highlighting-vision.checksums.json",
+    "schema_card": "code-diff-syntax-highlighting-vision.README_SCHEMA.md",
+    "loader": "code-diff-syntax-highlighting-vision.load_sample.py",
+    "preview_rows": "code-diff-syntax-highlighting-vision.preview_rows.json"
+  }
+}

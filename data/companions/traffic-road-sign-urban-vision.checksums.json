@@ -1,0 +1,14 @@
+{
+  "slug": "traffic-road-sign-urban-vision",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:26+00:00",
+  "files": [
+    {
+      "name": "traffic-road-sign-urban-vision.parquet",
+      "bytes": 43076529,
+      "sha256": "f496545e1dff8a88b4550f38434d9ccd2386218d2b0c3c67d080e6412182e203"
+    }
+  ],
+  "how_to_verify": "sha256sum traffic-road-sign-urban-vision.parquet  # must equal files[0].sha256"
+}

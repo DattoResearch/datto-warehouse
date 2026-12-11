@@ -1,0 +1,14 @@
+{
+  "slug": "open-document-layout-tables",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:06+00:00",
+  "files": [
+    {
+      "name": "open-document-layout-tables.parquet",
+      "bytes": 562609942,
+      "sha256": "9b5a045de69e124b6a2cffe3f4ff5f5dab954836060934ac3730f93d5a1d76ac"
+    }
+  ],
+  "how_to_verify": "sha256sum open-document-layout-tables.parquet  # must equal files[0].sha256"
+}

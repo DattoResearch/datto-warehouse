@@ -1,0 +1,14 @@
+{
+  "slug": "invoice-receipt-document-parsing",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:19+00:00",
+  "files": [
+    {
+      "name": "invoice-receipt-document-parsing.parquet",
+      "bytes": 206283956,
+      "sha256": "91736a8e87c7a6b6f9a89dfad44c3b4082cac77ea621dfc32c69b39fa7ff2121"
+    }
+  ],
+  "how_to_verify": "sha256sum invoice-receipt-document-parsing.parquet  # must equal files[0].sha256"
+}

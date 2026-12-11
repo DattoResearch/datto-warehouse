@@ -1,0 +1,14 @@
+{
+  "slug": "architectural-floorplan-blueprint-cv",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:23+00:00",
+  "files": [
+    {
+      "name": "architectural-floorplan-blueprint-cv.parquet",
+      "bytes": 19042011,
+      "sha256": "591c308d9cc1976650b7c3b8f309a6adb842dde10eb2baba18b42be7163aa149"
+    }
+  ],
+  "how_to_verify": "sha256sum architectural-floorplan-blueprint-cv.parquet  # must equal files[0].sha256"
+}

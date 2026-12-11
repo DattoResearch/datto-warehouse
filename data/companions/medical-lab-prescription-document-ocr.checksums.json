@@ -1,0 +1,14 @@
+{
+  "slug": "medical-lab-prescription-document-ocr",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:33+00:00",
+  "files": [
+    {
+      "name": "medical-lab-prescription-document-ocr.parquet",
+      "bytes": 88973241,
+      "sha256": "62eb1f84e1cd1ae6dc910cb2d4d751b4938759d44b487227a262dd19bab8ef9b"
+    }
+  ],
+  "how_to_verify": "sha256sum medical-lab-prescription-document-ocr.parquet  # must equal files[0].sha256"
+}

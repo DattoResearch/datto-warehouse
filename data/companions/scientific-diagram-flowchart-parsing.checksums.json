@@ -1,0 +1,14 @@
+{
+  "slug": "scientific-diagram-flowchart-parsing",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:40+00:00",
+  "files": [
+    {
+      "name": "scientific-diagram-flowchart-parsing.parquet",
+      "bytes": 77367928,
+      "sha256": "7f2b2f54ff8aa422b3bb3519f560fb47f8558415391fd1b77f39295f0897b2fb"
+    }
+  ],
+  "how_to_verify": "sha256sum scientific-diagram-flowchart-parsing.parquet  # must equal files[0].sha256"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "code-diff-syntax-highlighting-vision",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:31+00:00",
+  "files": [
+    {
+      "name": "code-diff-syntax-highlighting-vision.parquet",
+      "bytes": 87179258,
+      "sha256": "95e0bbf9c562a4b4fa69529b0aed27f6de05ff4e15b9176918768b7ab3d653ab"
+    }
+  ],
+  "how_to_verify": "sha256sum code-diff-syntax-highlighting-vision.parquet  # must equal files[0].sha256"
+}

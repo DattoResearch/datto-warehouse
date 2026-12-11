@@ -472,6 +472,13 @@ def main() -> int:
             card = render_schema_card(manifest)
             loader = render_loader(manifest)
 
+            static_dir = WEB / "data" / "companions"
+            static_dir.mkdir(parents=True, exist_ok=True)
+            (static_dir / f"{meta['slug']}.manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            (static_dir / f"{meta['slug']}.checksums.json").write_text(json.dumps(checksums, indent=2), encoding="utf-8")
+            (static_dir / f"{meta['slug']}.README_SCHEMA.md").write_text(card, encoding="utf-8")
+            (static_dir / f"{meta['slug']}.load_sample.py").write_text(loader, encoding="utf-8")
+
             if args.dry_run:
                 print(f"  would upload manifest/checksums/card/loader ({len(card)} chars card)")
             else:
@@ -502,6 +509,7 @@ def main() -> int:
                     "revision": revision,
                     "rows": meta["rows"],
                     "annotations": meta["annotations"],
+                    "price_usd": meta["price_usd"],
                     "bytes": size,
                     "sha256": sha,
                     "task_type": manifest["task_type"],
@@ -523,7 +531,11 @@ def main() -> int:
                 previous = {}
         for e in entries:
             previous[e["slug"]] = e
-        index_path.write_text(json.dumps(sorted(previous.values(), key=lambda x: x["slug"]), indent=1))
+        index_sorted = sorted(previous.values(), key=lambda x: x["slug"])
+        index_path.write_text(json.dumps(index_sorted, indent=1))
+        public_index = WEB / "data" / "companions_index.json"
+        public_index.write_text(json.dumps(index_sorted, indent=1), encoding="utf-8")
+        print(f"[companions] public index -> {public_index} ({len(index_sorted)} packs)")
         write_changelog(revision, entries)
         print(f"[companions] index + CHANGELOG updated for {revision} ({len(entries)} packs)")
 

@@ -1,0 +1,14 @@
+{
+  "slug": "botanical-agricultural-leaf-vision",
+  "revision": "2026-W50",
+  "algorithm": "sha256",
+  "verified_at": "2026-12-11T06:23:07+00:00",
+  "files": [
+    {
+      "name": "botanical-agricultural-leaf-vision.parquet",
+      "bytes": 33494794,
+      "sha256": "d7f189fa23886dfe712cb053c217c3aa717f8e47cc1561cec832fe801df34a14"
+    }
+  ],
+  "how_to_verify": "sha256sum botanical-agricultural-leaf-vision.parquet  # must equal files[0].sha256"
+}
