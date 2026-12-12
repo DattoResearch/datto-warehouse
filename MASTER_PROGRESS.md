@@ -20,7 +20,7 @@ Live site: https://datto-warehouse.pages.dev
 | 7 | Buyer docs / eval starters for every new pack | **DONE (evidence)** — uniform 26-pack `tools/eval/eval_router.py` + `test_phase7_eval_starters.py` 3/3 green 2026-12-12; board TODO was stale |
 | 8 | Scale QA sweep + revision bump | **DONE** — CROSS_PACK_AUDIT PASS, audit_zero_disk 26/26 |
 | 9 | Final security re-audit and load test | **PARTIAL** — offline suites + live redteam green 2026-12-12 (redteam 9/9, v5 34/34, v4 19/19, brevo 12/12, CLI 31, factory-v2 17, enterprise 9, phase7 3, audit 26/26, probe median 67 ms); formal signed report + concurrency load test pending |
-| 10 | Launch / handoff | **PARTIAL** — `MASTER_HANDOFF_REPORT.md` written 2026-12-12, board synced; push/deploy of the polish commit + real-money smoke tests need owner approval |
+| 10 | Launch / handoff | **PARTIAL** — `MASTER_HANDOFF_REPORT.md` written 2026-12-12, board synced; polish commit `d1f5bd7` **pushed + deployed + live-gated** (Gelombang 1: qa_live 70 pages problems=0, redteam `--live` 11/11, deployment `964cce12`); real-money smoke tests + Brevo sender still need owner approval |
 
 ## Phase 1 checklist
 

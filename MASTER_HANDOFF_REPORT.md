@@ -21,11 +21,15 @@ not re-verified). No secret values appear in this file by design._
   do not "fix"). Gumroad is retired.
 - **Release readiness: 8.5 / 10 — sellable today, not yet "launched".**
   Data, payments, security suites, companions and buyer CLI are green.
-  Points deducted for: (a) this run's polish commit is **local-only** (push +
-  deploy need explicit owner approval — §6), (b) Brevo receipts stay disabled
-  until a verified sender exists (§6), (c) no real-money Solana/PayPal-live
-  purchase has been exercised end-to-end (§6), (d) Phase 6 visual redesign and
+  Points deducted for: (a) Brevo receipts stay disabled
+  until a verified sender exists (§6), (b) no real-money Solana/PayPal-live
+  purchase has been exercised end-to-end (§6), (c) Phase 6 visual redesign and
   the formal Phase 9 re-audit/load-test reports are still open (§4).
+  **Update (Gelombang 1, 2026-12-12):** polish commit `d1f5bd7` pushed
+  (remote == local) and deployed to Cloudflare Pages
+  (deployment `964cce12`); live gate green — `qa_live.py` 70 pages
+  `problems=[]`, redteam `--live` **11/11**, Pulse telemetry/erratum + Docs/
+  Checkout CLI + 404 canonical all confirmed on production. See §2 addendum.
 - **Host constraints honoured [V]:** disk `/` 95% full (~8.2 GB free), RAM
   7.1 GiB — every heavy suite ran sequentially, no `/tmp/datto_stream_*`
   touched, no production Parquet copied to local disk.
@@ -149,7 +153,7 @@ concurrency test belongs to Phase 9 with owner-approved tooling.
 | 7 | Buyer docs / eval starters (all packs) | **DONE (evidence)** — uniform 26-pack eval router + tests green; board was stale TODO |
 | 8 | Scale QA sweep + revision bump | DONE — audit 26/26 |
 | 9 | Final security re-audit + load test | **PARTIAL** — unit/offline suites + live redteam green; formal report + concurrency load test pending |
-| 10 | Launch / handoff | **PARTIAL** — this report + synced board; launch acts on owner (§6) |
+| 10 | Launch / handoff | **PARTIAL** — `MASTER_HANDOFF_REPORT.md` written 2026-12-12, board synced; polish commit `d1f5bd7` **pushed + deployed + live-gated** (Gelombang 1: qa_live 70/0, redteam live 11/11); real-money smoke tests + Brevo sender still need owner approval |
 
 \* Phase 1 credential caveats remain open (§6): Cloudflare/R2 keys in
 `Important.env` see the `noriresearch` account/bucket, not `datto-datasets`;
