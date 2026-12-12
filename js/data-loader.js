@@ -15,6 +15,39 @@ export async function loadCatalogData() {
   return cachedCatalog;
 }
 
+let cachedTelemetry = null;
+
+/**
+ * Fetch generated warehouse telemetry (data/telemetry_live.json).
+ * Best-effort: returns null when unavailable so pages fall back to catalog math.
+ */
+export async function loadTelemetry() {
+  if (cachedTelemetry) return cachedTelemetry;
+  try {
+    const response = await fetch('./data/telemetry_live.json', { cache: 'no-cache' });
+    if (!response.ok) return null;
+    cachedTelemetry = await response.json();
+    return cachedTelemetry;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetch the buyer erratum log (data/erratum.json). Best-effort, never throws.
+ * Entries are public remediation records only — no buyer secrets are served.
+ */
+export async function loadErratum() {
+  try {
+    const response = await fetch('./data/erratum.json', { cache: 'no-cache' });
+    if (!response.ok) return { entries: [] };
+    const data = await response.json();
+    return { entries: Array.isArray(data?.entries) ? data.entries : [] };
+  } catch {
+    return { entries: [] };
+  }
+}
+
 /**
  * Find a dataset (or all-access-pass) by slug with graceful fallback.
  */

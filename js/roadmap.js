@@ -1,5 +1,5 @@
 import { DATTO_CONFIG } from './config.js';
-import { initSharedChrome, loadCatalogData, computeLiveWarehouseStats, showToast } from './data-loader.js';
+import { initSharedChrome, loadCatalogData, loadTelemetry, loadErratum, computeLiveWarehouseStats, showToast, escapeHtml } from './data-loader.js';
 
 initSharedChrome('roadmap');
 
@@ -51,6 +51,29 @@ async function renderDynamicProgress() {
   }
   if (phase2Badge) {
     phase2Badge.textContent = `⚡ IN PROGRESS • ${phase2Percent}%`;
+  }
+  renderPulseTelemetry(liveDatasets);
+}
+
+async function renderPulseTelemetry(liveCount) {
+  const liveLabel = document.getElementById('pulse-live-label');
+  const note = document.getElementById('pulse-telemetry-note');
+  const erratumNote = document.getElementById('pulse-erratum-note');
+  const telemetry = await loadTelemetry();
+  if (telemetry && liveLabel && note) {
+    liveLabel.textContent = `Now Live (${telemetry.total_live_datasets} packs)`;
+    const when = String(telemetry.generated_at || '').slice(0, 10);
+    note.textContent = `Live telemetry: ${Number(telemetry.total_rows).toLocaleString()} rows · ${Number(telemetry.total_annotations).toLocaleString()} annotations · ${telemetry.total_bytes_human} · revision ${telemetry.latest_revision}${when ? ` · generated ${when}` : ''}`;
+  }
+  const { entries } = await loadErratum();
+  if (erratumNote) {
+    if (!entries.length) {
+      erratumNote.textContent = 'Erratum log: 0 open entries — quality accountability is public at ERRATUM_LOG.md.';
+    } else {
+      const open = entries.filter((e) => e.status !== 'VERIFIED').length;
+      erratumNote.textContent = `Erratum log: ${open} open · ${entries.length} total entries (see ERRATUM_LOG.md).`;
+      void escapeHtml;
+    }
   }
 }
 

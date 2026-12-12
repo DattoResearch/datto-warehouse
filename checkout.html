@@ -156,6 +156,12 @@
           </div>
         </div>
         <button id="dl-primary-btn" type="button" class="w-full py-3.5 px-5 rounded-xl text-sm sm:text-base btn-primary-gradient cursor-pointer">Download Parquet</button>
+        <div class="space-y-2">
+          <p class="text-xs font-mono-tech uppercase tracking-wider text-slate-400">Or pull with the Datto CLI (SHA-256 verified)</p>
+          <pre class="code-block text-[11px]"><code id="dl-cli-snippet"># your grant unlocks this download — run after checkout:
+datto pull &lt;slug&gt; --grant &lt;GRANT_ID&gt;
+datto verify-hash &lt;slug&gt;.parquet</code></pre>
+        </div>
         <div id="dl-allaccess" class="hidden space-y-2">
           <p class="text-xs font-mono-tech uppercase tracking-wider text-slate-400">ALL-ACCESS VAULT · 17 DATASETS</p>
           <div id="dl-allaccess-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -165,7 +171,7 @@
 
       <p class="text-[11px] text-slate-500 leading-relaxed">
         Prices come from our server catalog, never from this page. No card data touches our servers —
-        PayPal and Stripe handle it. Solana payments are verified directly against the chain.
+        PayPal handles card + balance. Solana payments are verified directly against the chain.
       </p>
     </section>
   </main>

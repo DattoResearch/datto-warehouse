@@ -5,9 +5,12 @@
 import { getProduct, jsonResponse, ALL_ACCESS_SLUG, allDatasetSlugs, includedSlugs, isBundle, isPurchasable } from '../../_lib/catalog.js';
 import { verifySplTransfer } from '../../_lib/solana.js';
 import { claimReplayKey, createGrant, kvAvailable } from '../../_lib/grants.js';
+import { fireAndForget, sendOrderReceipt } from '../../_lib/email_brevo.js';
 import { SIGNATURE_RE, errorResponse, isSafeSlug, readJsonBody } from '../../_lib/security.js';
 
-export async function onRequestPost({ request, env }) {
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export async function onRequestPost({ request, env, ctx }) {
   if (!kvAvailable(env)) return errorResponse('service_unavailable', 503);
 
   const parsed = await readJsonBody(request);
@@ -77,6 +80,22 @@ export async function onRequestPost({ request, env }) {
     }),
     { expirationTtl: 60 * 60 * 24 * 30 }
   );
+
+  // Receipt is best-effort and optional: Solana carries no email, so only a
+  // strictly validated client-supplied address is used. Never blocks the grant.
+  const receiptEmail = typeof parsed.data.email === 'string' ? parsed.data.email.trim().slice(0, 254) : '';
+  if (EMAIL_RE.test(receiptEmail)) {
+    fireAndForget(
+      ctx,
+      sendOrderReceipt(env, {
+        to: receiptEmail,
+        product,
+        grantId: grant.grantId,
+        origin: new URL(request.url).origin,
+        method: 'solana',
+      })
+    );
+  }
 
   return jsonResponse({
     ok: true,

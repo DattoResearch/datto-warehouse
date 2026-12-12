@@ -16,11 +16,11 @@ Live site: https://datto-warehouse.pages.dev
 | 3 | Physical AI packs 025–028 (industrial gauge, PCB defects, egocentric affordance, retail shelf) | **DONE** — 4/4 published to R2 + HF, catalog 26 |
 | 4 | Enterprise QA: benchmark evals, cross-pack dedupe, hard-negative audit, QUALITY_REPORT v2, ERRATUM log | **DONE** |
 | 5 | Catalog architecture: 4 vertical tracks, domain bundles, live telemetry, backend sync | **DONE** — 26 live packs, 4 bundles, telemetry PASS |
-| 6 | UI/UX Redesign V2 + Lane C (the only phase allowed to touch legacy HTML/CSS) | TODO |
-| 7 | Buyer docs / eval starters for every new pack | TODO |
+| 6 | UI/UX Redesign V2 + Lane C (the only phase allowed to touch legacy HTML/CSS) | **PARTIAL** — telemetry/erratum wiring, CLI surfaces (Docs + Checkout Step 3), copy hygiene DONE 2026-12-12; visual V2 application pending owner asset review (see `MASTER_HANDOFF_REPORT.md` §2/§6) |
+| 7 | Buyer docs / eval starters for every new pack | **DONE (evidence)** — uniform 26-pack `tools/eval/eval_router.py` + `test_phase7_eval_starters.py` 3/3 green 2026-12-12; board TODO was stale |
 | 8 | Scale QA sweep + revision bump | **DONE** — CROSS_PACK_AUDIT PASS, audit_zero_disk 26/26 |
-| 9 | Final security re-audit and load test | TODO |
-| 10 | Launch / handoff | TODO |
+| 9 | Final security re-audit and load test | **PARTIAL** — offline suites + live redteam green 2026-12-12 (redteam 9/9, v5 34/34, v4 19/19, brevo 12/12, CLI 31, factory-v2 17, enterprise 9, phase7 3, audit 26/26, probe median 67 ms); formal signed report + concurrency load test pending |
+| 10 | Launch / handoff | **PARTIAL** — `MASTER_HANDOFF_REPORT.md` written 2026-12-12, board synced; push/deploy of the polish commit + real-money smoke tests need owner approval |
 
 ## Phase 1 checklist
 

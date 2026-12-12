@@ -439,6 +439,13 @@ function unlockDownload(grantId, method) {
   $('download-panel').classList.remove('hidden');
   $('dl-method').textContent =
     method === 'paypal' ? 'PayPal capture verified' : method === 'stripe' ? 'Stripe session paid' : 'Solana transfer verified';
+  const cliSnippet = $('dl-cli-snippet');
+  if (cliSnippet) {
+    const slug = state.dataset?.slug || '<slug>';
+    cliSnippet.textContent = slug === 'all-access-pass'
+      ? `# all-access grant — pull one pack or the whole vault:\ndatto pull <slug> --grant ${grantId}\ndatto pull --bundle all-access-pass --grant ${grantId}\ndatto verify-hash <slug>.parquet`
+      : `# pull + verify with the official CLI:\ndatto pull ${slug} --grant ${grantId}\ndatto verify-hash ${slug}.parquet`;
+  }
   $('download-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   if (state.dataset.slug === 'all-access-pass') {
