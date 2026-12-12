@@ -1,5 +1,5 @@
-import { DATTO_CONFIG } from './js/config.js';
-import { initSharedChrome, loadCatalogData, computeLiveWarehouseStats, renderDatasetThumbnail, escapeHtml } from './js/data-loader.js';
+import { DATTO_CONFIG } from './config.js';
+import { initSharedChrome, loadCatalogData, computeLiveWarehouseStats, renderDatasetThumbnail, escapeHtml } from './data-loader.js';
 
 initSharedChrome('home');
 
