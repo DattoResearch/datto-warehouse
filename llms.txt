@@ -1,0 +1,50 @@
+# Datto Data Warehouse
+
+> Production-grade Apache Parquet datasets for AI Agents, Visual Grounding, Document AI, Code/CLI, and Physical AI. Instant private delivery via Cloudflare R2 with PayPal and Solana USDC/USDT checkout.
+
+## Key Facts
+- Website: https://datto-warehouse.pages.dev/
+- Catalog: https://datto-warehouse.pages.dev/catalog.html
+- Docs & Python CLI: https://datto-warehouse.pages.dev/docs.html (`pip install datto-data`)
+- RSS Feed: https://datto-warehouse.pages.dev/feed.xml
+- Dataset Packs: 26
+- Total Rows: 58,601
+- Annotated Objects: 633,820
+- Coordinate System: 0–1000
+- Licenses: Datto-Original-Capture / Apache-2.0 / BSD-3-Clause / CC-BY-4.0 / CC0 / ISC / MIT / Public Domain
+- Companion Files: manifest.json, checksums.json, README_SCHEMA.md, load_sample.py, 20-row login-free preview per pack
+- Policy: All Sales Final (Strict No-Refund) backed by Direct Remediation for schema or data anomalies.
+
+## Bundles & All-Access
+- [All-Access Warehouse Pass (All 26 Datasets)](https://datto-warehouse.pages.dev/checkout.html?slug=all-access-pass): $199 USD — includes all 26 dataset packs.
+- [Digital Agents & Code CLI Bundle](https://datto-warehouse.pages.dev/checkout.html?slug=bundle-digital-agents): $129 USD — 10 packs (digital-agents, code-cli).
+- [Physical AI & Industrial Bundle](https://datto-warehouse.pages.dev/checkout.html?slug=bundle-physical-ai): $129 USD — 9 packs (physical-ai).
+- [Document AI & Table Extraction Bundle](https://datto-warehouse.pages.dev/checkout.html?slug=bundle-document-ai): $119 USD — 7 packs (document-ai).
+
+## Dataset Packs
+- [Modal Obstruction & Recovery (Cookie / Dialog / Popup)](https://datto-warehouse.pages.dev/dataset.html?slug=020-modal-obstruction-recovery): $39 USD | 900 rows | 2259 annotations | digital-agents — 900 rows • 2,259 annotations
+- [Form Validation Error States (Inline Errors & Disabled Submit)](https://datto-warehouse.pages.dev/dataset.html?slug=021-form-validation-error-states): $49 USD | 1102 rows | 4408 annotations | digital-agents — 1,102 rows • 4,408 annotations
+- [CLI Error → Fix Traces (Verified Exit Codes)](https://datto-warehouse.pages.dev/dataset.html?slug=022-cli-error-fix-traces): $49 USD | 1560 rows | 0 annotations | code-cli — 1,560 rows • 0 annotations
+- [GUI Element Attributes (Role, ARIA, Text & Coordinates)](https://datto-warehouse.pages.dev/dataset.html?slug=023-gui-element-attributes): $59 USD | 1200 rows | 4800 annotations | digital-agents — 1,200 rows • 4,800 annotations
+- [Table to JSON Exact (Cells, Text & Coordinates)](https://datto-warehouse.pages.dev/dataset.html?slug=024-table-to-json-exact): $59 USD | 1000 rows | 29200 annotations | document-ai — 1,000 rows • 29,200 annotations
+- [Industrial Panel & Gauge Reading](https://datto-warehouse.pages.dev/dataset.html?slug=025-industrial-panel-gauge-reading): $69 USD | 1464 rows | 4259 annotations | physical-ai — 1,464 rows • 4,259 annotations
+- [PCB Hardware Defect Grounding](https://datto-warehouse.pages.dev/dataset.html?slug=026-pcb-hardware-defect-grounding): $69 USD | 1200 rows | 5300 annotations | physical-ai — 1,200 rows • 5,300 annotations
+- [Egocentric Affordance Keyframes](https://datto-warehouse.pages.dev/dataset.html?slug=027-egocentric-affordance-keyframes): $79 USD | 1200 rows | 1788 annotations | physical-ai — 1,200 rows • 1,788 annotations
+- [Retail Shelf & Logistics Dense Detection](https://datto-warehouse.pages.dev/dataset.html?slug=028-retail-shelf-logistics-dense): $69 USD | 1200 rows | 72000 annotations | physical-ai — 1,200 rows • 72,000 annotations
+- [Architectural Floorplans & Blueprints (CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=architectural-floorplan-blueprint-cv): $79 USD | 257 rows | 0 annotations | document-ai — 257 plans • 0 labels
+- [Botanical & Agricultural Leaf Vision (CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=botanical-agricultural-leaf-vision): $49 USD | 738 rows | 0 annotations | physical-ai — 738 images • 0 labels
+- [Chart & Plot Visual QA Core (Grounded Tables)](https://datto-warehouse.pages.dev/dataset.html?slug=chart-plot-visual-qa-core): $59 USD | 10000 rows | 33335 annotations | document-ai — 10,000 charts • 33,335 annotations
+- [Code Diff & Syntax Highlighting Vision](https://datto-warehouse.pages.dev/dataset.html?slug=code-diff-syntax-highlighting-vision): $79 USD | 4500 rows | 141030 annotations | code-cli — 4,500 screens • 141,030 code controls
+- [Cookie Consent & Modal Dismissal Traps](https://datto-warehouse.pages.dev/dataset.html?slug=cookie-consent-modal-traps): $39 USD | 576 rows | 2304 annotations | digital-agents — 576 screens • 2,304 controls
+- [DevTools, Terminal & IDE Grounding (Multi-Viewport)](https://datto-warehouse.pages.dev/dataset.html?slug=devtools-terminal-ide-grounding): $79 USD | 1503 rows | 41888 annotations | code-cli — 1,503 screens • 41,888 controls
+- [Enterprise SaaS Form Flows (Multi-Viewport)](https://datto-warehouse.pages.dev/dataset.html?slug=enterprise-saas-form-flows): $89 USD | 1502 rows | 12598 annotations | digital-agents — 1,502 screens • 12,598 form controls
+- [Industrial Gauges & Meter Telemetry (CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=industrial-gauge-meter-telemetry-cv): $69 USD | 2369 rows | 0 annotations | physical-ai — 2,369 images • 0 labels
+- [Invoice & Receipt Document Parsing (Grounded JSON)](https://datto-warehouse.pages.dev/dataset.html?slug=invoice-receipt-document-parsing): $69 USD | 6000 rows | 42000 annotations | document-ai — 6,000 documents • 42,000 fields
+- [Medical Lab & Prescription Document OCR (Synthetic, Non-PII)](https://datto-warehouse.pages.dev/dataset.html?slug=medical-lab-prescription-document-ocr): $89 USD | 4020 rows | 67850 annotations | document-ai — 4,020 documents • 67,850 fields
+- [Mobile App Screen & Icon Grounding (390x844)](https://datto-warehouse.pages.dev/dataset.html?slug=mobile-app-screen-icon-grounding): $59 USD | 1503 rows | 15651 annotations | digital-agents — 1,503 screens • 15,651 icons
+- [Open Document Layout & Tables (Public Domain)](https://datto-warehouse.pages.dev/dataset.html?slug=open-document-layout-tables): $69 USD | 6038 rows | 72164 annotations | document-ai — 6,038 pages • 72,164 layout blocks
+- [Retail Shelf & Packaging Imagery (OCR-ready, CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=retail-shelf-packaging-ocr): $69 USD | 299 rows | 0 annotations | physical-ai — 299 images • 0 labels
+- [Satellite & Aerial Land-Use Imagery (CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=satellite-aerial-landuse-urban-grid): $79 USD | 1897 rows | 0 annotations | physical-ai — 1,897 images • 0 labels
+- [Scientific Diagrams & Flowchart Parsing](https://datto-warehouse.pages.dev/dataset.html?slug=scientific-diagram-flowchart-parsing): $79 USD | 5040 rows | 47040 annotations | document-ai — 5,040 diagrams • 47,040 nodes
+- [Traffic Signs & Urban Street Scenes (CC0/CC-BY)](https://datto-warehouse.pages.dev/dataset.html?slug=traffic-road-sign-urban-vision): $69 USD | 330 rows | 0 annotations | physical-ai — 330 images • 0 labels
+- [Web UI Grounding Core (Desktop & Mobile)](https://datto-warehouse.pages.dev/dataset.html?slug=web-ui-grounding-core): $79 USD | 1203 rows | 33946 annotations | digital-agents — 1,203 screens • 33,946 bbox

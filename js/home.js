@@ -76,3 +76,59 @@ async function renderFeatured() {
 }
 
 renderFeatured();
+// DATTO:GROWTH:JS:START
+(function initGrowthWidgets() {
+  const copyBtn = document.getElementById('copy-cli-btn');
+  const snippet = document.getElementById('datto-cli-snippet');
+  if (copyBtn && snippet) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(snippet.textContent.trim());
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = prev; }, 1800);
+      } catch (_) {
+        copyBtn.textContent = 'Select & Copy Above';
+      }
+    });
+  }
+
+  const form = document.getElementById('custom-dataset-form');
+  const statusEl = document.getElementById('req-status-msg');
+  const submitBtn = document.getElementById('req-submit-btn');
+  if (form && statusEl && submitBtn) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const contact = (document.getElementById('req-contact')?.value || '').trim();
+      const domain = (document.getElementById('req-domain')?.value || '').trim();
+      const formats = (document.getElementById('req-formats')?.value || 'Apache Parquet').trim();
+      if (!contact || !domain) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      statusEl.textContent = '';
+      try {
+        const res = await fetch('/api/request-dataset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contact, domain, formats }),
+        });
+        if (res.ok) {
+          statusEl.textContent = 'Received! Our team will follow up via email.';
+          statusEl.className = 'text-xs text-emerald-400';
+          form.reset();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          statusEl.textContent = err.error || 'Unable to submit right now. Please try again.';
+          statusEl.className = 'text-xs text-amber-400';
+        }
+      } catch (_) {
+        statusEl.textContent = 'Network error. Please retry.';
+        statusEl.className = 'text-xs text-amber-400';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Request';
+      }
+    });
+  }
+})();
+// DATTO:GROWTH:JS:END

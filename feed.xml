@@ -1,0 +1,218 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Datto Data Warehouse — Parquet Datasets for AI Agents &amp; Computer Vision</title>
+    <link>https://datto-warehouse.pages.dev/</link>
+    <description>Production-ready Apache Parquet datasets for Visual Grounding, AI Agents, Document AI, Code/CLI, and Physical AI with instant Cloudflare R2 delivery.</description>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 12 Dec 2026 08:07:48 +0000</lastBuildDate>
+    <item>
+      <title>Modal Obstruction &amp; Recovery (Cookie / Dialog / Popup) ($39 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=020-modal-obstruction-recovery</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=020-modal-obstruction-recovery</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>900 rows • 2,259 annotations | Rows: 900 | Annotations: 2259 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Form Validation Error States (Inline Errors &amp; Disabled Submit) ($49 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=021-form-validation-error-states</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=021-form-validation-error-states</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>1,102 rows • 4,408 annotations | Rows: 1102 | Annotations: 4408 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>CLI Error → Fix Traces (Verified Exit Codes) ($49 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=022-cli-error-fix-traces</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=022-cli-error-fix-traces</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>code-cli</category>
+      <description>1,560 rows • 0 annotations | Rows: 1560 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>GUI Element Attributes (Role, ARIA, Text &amp; Coordinates) ($59 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=023-gui-element-attributes</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=023-gui-element-attributes</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>1,200 rows • 4,800 annotations | Rows: 1200 | Annotations: 4800 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Table to JSON Exact (Cells, Text &amp; Coordinates) ($59 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=024-table-to-json-exact</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=024-table-to-json-exact</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>1,000 rows • 29,200 annotations | Rows: 1000 | Annotations: 29200 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Industrial Panel &amp; Gauge Reading ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=025-industrial-panel-gauge-reading</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=025-industrial-panel-gauge-reading</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>1,464 rows • 4,259 annotations | Rows: 1464 | Annotations: 4259 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>PCB Hardware Defect Grounding ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=026-pcb-hardware-defect-grounding</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=026-pcb-hardware-defect-grounding</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>1,200 rows • 5,300 annotations | Rows: 1200 | Annotations: 5300 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Egocentric Affordance Keyframes ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=027-egocentric-affordance-keyframes</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=027-egocentric-affordance-keyframes</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>1,200 rows • 1,788 annotations | Rows: 1200 | Annotations: 1788 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Retail Shelf &amp; Logistics Dense Detection ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=028-retail-shelf-logistics-dense</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=028-retail-shelf-logistics-dense</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>1,200 rows • 72,000 annotations | Rows: 1200 | Annotations: 72000 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Architectural Floorplans &amp; Blueprints (CC0/CC-BY) ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=architectural-floorplan-blueprint-cv</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=architectural-floorplan-blueprint-cv</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>257 plans • 0 labels | Rows: 257 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Botanical &amp; Agricultural Leaf Vision (CC0/CC-BY) ($49 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=botanical-agricultural-leaf-vision</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=botanical-agricultural-leaf-vision</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>738 images • 0 labels | Rows: 738 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Chart &amp; Plot Visual QA Core (Grounded Tables) ($59 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=chart-plot-visual-qa-core</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=chart-plot-visual-qa-core</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>10,000 charts • 33,335 annotations | Rows: 10000 | Annotations: 33335 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Code Diff &amp; Syntax Highlighting Vision ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=code-diff-syntax-highlighting-vision</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=code-diff-syntax-highlighting-vision</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>code-cli</category>
+      <description>4,500 screens • 141,030 code controls | Rows: 4500 | Annotations: 141030 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Cookie Consent &amp; Modal Dismissal Traps ($39 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=cookie-consent-modal-traps</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=cookie-consent-modal-traps</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>576 screens • 2,304 controls | Rows: 576 | Annotations: 2304 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>DevTools, Terminal &amp; IDE Grounding (Multi-Viewport) ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=devtools-terminal-ide-grounding</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=devtools-terminal-ide-grounding</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>code-cli</category>
+      <description>1,503 screens • 41,888 controls | Rows: 1503 | Annotations: 41888 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Enterprise SaaS Form Flows (Multi-Viewport) ($89 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=enterprise-saas-form-flows</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=enterprise-saas-form-flows</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>1,502 screens • 12,598 form controls | Rows: 1502 | Annotations: 12598 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Industrial Gauges &amp; Meter Telemetry (CC0/CC-BY) ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=industrial-gauge-meter-telemetry-cv</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=industrial-gauge-meter-telemetry-cv</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>2,369 images • 0 labels | Rows: 2369 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Invoice &amp; Receipt Document Parsing (Grounded JSON) ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=invoice-receipt-document-parsing</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=invoice-receipt-document-parsing</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>6,000 documents • 42,000 fields | Rows: 6000 | Annotations: 42000 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Medical Lab &amp; Prescription Document OCR (Synthetic, Non-PII) ($89 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=medical-lab-prescription-document-ocr</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=medical-lab-prescription-document-ocr</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>4,020 documents • 67,850 fields | Rows: 4020 | Annotations: 67850 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Mobile App Screen &amp; Icon Grounding (390x844) ($59 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=mobile-app-screen-icon-grounding</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=mobile-app-screen-icon-grounding</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>1,503 screens • 15,651 icons | Rows: 1503 | Annotations: 15651 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Open Document Layout &amp; Tables (Public Domain) ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=open-document-layout-tables</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=open-document-layout-tables</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>6,038 pages • 72,164 layout blocks | Rows: 6038 | Annotations: 72164 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Retail Shelf &amp; Packaging Imagery (OCR-ready, CC0/CC-BY) ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=retail-shelf-packaging-ocr</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=retail-shelf-packaging-ocr</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>299 images • 0 labels | Rows: 299 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Satellite &amp; Aerial Land-Use Imagery (CC0/CC-BY) ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=satellite-aerial-landuse-urban-grid</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=satellite-aerial-landuse-urban-grid</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>1,897 images • 0 labels | Rows: 1897 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Scientific Diagrams &amp; Flowchart Parsing ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=scientific-diagram-flowchart-parsing</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=scientific-diagram-flowchart-parsing</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>document-ai</category>
+      <description>5,040 diagrams • 47,040 nodes | Rows: 5040 | Annotations: 47040 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Traffic Signs &amp; Urban Street Scenes (CC0/CC-BY) ($69 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=traffic-road-sign-urban-vision</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=traffic-road-sign-urban-vision</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>physical-ai</category>
+      <description>330 images • 0 labels | Rows: 330 | Annotations: 0 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+    <item>
+      <title>Web UI Grounding Core (Desktop &amp; Mobile) ($79 USD)</title>
+      <link>https://datto-warehouse.pages.dev/dataset.html?slug=web-ui-grounding-core</link>
+      <guid>https://datto-warehouse.pages.dev/dataset.html?slug=web-ui-grounding-core</guid>
+      <pubDate>Sat, 12 Dec 2026 08:07:48 +0000</pubDate>
+      <category>digital-agents</category>
+      <description>1,203 screens • 33,946 bbox | Rows: 1203 | Annotations: 33946 | Format: Apache Parquet | Instant Cloudflare R2 Delivery.</description>
+    </item>
+  </channel>
+</rss>
